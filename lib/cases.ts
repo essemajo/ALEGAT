@@ -12,9 +12,13 @@ export class CaseError extends Error {}
 
 const ACTIVE = "('pendiente_pago','confirmada','revision_conflicto')";
 const HOLD_MS = 15 * 60_000;
+const DAY_MS = 24 * 3600_000;
+const TRANSFER_WINDOW_MS = 60 * 60_000; // tiempo para transferir y avisar
 
 // ---------- Agenda
 function releaseExpiredHolds(now = Date.now()) {
+  // Transferencias que nunca se avisaron: se sueltan después de una hora.
+  run(`UPDATE payments SET status = 'fallido' WHERE provider = 'transferencia' AND status = 'pendiente' AND notified_at IS NULL AND created_at < ?`, now - TRANSFER_WINDOW_MS);
   run(`UPDATE appointments SET status = 'cancelada' WHERE status = 'pendiente_pago' AND created_at < ?
        AND id NOT IN (SELECT appointment_id FROM payments WHERE status IN ('iniciando','pendiente'))`, now - HOLD_MS);
 }
@@ -31,9 +35,9 @@ export function servesState(state: string | null): boolean {
 export function isFirstConsult(clientId: string): boolean {
   return !one(`SELECT 1 FROM appointments a JOIN payments p ON p.appointment_id = a.id WHERE a.client_id = ? AND p.status = 'pagado'`, clientId);
 }
-export function priceFor(clientId: string, duration: number, method: Method | 'tarjeta' = 'tarjeta'): number {
+export function priceFor(clientId: string, duration: number, method: Method = payments().promoMethod): number {
   if (duration === 60) return PRICES.min60;
-  return isFirstConsult(clientId) && method === 'tarjeta' ? PRICES.firstConsult : PRICES.min30;
+  return isFirstConsult(clientId) && method === payments().promoMethod ? PRICES.firstConsult : PRICES.min30;
 }
 
 export interface NewAppointment { clientId: string; state: string | null; mode: string; slot: string; duration: number; topic?: string; otherParty?: string; anonymous: boolean }
@@ -83,14 +87,17 @@ export function upcomingForLawyer(fromSlot: string): AppointmentView[] {
 // Un pago pasa por: iniciando → pendiente (en la página del proveedor o esperando OXXO/SPEI)
 // → pagado | fallido | cancelado. Si llega un pago para una cita que ya no lo necesita, se devuelve.
 export interface PayUrls { successUrl: string; cancelUrl: string }
-const DAY_MS = 24 * 3600_000;
 
 export async function payAppointment(appointmentId: string, clientId: string, method: Method, urls: PayUrls = { successUrl: '', cancelUrl: '' }) {
   const a = getAppointment(appointmentId);
   if (!a || a.client_id !== clientId) throw new CaseError('No encontramos esa cita.');
   if (a.status !== 'pendiente_pago') throw new CaseError('Esta cita ya no está pendiente de pago.');
-  if (!['tarjeta', 'oxxo', 'spei'].includes(method)) throw new CaseError('Elige una forma de pago.');
-  if (method !== 'tarjeta' && a.startsAt - Date.now() < DAY_MS) throw new CaseError('Para pagar en OXXO o por transferencia agenda con al menos un día de anticipación, o paga con tarjeta.');
+  if (!payments().methods.includes(method)) throw new CaseError('Elige una forma de pago.');
+  const lead = payments().minLeadMs(method);
+  if (a.startsAt - Date.now() < lead) {
+    throw new CaseError(lead >= DAY_MS ? 'Para pagar en OXXO o por transferencia agenda con al menos un día de anticipación, o paga con tarjeta.'
+      : `Para pagar por transferencia agenda con al menos ${Math.round(lead / 3600_000)} horas de anticipación, para que alcancemos a confirmar tu pago.`);
+  }
   if (one(`SELECT 1 FROM payments WHERE appointment_id = ? AND status IN ('iniciando','pendiente')`, a.id)) throw new CaseError('Ya tienes un pago en curso para esta cita.');
   const amount = priceFor(clientId, a.duration, method);
   const paymentId = randomUUID();
@@ -184,7 +191,38 @@ export async function markPendingPaid(appointmentId: string) {
   if (p) await applyPaymentStatus(p.provider_ref, 'pagado');
 }
 export function pendingPayment(appointmentId: string) {
-  return one<{ method: string; status: string; amount_cents: number }>('SELECT method, status, amount_cents FROM payments WHERE appointment_id = ? ORDER BY created_at DESC LIMIT 1', appointmentId);
+  return one<{ method: string; status: string; amount_cents: number; provider: string; provider_ref: string | null; created_at: number; notified_at: number | null }>(
+    'SELECT method, status, amount_cents, provider, provider_ref, created_at, notified_at FROM payments WHERE appointment_id = ? ORDER BY created_at DESC LIMIT 1', appointmentId);
+}
+
+// ---------- Transferencia directa
+export function notifyTransfer(appointmentId: string, clientId: string) {
+  const a = getAppointment(appointmentId);
+  if (!a || a.client_id !== clientId) throw new CaseError('No encontramos esa cita.');
+  const r = run(`UPDATE payments SET notified_at = ? WHERE appointment_id = ? AND provider = 'transferencia' AND status = 'pendiente' AND notified_at IS NULL`, Date.now(), appointmentId);
+  if (!r.changes) throw new CaseError('Ese pago ya venció. Vuelve a elegir tu horario.');
+}
+export function transfersToConfirm() {
+  return all<{ provider_ref: string; amount_cents: number; created_at: number; notified_at: number | null; appointment_id: string; slot: string; client_id: string }>(
+    `SELECT p.provider_ref, p.amount_cents, p.created_at, p.notified_at, a.id AS appointment_id, a.slot, a.client_id
+     FROM payments p JOIN appointments a ON a.id = p.appointment_id
+     WHERE p.provider = 'transferencia' AND p.status = 'pendiente' ORDER BY p.notified_at IS NULL, p.notified_at, p.created_at`)
+    .map((t) => ({ ...t, label: labelSlot(t.slot), alias: clientLabel(t.client_id).alias }));
+}
+export async function confirmTransfer(ref: string, arrived: boolean) {
+  const p = one<{ appointment_id: string; status: string; amount_cents: number }>(`SELECT * FROM payments WHERE provider_ref = ? AND provider = 'transferencia'`, ref);
+  if (!p || p.status !== 'pendiente') throw new CaseError('Ese pago ya se había revisado.');
+  const a = getAppointment(p.appointment_id)!;
+  if (arrived) {
+    await applyPaymentStatus(ref, 'pagado');
+    sendMessage(a.client_id, 'lawyer', `Recibimos tu transferencia de ${(p.amount_cents / 100).toFixed(0)} pesos. Tu consulta del ${a.label} quedó confirmada.`);
+  } else {
+    tx(() => {
+      run(`UPDATE payments SET status = 'fallido' WHERE provider_ref = ?`, ref);
+      run('UPDATE appointments SET created_at = ? WHERE id = ?', Date.now(), a.id); // 15 min para volver a intentar
+    });
+    sendMessage(a.client_id, 'lawyer', `No encontramos tu transferencia con referencia ${ref}. Revisa que la CLABE y el monto sean correctos, y vuelve a intentarlo desde «Inicio». Si ya pagaste, respóndenos aquí con tu comprobante.`);
+  }
 }
 export function paymentsNeedingManualRefund() {
   return all<{ appointment_id: string; amount_cents: number; method: string; created_at: number }>(`SELECT appointment_id, amount_cents, method, created_at FROM payments WHERE status = 'reembolso_pendiente' ORDER BY created_at`);

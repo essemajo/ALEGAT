@@ -1,6 +1,6 @@
 // Reglas del negocio de la versión 1. Cambiar aquí, no en las pantallas.
 export const PRICES = {
-  firstConsult: 19900, // centavos MXN, IVA incluido: primera consulta de 30 min (solo tarjeta)
+  firstConsult: 19900, // centavos MXN, IVA incluido: primera consulta de 30 min (ver promoMethod del proveedor de pagos)
   min30: 30000,
   min60: 50000,
 } as const;

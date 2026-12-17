@@ -10,6 +10,9 @@ export interface ChargeContext { paymentId: string; appointmentId: string; succe
 export interface Lookup { status: PayStatus; url?: string; urlLabel?: string }
 export interface PaymentsProvider {
   name: string;
+  methods: Method[];            // formas de pago que se ofrecen
+  promoMethod: Method;          // la promoción de primera consulta solo aplica con esta
+  minLeadMs(method: Method): number; // anticipación mínima entre el pago y la consulta
   charge(amountCents: number, method: Method, description: string, ctx: ChargeContext): Promise<Checkout>;
   lookup(ref: string): Promise<Lookup>;
   cancel(ref: string): Promise<void>;
@@ -17,8 +20,12 @@ export interface PaymentsProvider {
   parseWebhook(raw: string, headers: Headers, now?: number): { ref: string; status: PayStatus } | null;
 }
 
+const DAY = 24 * 3600_000;
 const testProvider: PaymentsProvider = {
   name: 'prueba',
+  methods: ['tarjeta', 'oxxo', 'spei'],
+  promoMethod: 'tarjeta',
+  minLeadMs: (m) => (m === 'tarjeta' ? 0 : DAY),
   async charge(_amount, method) {
     const ref = 'prueba_' + randomUUID();
     if (method === 'tarjeta') return { ref, status: 'pagado' };
@@ -56,6 +63,9 @@ export function verifyStripeSignature(raw: string, header: string | null, secret
 
 export const stripeProvider: PaymentsProvider = {
   name: 'stripe',
+  methods: ['tarjeta', 'oxxo', 'spei'],
+  promoMethod: 'tarjeta',
+  minLeadMs: (m) => (m === 'tarjeta' ? 0 : DAY),
   async charge(amount, method, description, ctx) {
     const pmType = { tarjeta: 'card', oxxo: 'oxxo', spei: 'customer_balance' }[method];
     const params: Record<string, unknown> = {
@@ -116,9 +126,41 @@ export const stripeProvider: PaymentsProvider = {
   },
 };
 
+// ---------- Transferencia directa a tu cuenta (sin comisión). Alguien revisa el banco y confirma en el panel.
+const REF_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export function transferDetails() {
+  const clabe = need('TRANSFER_CLABE').replace(/\D/g, '');
+  if (!/^\d{16,18}$/.test(clabe)) throw new ProviderError('TRANSFER_CLABE debe ser la CLABE de 18 dígitos o el número de tarjeta de débito de 16.');
+  return { clabe, bank: process.env.TRANSFER_BANK || '', holder: need('TRANSFER_HOLDER') };
+}
+export const transferProvider: PaymentsProvider = {
+  name: 'transferencia',
+  methods: ['spei'],
+  promoMethod: 'spei',
+  minLeadMs: () => Number(process.env.TRANSFER_MIN_HOURS || 3) * 3600_000,
+  async charge() {
+    transferDetails(); // falla aquí si falta configurar la cuenta
+    const bytes = randomUUID().replace(/-/g, '');
+    let ref = 'ALG';
+    for (let i = 0; i < 6; i++) ref += REF_CHARS[parseInt(bytes.slice(i * 2, i * 2 + 2), 16) % REF_CHARS.length];
+    return { ref, status: 'pendiente' };
+  },
+  async lookup() { return { status: 'pendiente' }; },
+  async cancel() {},
+  async refund() { throw new ProviderError('Las transferencias se devuelven a mano.'); },
+  parseWebhook() { return null; },
+};
+
 export function payments(): PaymentsProvider {
   const p = process.env.PAYMENTS_PROVIDER || 'prueba';
   if (p === 'prueba') return testProvider;
   if (p === 'stripe') return stripeProvider;
-  throw new Error(`Proveedor de pagos «${p}» no existe. Usa "prueba" o "stripe".`);
+  if (p === 'transferencia') return transferProvider;
+  throw new Error(`Proveedor de pagos «${p}» no existe. Usa "prueba", "transferencia" o "stripe".`);
+}
+export const METHOD_LABEL: Record<Method, string> = { tarjeta: 'tarjeta', oxxo: 'OXXO', spei: 'transferencia' };
+// Texto corto para avisar con qué forma de pago aplica la promoción.
+export function promoNote(): string {
+  const p = payments();
+  return p.methods.length > 1 ? ` pagando con ${METHOD_LABEL[p.promoMethod]}` : '';
 }

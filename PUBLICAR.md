@@ -3,10 +3,19 @@
 El código ya está listo para trabajar con servicios reales. Lo que falta son **cuentas a tu nombre** (o al de tu empresa), porque cobran dinero, piden tus datos fiscales y aceptan contratos que solo tú puedes firmar.
 Cada servicio te da unas **llaves** (claves largas). Esas llaves se pegan en la configuración del servidor, nunca en el chat ni en el código.
 
+## 0. Forma de cobro elegida: transferencia directa
+Por ahora la app cobra **solo por transferencia a tu cuenta, sin comisión**:
+- El cliente ve tu CLABE, el monto exacto y una referencia (ej. `ALG3CZU3A`). Transfiere y toca «Ya hice la transferencia».
+- En el panel de la abogada aparece en «Transferencias por revisar». Quien revise el banco toca **«Sí llegó»** (la consulta se confirma y al cliente le llega un mensaje) o **«No llegó»** (se le avisa que lo intente de nuevo).
+- Si no avisa en 1 hora, el horario se libera. Solo se puede pagar así si la consulta es en 3 horas o más.
+- La promoción de $199 aplica a la primera consulta pagada por transferencia.
+- Configuración: `PAYMENTS_PROVIDER=transferencia`, `TRANSFER_CLABE`, `TRANSFER_BANK`, `TRANSFER_HOLDER`.
+- **Stripe no es necesario por ahora.** Si después quieres tarjeta y OXXO, sigue la sección 3 y cambia a `PAYMENTS_PROVIDER=stripe`.
+
 ## 1. Cuentas que necesitas
 | Para qué | Servicio | Qué te pide | Llaves que vas a copiar |
 |---|---|---|---|
-| Cobrar con tarjeta, OXXO y SPEI | **Stripe** (stripe.com/mx) | RFC, CLABE donde te depositan, identificación | `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` |
+| (Opcional, después) Cobrar con tarjeta y OXXO | **Stripe** (stripe.com/mx) | RFC, CLABE donde te depositan, identificación | `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` |
 | Mandar el código por SMS | **Twilio** (twilio.com) | Tarjeta para recargar saldo | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_MESSAGING_SERVICE_SID` |
 | Videollamadas y llamadas en la app | **Daily** (daily.co) | Correo; tiene plan gratis para empezar | `DAILY_API_KEY` y tu subdominio `DAILY_DOMAIN` |
 | Servidor donde vive la app | **Railway** (railway.com) u otro que acepte Docker | Tarjeta | — |
@@ -23,14 +32,14 @@ Revisa los precios vigentes en la página de cada servicio. Stripe cobra comisi�
    - `ALEGATO_SECRET`: genera una nueva (el comando está en `.env.example`). **Guárdala también en otro lugar seguro**, por ejemplo un gestor de contraseñas. Si se pierde, nadie puede volver a leer los datos.
    - `DATA_DIR=/data`
    - `APP_URL=https://tu-dominio`
-   - Los datos de la abogada y las llaves de Stripe, Twilio y Daily.
-   - `PAYMENTS_PROVIDER=stripe`, `SMS_PROVIDER=twilio`, `VIDEO_PROVIDER=daily`.
+   - Los datos de la abogada, los datos de tu cuenta para transferencias y las llaves de Twilio y Daily.
+   - `PAYMENTS_PROVIDER=transferencia`, `SMS_PROVIDER=twilio`, `VIDEO_PROVIDER=daily`.
 5. **Settings → Networking → Custom domain**: agrega tu dominio y sigue las instrucciones para tu proveedor de dominio.
 6. Crea la cuenta de la abogada una sola vez. En Railway abre la terminal del servicio y escribe:
    `node --experimental-strip-types scripts/seed.ts correo@abogada.mx "Lic. Nombre Apellido"`
    Escribe la contraseña (12 caracteres o más). La abogada agrega la clave que aparece a su app de autenticación (Google Authenticator o similar).
 
-## 3. Conectar el aviso de pagos de Stripe
+## 3. (Opcional, después) Conectar Stripe
 En Stripe: **Desarrolladores → Webhooks → Agregar destino**
 - URL: `https://tu-dominio/api/pagos/webhook`
 - Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`
@@ -43,13 +52,12 @@ Empieza con las llaves **de prueba** de Stripe (`sk_test_…`) y paga con la tar
 - [ ] Aviso de privacidad y términos finales, firmados por la abogada (`app/privacidad/page.tsx`).
 - [ ] Contrato entre Alegato y la abogada: cuánto le toca de cada consulta, quién responde por qué.
 - [ ] Horarios, cupo diario y precios correctos en `lib/config.ts`.
-- [ ] Prueba completa con dinero real de $199: agendar, pagar, entrar a la videollamada, resumen, y un reembolso.
+- [ ] Prueba completa con dinero real de $199: agendar, transferir, confirmar en el panel, entrar a la videollamada y resumen.
+- [ ] Decidir quién revisa el banco y en qué horario (los clientes esperan su confirmación).
 - [ ] Respaldos automáticos del volumen `/data` (Railway → Volumes → Backups) y la `ALEGATO_SECRET` guardada aparte.
 - [ ] Que una persona desarrolladora revise el código y la configuración antes de abrir al público.
 
 ## Lo que la app ya hace sola
-- Si un pago llega para una cita cancelada o repetida, lo devuelve automáticamente con Stripe.
-- **OXXO no admite devoluciones automáticas.** Esos casos aparecen en el panel de la abogada como «Dinero por devolver a mano».
-- OXXO y SPEI solo se ofrecen si la consulta es en más de 24 horas, para que el pago alcance a llegar.
+- Si hay que devolver un pago (conflicto de interés, cita cancelada), aparece en el panel como «Dinero por devolver a mano». Con transferencia, las devoluciones siempre son a mano.
 - La sala de video es privada para cada consulta, admite 2 personas, no graba y se cierra sola al terminar el horario.
 - Mientras algún servicio siga en «prueba», la app muestra un aviso amarillo arriba.

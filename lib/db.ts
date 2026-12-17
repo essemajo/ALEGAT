@@ -77,8 +77,9 @@ CREATE TABLE IF NOT EXISTS payments (
   provider_ref TEXT,
   amount_cents INTEGER NOT NULL,
   method TEXT NOT NULL,
-  status TEXT NOT NULL,             -- pendiente, pagado, reembolsado, fallido
-  created_at INTEGER NOT NULL
+  status TEXT NOT NULL,             -- iniciando, pendiente, pagado, fallido, cancelado, reembolsado, reembolso_pendiente
+  created_at INTEGER NOT NULL,
+  notified_at INTEGER               -- transferencia: cuándo avisó el cliente que ya pagó
 );
 
 CREATE TABLE IF NOT EXISTS messages (
@@ -147,6 +148,9 @@ export function db(): DatabaseSync {
   mkdirSync(path.join(dir, 'docs'), { recursive: true });
   const conn = new DatabaseSync(process.env.DB_FILE || path.join(dir, 'alegato.db'));
   conn.exec(SCHEMA);
+  // Bases creadas antes de que existiera la columna.
+  const cols = conn.prepare('PRAGMA table_info(payments)').all() as { name: string }[];
+  if (!cols.some((c) => c.name === 'notified_at')) conn.exec('ALTER TABLE payments ADD COLUMN notified_at INTEGER');
   g.__alegatoDb = conn;
   return conn;
 }

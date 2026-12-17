@@ -1,3 +1,4 @@
+import { promoNote } from '@/lib/providers/payments.ts';
 import Link from 'next/link';
 import { availability, isFirstConsult, servesState } from '@/lib/cases.ts';
 import { LAWYER, money, PRICES } from '@/lib/config.ts';
@@ -41,7 +42,7 @@ export default async function TuAbogada() {
               </div>
               <p className="ayuda" style={{ marginBottom: 0 }}>Cupo limitado: atiende pocas consultas al día para darte tiempo completo.</p>
             </section>
-            <div className="nota oro">{primera ? `Tu primera consulta de 30 min cuesta ${money(PRICES.firstConsult)} pagando con tarjeta.` : `30 min ${money(PRICES.min30)} · 1 hora ${money(PRICES.min60)}.`}</div>
+            <div className="nota oro">{primera ? `Tu primera consulta de 30 min cuesta ${money(PRICES.firstConsult)}${promoNote()}.` : `30 min ${money(PRICES.min30)} · 1 hora ${money(PRICES.min60)}.`}</div>
           </>
         ) : (
           <div className="nota rojo">Todavía no atendemos {user.state}. Por ahora solo Ciudad de México y Estado de México. Te avisaremos cuando lleguemos.</div>

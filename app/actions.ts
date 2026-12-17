@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { AuthError, createClient, createSession, endOtherSessions, endSession, endSessionByHash, findClientByPhone, lockSession, loginLawyer, readSession, requestOtp, setPin, unlockWithPin, validPhone, verifyLawyerMfa, verifyOtp } from '@/lib/auth.ts';
-import { CaseError, addConflictParty, cancelPendingPayment, createAppointment, deleteDocument, getAppointment, markManualRefundDone, markPendingPaid, payAppointment, resolveConflict, saveSummary, sendMessage } from '@/lib/cases.ts';
+import { CaseError, addConflictParty, cancelPendingPayment, confirmTransfer, createAppointment, notifyTransfer, deleteDocument, getAppointment, markManualRefundDone, markPendingPaid, payAppointment, resolveConflict, saveSummary, sendMessage } from '@/lib/cases.ts';
 import { ALL_STATES } from '@/lib/config.ts';
 import { payments, type Method } from '@/lib/providers/payments.ts';
 import { CLIENT_COOKIE, LAWYER_COOKIE, clearCookie, clearPending, device, rawCookie, readPending, requireClient, requireLawyer, setPending, setSessionCookie } from '@/lib/session.ts';
@@ -159,6 +159,22 @@ export async function pagar(_: FormState, f: FormData): Promise<FormState> {
   });
   if (r) return r;
   redirect(dest);
+}
+
+export async function avisarTransferencia(_: FormState, f: FormData): Promise<FormState> {
+  const id = str(f, 'cita');
+  const r = await guard(async () => {
+    const { user } = await requireClient();
+    notifyTransfer(id, user.id);
+  });
+  if (r) return r;
+  redirect(`/pago/${id}`);
+}
+
+export async function confirmarTransferencia(f: FormData): Promise<void> {
+  await requireLawyer();
+  await confirmTransfer(str(f, 'ref'), f.get('llego') === 'si');
+  revalidatePath('/panel');
 }
 
 export async function cambiarFormaDePago(f: FormData): Promise<void> {

@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { appointmentsOn, clientLabel, clientsWithActivity, paymentsNeedingManualRefund, upcomingForLawyer } from '@/lib/cases.ts';
+import { appointmentsOn, clientLabel, clientsWithActivity, paymentsNeedingManualRefund, transfersToConfirm, upcomingForLawyer } from '@/lib/cases.ts';
 import { MODE_LABEL, money } from '@/lib/config.ts';
 import { all } from '@/lib/db.ts';
 import { mxParts } from '@/lib/schedule.ts';
 import { requireLawyer } from '@/lib/session.ts';
-import { agregarConflicto, decidirConflicto, marcarDevuelto } from '../actions';
+import { agregarConflicto, confirmarTransferencia, decidirConflicto, marcarDevuelto } from '../actions';
 import { ActionForm, Submit } from '@/components/forms';
 import { PanelShell } from '@/components/panel';
 import { StatusTag, fecha } from '@/components/ui';
@@ -18,6 +18,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
   const revision = all<{ id: string }>(`SELECT id FROM appointments WHERE status = 'revision_conflicto' ORDER BY slot`);
   const clientes = clientsWithActivity().slice(0, 10);
   const devolver = paymentsNeedingManualRefund();
+  const transferencias = transfersToConfirm();
   const cobrado = all<{ n: number; s: number }>(`SELECT COUNT(*) n, COALESCE(SUM(amount_cents),0) s FROM payments WHERE status = 'pagado' AND created_at > ?`, Date.now() - 30 * 86400_000)[0];
   const fila = (a: ReturnType<typeof appointmentsOn>[number]) => (
     <div key={a.id} className="fila" style={{ justifyContent: 'space-between' }}>
@@ -55,10 +56,30 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           </div>
         </section>
       )}
+      {transferencias.length > 0 && (
+        <section className="tarjeta" style={{ borderLeft: '3px solid var(--oro)' }}>
+          <h2 className="etq">Transferencias por revisar · {transferencias.length}</h2>
+          <p className="ayuda">Busca en el banco un depósito por el monto exacto con esa referencia en el concepto. Confirma solo si lo ves en el banco, no por una captura.</p>
+          <div className="lista">
+            {transferencias.map((t) => (
+              <div key={t.provider_ref}>
+                <div className="fila" style={{ justifyContent: 'space-between' }}>
+                  <b style={{ letterSpacing: 1 }}>{t.provider_ref}</b><b>{money(t.amount_cents)}</b>
+                </div>
+                <div className="ayuda">{t.alias} · consulta {t.label} · {t.notified_at ? `avisó ${fecha(t.notified_at)}` : 'todavía no avisa que pagó'}</div>
+                <div className="fila" style={{ marginTop: 8 }}>
+                  <form action={confirmarTransferencia}><input type="hidden" name="ref" value={t.provider_ref} /><input type="hidden" name="llego" value="si" /><button className="btn chico">Sí llegó</button></form>
+                  {t.notified_at && <form action={confirmarTransferencia}><input type="hidden" name="ref" value={t.provider_ref} /><input type="hidden" name="llego" value="no" /><button className="btn chico peligro">No llegó</button></form>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       {devolver.length > 0 && (
         <section className="tarjeta" style={{ borderLeft: '3px solid var(--rojo)' }}>
           <h2 className="etq">Dinero por devolver a mano</h2>
-          <p className="ayuda">Pagos de OXXO o transferencia de citas canceladas. Stripe no los devuelve solo: pide al cliente una cuenta por Mensajes y transfiérele.</p>
+          <p className="ayuda">Citas canceladas que ya estaban pagadas. Pide al cliente por Mensajes una cuenta para devolverle el dinero y transfiérele.</p>
           <div className="lista">
             {devolver.map((d) => (
               <div key={d.appointment_id + d.created_at} className="fila" style={{ justifyContent: 'space-between' }}>

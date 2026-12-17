@@ -1,3 +1,4 @@
+import { promoNote } from '@/lib/providers/payments.ts';
 import { availability, isFirstConsult, servesState } from '@/lib/cases.ts';
 import { MODES, MODE_LABEL, money, PRICES } from '@/lib/config.ts';
 import { requireClient } from '@/lib/session.ts';
@@ -35,7 +36,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
               <label className="chip fila" style={{ gap: 8 }}><input type="radio" name="duracion" value="30" defaultChecked />30 min · {money(primera ? PRICES.firstConsult : PRICES.min30)}</label>
               <label className="chip fila" style={{ gap: 8 }}><input type="radio" name="duracion" value="60" />1 hora · {money(PRICES.min60)}</label>
             </div>
-            {primera && <span className="ayuda">Precio de primera consulta ({money(PRICES.firstConsult)}) solo pagando con tarjeta. Con OXXO o transferencia: {money(PRICES.min30)}.</span>}
+            {primera && promoNote() && <span className="ayuda">Precio de primera consulta ({money(PRICES.firstConsult)}) solo{promoNote()}. Con otra forma de pago: {money(PRICES.min30)}.</span>}
           </fieldset>
           <div className="campo">
             <label>Día y hora (hora del centro de México)</label>

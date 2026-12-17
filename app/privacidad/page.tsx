@@ -10,7 +10,7 @@ export default function Privacidad() {
         <p><b>Datos que pedimos:</b> celular, estado, nombre (opcional), el tema de tu consulta, el nombre de la otra parte (opcional) y los documentos que subas. Algunos pueden ser datos sensibles.</p>
         <p><b>Para qué:</b> agendar y dar tu consulta, cobrarla y revisar conflictos de interés. Promociones solo si las aceptas.</p>
         <p><b>Cómo los cuidamos:</b> todo se guarda cifrado; tu celular y tu nombre se guardan separados de tu caso; tu abogada ve solo un alias si eliges consulta anónima; cada vez que alguien abre tu expediente queda registrado y tú lo ves.</p>
-        <p><b>Con quién se comparten:</b> el proveedor de pagos (no vemos tu tarjeta), el de SMS y el de videollamadas, solo para dar el servicio.</p>
+        <p><b>Con quién se comparten:</b> el banco o proveedor de pagos, el de SMS y el de videollamadas, solo para dar el servicio.</p>
         <p><b>Tus derechos ARCO:</b> puedes pedir acceso, corrección, cancelación u oposición en [CORREO DE CONTACTO]. Respondemos en [PLAZO].</p>
         <p><b>Conservación:</b> [PLAZO DE CONSERVACIÓN].</p>
       </div>
