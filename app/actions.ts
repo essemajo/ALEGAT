@@ -1,0 +1,239 @@
+'use server';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { AuthError, createClient, createSession, endOtherSessions, endSession, endSessionByHash, findClientByPhone, lockSession, loginLawyer, readSession, requestOtp, setPin, unlockWithPin, validPhone, verifyLawyerMfa, verifyOtp } from '@/lib/auth.ts';
+import { CaseError, addConflictParty, createAppointment, deleteDocument, getAppointment, markPendingPaid, payAppointment, resolveConflict, saveSummary, sendMessage } from '@/lib/cases.ts';
+import { ALL_STATES } from '@/lib/config.ts';
+import { isTestMode } from '@/lib/providers/sms.ts';
+import type { Method } from '@/lib/providers/payments.ts';
+import { CLIENT_COOKIE, LAWYER_COOKIE, clearCookie, clearPending, device, rawCookie, readPending, requireClient, requireLawyer, setPending, setSessionCookie } from '@/lib/session.ts';
+
+export type FormState = { error?: string; ok?: string } | undefined;
+
+// Los errores esperados se muestran al usuario; cualquier otro se registra y se muestra genérico.
+async function guard(fn: () => Promise<FormState | void>): Promise<FormState> {
+  try {
+    return (await fn()) ?? undefined;
+  } catch (e) {
+    if (e instanceof AuthError || e instanceof CaseError) return { error: e.message };
+    if (e && typeof e === 'object' && 'digest' in e && String((e as { digest: string }).digest).startsWith('NEXT_REDIRECT')) throw e;
+    console.error(e);
+    return { error: 'Algo falló de nuestro lado. Intenta de nuevo.' };
+  }
+}
+const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
+
+// ---------- Cliente: registro y entrada
+export async function empezarRegistro(_: FormState, f: FormData): Promise<FormState> {
+  const r = await guard(async () => {
+    const phone = validPhone(str(f, 'celular'));
+    if (!phone) return { error: 'Escribe un celular de 10 dígitos.' };
+    const state = str(f, 'estado');
+    if (!(ALL_STATES as readonly string[]).includes(state)) return { error: 'Elige tu estado.' };
+    if (f.get('aviso') !== 'on') return { error: 'Para continuar acepta el aviso de privacidad y los términos.' };
+    await requestOtp(phone);
+    await setPending({ phone, state, marketing: f.get('promos') === 'on', name: str(f, 'nombre').slice(0, 60) || undefined });
+  });
+  if (r) return r;
+  redirect('/verificar');
+}
+
+export async function empezarEntrada(_: FormState, f: FormData): Promise<FormState> {
+  const r = await guard(async () => {
+    const phone = validPhone(str(f, 'celular'));
+    if (!phone) return { error: 'Escribe un celular de 10 dígitos.' };
+    // Misma respuesta exista o no la cuenta, para no revelar quién usa la app.
+    await requestOtp(phone);
+    await setPending({ phone });
+  });
+  if (r) return r;
+  redirect('/verificar');
+}
+
+export async function reenviarCodigo(): Promise<FormState> {
+  return guard(async () => {
+    const p = await readPending();
+    if (!p) return { error: 'Empieza de nuevo.' };
+    await requestOtp(p.phone);
+    return { ok: 'Te mandamos un código nuevo.' };
+  });
+}
+
+export async function verificarCodigo(_: FormState, f: FormData): Promise<FormState> {
+  let dest = '/inicio';
+  const r = await guard(async () => {
+    const p = await readPending();
+    if (!p) return { error: 'El código venció. Empieza de nuevo.' };
+    const phone = verifyOtp(p.phone, str(f, 'codigo'));
+    let user = findClientByPhone(phone);
+    if (!user) {
+      if (!p.state) return { error: 'No encontramos una cuenta con ese celular. Crea una cuenta.' };
+      user = createClient(phone, p.state, { name: p.name, marketing: !!p.marketing });
+    }
+    await setSessionCookie(CLIENT_COOKIE, createSession(user.id, await device(), { mfaOk: true }));
+    await clearPending();
+    if (!user.pin_hash) dest = '/pin';
+  });
+  if (r) return r;
+  redirect(dest);
+}
+
+export async function guardarPin(_: FormState, f: FormData): Promise<FormState> {
+  const r = await guard(async () => {
+    const raw = await rawCookie(CLIENT_COOKIE);
+    const s = readSession(raw);
+    if (s.status !== 'ok') return { error: 'Tu sesión terminó. Entra de nuevo.' };
+    const pin = str(f, 'pin');
+    if (pin !== str(f, 'pin2')) return { error: 'Los dos PIN no coinciden.' };
+    setPin(s.user.id, pin);
+  });
+  if (r) return r;
+  redirect('/inicio');
+}
+
+export async function desbloquear(_: FormState, f: FormData): Promise<FormState> {
+  const r = await guard(async () => {
+    const raw = await rawCookie(CLIENT_COOKIE);
+    if (!raw) return { error: 'Tu sesión terminó. Entra de nuevo.' };
+    unlockWithPin(raw, str(f, 'pin'));
+  });
+  if (r) return r;
+  redirect('/inicio');
+}
+
+export async function bloquearAhora(): Promise<void> {
+  const raw = await rawCookie(CLIENT_COOKIE);
+  if (raw) lockSession(raw);
+}
+
+export async function cerrarSesion(): Promise<void> {
+  const raw = await rawCookie(CLIENT_COOKIE);
+  if (raw) endSession(raw);
+  await clearCookie(CLIENT_COOKIE);
+  redirect('/');
+}
+
+export async function cerrarOtrosCelulares(): Promise<void> {
+  const { user, raw } = await requireClient();
+  endOtherSessions(user.id, raw);
+  revalidatePath('/inicio');
+}
+export async function cerrarUnCelular(f: FormData): Promise<void> {
+  const { user } = await requireClient();
+  endSessionByHash(user.id, str(f, 'h'));
+  revalidatePath('/inicio');
+}
+
+// ---------- Cliente: agenda, pago, consulta, documentos
+export async function agendar(_: FormState, f: FormData): Promise<FormState> {
+  let id = '';
+  const r = await guard(async () => {
+    const { user } = await requireClient();
+    const slot = str(f, 'horario');
+    if (!slot) return { error: 'Elige un horario.' };
+    id = createAppointment({
+      clientId: user.id, state: user.state, mode: str(f, 'modo'), slot, duration: Number(str(f, 'duracion')),
+      topic: str(f, 'tema'), otherParty: str(f, 'contraparte'), anonymous: f.get('anonimo') === 'on',
+    });
+  });
+  if (r) return r;
+  redirect(`/pago/${id}`);
+}
+
+export async function pagar(_: FormState, f: FormData): Promise<FormState> {
+  const id = str(f, 'cita');
+  let paid = false;
+  const r = await guard(async () => {
+    const { user } = await requireClient();
+    const res = await payAppointment(id, user.id, str(f, 'metodo') as Method);
+    paid = res.status === 'pagado';
+  });
+  if (r) return r;
+  redirect(paid ? `/consulta/${id}` : `/pago/${id}`);
+}
+
+export async function simularPagoRecibido(f: FormData): Promise<void> {
+  if (!isTestMode()) return;
+  const { user } = await requireClient();
+  const id = str(f, 'cita');
+  const a = getAppointment(id);
+  if (a && a.client_id === user.id) markPendingPaid(id);
+  redirect(`/consulta/${id}`);
+}
+
+export async function enviarMensaje(_: FormState, f: FormData): Promise<FormState> {
+  return guard(async () => {
+    const { user } = await requireClient();
+    sendMessage(user.id, 'client', str(f, 'mensaje'));
+    revalidatePath('/mensajes');
+    return { ok: 'enviado' };
+  });
+}
+
+export async function borrarDocumento(f: FormData): Promise<void> {
+  const { user } = await requireClient();
+  deleteDocument(str(f, 'doc'), user.id);
+  revalidatePath('/documentos');
+}
+
+// ---------- Abogada
+export async function entrarAbogada(_: FormState, f: FormData): Promise<FormState> {
+  const r = await guard(async () => {
+    const raw = loginLawyer(str(f, 'correo'), String(f.get('contrasena') ?? ''), await device());
+    await setSessionCookie(LAWYER_COOKIE, raw);
+  });
+  if (r) return r;
+  redirect('/panel/verificar');
+}
+
+export async function verificarAbogada(_: FormState, f: FormData): Promise<FormState> {
+  const r = await guard(async () => {
+    const raw = await rawCookie(LAWYER_COOKIE);
+    if (!raw) return { error: 'Tu sesión terminó. Entra de nuevo.' };
+    verifyLawyerMfa(raw, str(f, 'codigo'));
+  });
+  if (r) return r;
+  redirect('/panel');
+}
+
+export async function salirAbogada(): Promise<void> {
+  const raw = await rawCookie(LAWYER_COOKIE);
+  if (raw) endSession(raw);
+  await clearCookie(LAWYER_COOKIE);
+  redirect('/panel/entrar');
+}
+
+export async function responderCliente(_: FormState, f: FormData): Promise<FormState> {
+  return guard(async () => {
+    await requireLawyer();
+    sendMessage(str(f, 'cliente'), 'lawyer', str(f, 'mensaje'));
+    revalidatePath('/panel/expediente/[clientId]', 'page');
+    return { ok: 'enviado' };
+  });
+}
+
+export async function decidirConflicto(f: FormData): Promise<void> {
+  await requireLawyer();
+  resolveConflict(str(f, 'cita'), f.get('decision') === 'conflicto');
+  revalidatePath('/panel');
+}
+
+export async function agregarConflicto(_: FormState, f: FormData): Promise<FormState> {
+  return guard(async () => {
+    await requireLawyer();
+    const name = str(f, 'nombre');
+    if (name.length < 3) return { error: 'Escribe el nombre completo.' };
+    addConflictParty(name);
+    return { ok: 'Guardado. Solo se guarda una huella del nombre, no el nombre.' };
+  });
+}
+
+export async function guardarResumen(_: FormState, f: FormData): Promise<FormState> {
+  const id = str(f, 'cita');
+  const r = await guard(async () => {
+    await requireLawyer();
+    saveSummary(id, String(f.get('resumen') ?? ''));
+  });
+  if (r) return r;
+  redirect('/panel?resumen=ok');
+}

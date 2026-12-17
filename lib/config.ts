@@ -1,0 +1,54 @@
+// Reglas del negocio de la versión 1. Cambiar aquí, no en las pantallas.
+export const PRICES = {
+  firstConsult: 19900, // centavos MXN, IVA incluido: primera consulta de 30 min (solo tarjeta)
+  min30: 30000,
+  min60: 50000,
+} as const;
+
+export const STATES_SERVED = ['Ciudad de México', 'Estado de México'] as const;
+export const ALL_STATES = [
+  'Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas', 'Chihuahua',
+  'Ciudad de México', 'Coahuila', 'Colima', 'Durango', 'Estado de México', 'Guanajuato', 'Guerrero',
+  'Hidalgo', 'Jalisco', 'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca', 'Puebla',
+  'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa', 'Sonora', 'Tabasco', 'Tamaulipas',
+  'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas',
+] as const;
+
+export const SCHEDULE = {
+  timezone: 'America/Mexico_City',
+  days: [1, 2, 3, 4, 5], // lunes a viernes
+  hours: ['09:00', '10:00', '11:00', '12:00', '16:00', '17:00', '18:00'],
+  dailyCap: 6, // [X] consultas al día: definir con la abogada
+  daysAhead: 10,
+} as const;
+
+export const MODES = ['video', 'llamada', 'chat'] as const;
+export type Mode = (typeof MODES)[number];
+export const MODE_LABEL: Record<Mode, string> = { video: 'Videollamada', llamada: 'Llamada', chat: 'Chat' };
+
+export const DOC_TYPES = ['Identificaciones', 'Actas', 'Comprobantes', 'Demandas y escritos', 'Contratos', 'Otro'] as const;
+
+export const SECURITY = {
+  otpTtlMs: 5 * 60_000,
+  otpMaxAttempts: 5,
+  otpMaxPerHour: 3,
+  clientIdleLockMs: 5 * 60_000, // pide PIN tras 5 min sin uso
+  lawyerIdleLogoutMs: 5 * 60_000, // la sesión de la abogada se cierra tras 5 min
+  sessionMaxMs: 30 * 24 * 3600_000,
+  pinMaxAttempts: 5,
+  pinLockMs: 15 * 60_000,
+  retentionDays: 0, // [PLAZO] de conservación: 0 = sin borrado automático hasta definirlo
+} as const;
+
+export function money(cents: number): string {
+  return '$' + (cents / 100).toLocaleString('es-MX', { maximumFractionDigits: 0 });
+}
+
+// Datos públicos de la abogada. Se llenan en .env.local; aquí solo hay marcadores.
+export const LAWYER = {
+  name: process.env.LAWYER_NAME || 'Lic. [NOMBRE DE LA ABOGADA]',
+  cedula: process.env.LAWYER_CEDULA || '[CÉDULA PROFESIONAL]',
+  areas: (process.env.LAWYER_AREAS || 'Familiar,Civil,Laboral,Arrendamiento').split(',').map((s) => s.trim()).filter(Boolean),
+  bio: process.env.LAWYER_BIO || '[Dos líneas sobre su experiencia. Las escribe la abogada.]',
+  whatsapp: process.env.LAWYER_WHATSAPP || '',
+};

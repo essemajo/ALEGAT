@@ -1,0 +1,80 @@
+import Link from 'next/link';
+import { appointmentsOn, clientLabel, clientsWithActivity, upcomingForLawyer } from '@/lib/cases.ts';
+import { MODE_LABEL, money } from '@/lib/config.ts';
+import { all } from '@/lib/db.ts';
+import { mxParts } from '@/lib/schedule.ts';
+import { requireLawyer } from '@/lib/session.ts';
+import { agregarConflicto, decidirConflicto } from '../actions';
+import { ActionForm, Submit } from '@/components/forms';
+import { PanelShell } from '@/components/panel';
+import { StatusTag, fecha } from '@/components/ui';
+
+export default async function Panel({ searchParams }: { searchParams: Promise<{ resumen?: string }> }) {
+  await requireLawyer();
+  const { resumen } = await searchParams;
+  const now = mxParts(Date.now());
+  const hoy = appointmentsOn(now.date);
+  const proximas = upcomingForLawyer(`${now.date} 23:59`).slice(0, 8);
+  const revision = all<{ id: string }>(`SELECT id FROM appointments WHERE status = 'revision_conflicto' ORDER BY slot`);
+  const clientes = clientsWithActivity().slice(0, 10);
+  const cobrado = all<{ n: number; s: number }>(`SELECT COUNT(*) n, COALESCE(SUM(amount_cents),0) s FROM payments WHERE status = 'pagado' AND created_at > ?`, Date.now() - 30 * 86400_000)[0];
+  const fila = (a: ReturnType<typeof appointmentsOn>[number]) => (
+    <div key={a.id} className="fila" style={{ justifyContent: 'space-between' }}>
+      <Link href={`/panel/expediente/${a.client_id}`} style={{ flex: 1 }}>
+        <div style={{ fontWeight: 600 }}>{a.label.split(' · ')[1]} · {clientLabel(a.client_id).alias}</div>
+        <div className="ayuda">{MODE_LABEL[a.mode]} · {a.duration} min{a.topic ? ` · ${a.topic.slice(0, 50)}` : ''}</div>
+      </Link>
+      {a.status === 'confirmada' ? <Link href={`/panel/consulta/${a.id}`} className="btn chico">Abrir</Link> : <StatusTag status={a.status} />}
+    </div>
+  );
+  return (
+    <PanelShell title="Tu día">
+      {resumen && <div className="nota verde">Resumen guardado. El cliente ya lo puede ver.</div>}
+      <section className="tarjeta">
+        <h2 className="etq">Hoy · {hoy.length} {hoy.length === 1 ? 'consulta' : 'consultas'}</h2>
+        <div className="lista">{hoy.length ? hoy.map(fila) : <p className="ayuda">No tienes consultas hoy.</p>}</div>
+      </section>
+      {revision.length > 0 && (
+        <section className="tarjeta" style={{ borderLeft: '3px solid var(--oro)' }}>
+          <h2 className="etq">Posible conflicto de interés</h2>
+          <p className="ayuda">El nombre de la otra parte coincide con tu lista. El cliente ya pagó y no sabe el motivo.</p>
+          <div className="lista">
+            {revision.map(({ id }) => {
+              const a = proximas.find((p) => p.id === id) ?? hoy.find((p) => p.id === id);
+              return (
+                <div key={id}>
+                  <div style={{ fontWeight: 600 }}>{a ? `${a.label} · ${clientLabel(a.client_id).alias}` : 'Cita'}</div>
+                  <div className="fila" style={{ marginTop: 8 }}>
+                    <form action={decidirConflicto}><input type="hidden" name="cita" value={id} /><input type="hidden" name="decision" value="ok" /><button className="btn chico">No hay conflicto</button></form>
+                    <form action={decidirConflicto}><input type="hidden" name="cita" value={id} /><input type="hidden" name="decision" value="conflicto" /><button className="btn chico peligro">Sí hay: cancelar y reembolsar</button></form>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+      <section className="tarjeta">
+        <h2 className="etq">Próximas</h2>
+        <div className="lista">{proximas.length ? proximas.map((a) => <div key={a.id}>{fila(a)}<div className="ayuda">{a.label.split(' · ')[0]}</div></div>) : <p className="ayuda">Sin consultas agendadas.</p>}</div>
+      </section>
+      <section className="tarjeta">
+        <h2 className="etq">Clientes con actividad</h2>
+        <div className="lista">
+          {clientes.length ? clientes.map((c) => (
+            <Link key={c.id} href={`/panel/expediente/${c.id}`} className="fila" style={{ justifyContent: 'space-between' }}><span style={{ fontWeight: 600 }}>{c.alias}</span><span className="ayuda">{fecha(c.last)}</span></Link>
+          )) : <p className="ayuda">Todavía no hay clientes.</p>}
+        </div>
+      </section>
+      <div className="nota oro">Últimos 30 días: {cobrado.n} {cobrado.n === 1 ? 'pago' : 'pagos'} · {money(cobrado.s)} cobrado.</div>
+      <section className="tarjeta">
+        <h2 className="etq">Lista de conflictos</h2>
+        <p className="ayuda">Agrega a tus clientes y contrapartes actuales. Si alguien agenda contra ellos, la cita queda en revisión.</p>
+        <ActionForm action={agregarConflicto} resetOnOk>
+          <input name="nombre" className="input" placeholder="Nombre completo o razón social" maxLength={120} required aria-label="Nombre" />
+          <Submit className="btn sec">Agregar a la lista</Submit>
+        </ActionForm>
+      </section>
+    </PanelShell>
+  );
+}

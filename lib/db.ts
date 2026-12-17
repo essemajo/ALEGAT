@@ -1,0 +1,176 @@
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+
+const SCHEMA = `
+PRAGMA journal_mode = WAL;
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  role TEXT NOT NULL CHECK (role IN ('client','lawyer')),
+  alias TEXT NOT NULL,              -- «Cliente 4821» o el nombre profesional de la abogada
+  state TEXT,                       -- estado de la República del cliente
+  phone_index TEXT UNIQUE,          -- huella del celular (no el celular)
+  email TEXT UNIQUE,                -- solo abogada
+  password_hash TEXT,               -- solo abogada
+  totp_secret_enc TEXT,             -- solo abogada, cifrado
+  pin_hash TEXT,
+  pin_attempts INTEGER NOT NULL DEFAULT 0,
+  pin_locked_until INTEGER NOT NULL DEFAULT 0,
+  marketing INTEGER NOT NULL DEFAULT 0,
+  consent_at INTEGER,
+  created_at INTEGER NOT NULL
+);
+
+-- Identidad separada del caso: la abogada nunca lee esta tabla en consultas anónimas.
+CREATE TABLE IF NOT EXISTS identities (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  phone_enc TEXT NOT NULL,
+  name_enc TEXT,
+  name_index TEXT
+);
+
+CREATE TABLE IF NOT EXISTS otps (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  phone_index TEXT NOT NULL,
+  code_hash TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  consumed INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS otps_phone ON otps(phone_index, created_at);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  last_seen INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  locked INTEGER NOT NULL DEFAULT 0,
+  mfa_ok INTEGER NOT NULL DEFAULT 0,
+  device TEXT
+);
+
+CREATE TABLE IF NOT EXISTS appointments (
+  id TEXT PRIMARY KEY,
+  client_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  mode TEXT NOT NULL,
+  slot TEXT NOT NULL,               -- 'AAAA-MM-DD HH:MM' hora de Ciudad de México
+  duration INTEGER NOT NULL,
+  price_cents INTEGER NOT NULL,
+  anonymous INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL,             -- pendiente_pago, confirmada, revision_conflicto, terminada, cancelada
+  topic_enc TEXT,
+  other_party_enc TEXT,
+  other_party_index TEXT,
+  created_at INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS appointments_slot ON appointments(slot)
+  WHERE status IN ('pendiente_pago','confirmada','revision_conflicto');
+
+CREATE TABLE IF NOT EXISTS payments (
+  id TEXT PRIMARY KEY,
+  appointment_id TEXT NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL,
+  provider_ref TEXT,
+  amount_cents INTEGER NOT NULL,
+  method TEXT NOT NULL,
+  status TEXT NOT NULL,             -- pendiente, pagado, reembolsado, fallido
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  sender TEXT NOT NULL CHECK (sender IN ('client','lawyer')),
+  body_enc TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS documents (
+  id TEXT PRIMARY KEY,
+  client_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  person TEXT NOT NULL,
+  type TEXT NOT NULL,
+  title_enc TEXT NOT NULL,
+  pages INTEGER NOT NULL,
+  size INTEGER NOT NULL,
+  uploaded_by TEXT NOT NULL CHECK (uploaded_by IN ('client','lawyer')),
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS summaries (
+  appointment_id TEXT PRIMARY KEY REFERENCES appointments(id) ON DELETE CASCADE,
+  body_enc TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+-- Registro de accesos al expediente: no se borra al editar, solo con la cuenta.
+CREATE TABLE IF NOT EXISTS access_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_id TEXT NOT NULL,
+  actor_role TEXT NOT NULL,
+  client_id TEXT NOT NULL,
+  document_id TEXT,
+  action TEXT NOT NULL,
+  at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS access_client ON access_log(client_id, at);
+
+-- Personas que la abogada ya representa o contra quienes litiga (solo huellas).
+CREATE TABLE IF NOT EXISTS conflict_parties (
+  name_index TEXT PRIMARY KEY,
+  added_at INTEGER NOT NULL
+);
+
+-- Bandeja de mensajes en modo de prueba (SMS simulados).
+CREATE TABLE IF NOT EXISTS test_outbox (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  channel TEXT NOT NULL,
+  to_hint TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+`;
+
+const g = globalThis as unknown as { __alegatoDb?: DatabaseSync };
+
+export function dataDir(): string {
+  return path.resolve(process.env.DATA_DIR || './data');
+}
+
+export function db(): DatabaseSync {
+  if (g.__alegatoDb) return g.__alegatoDb;
+  const dir = dataDir();
+  mkdirSync(path.join(dir, 'docs'), { recursive: true });
+  const conn = new DatabaseSync(process.env.DB_FILE || path.join(dir, 'alegato.db'));
+  conn.exec(SCHEMA);
+  g.__alegatoDb = conn;
+  return conn;
+}
+
+export function tx<T>(fn: () => T): T {
+  const d = db();
+  d.exec('BEGIN IMMEDIATE');
+  try {
+    const r = fn();
+    d.exec('COMMIT');
+    return r;
+  } catch (e) {
+    d.exec('ROLLBACK');
+    throw e;
+  }
+}
+
+type Row = Record<string, unknown>;
+export function one<T = Row>(sql: string, ...params: unknown[]): T | undefined {
+  return db().prepare(sql).get(...(params as never[])) as T | undefined;
+}
+export function all<T = Row>(sql: string, ...params: unknown[]): T[] {
+  return db().prepare(sql).all(...(params as never[])) as T[];
+}
+export function run(sql: string, ...params: unknown[]) {
+  return db().prepare(sql).run(...(params as never[]));
+}

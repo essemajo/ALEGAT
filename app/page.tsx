@@ -1,0 +1,43 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { readSession } from '@/lib/auth.ts';
+import { money, PRICES } from '@/lib/config.ts';
+import { CLIENT_COOKIE, rawCookie } from '@/lib/session.ts';
+import { Icon, I, TestBanner } from '@/components/ui';
+
+export default async function Bienvenida() {
+  const s = readSession(await rawCookie(CLIENT_COOKIE), Date.now(), false);
+  if (s.status === 'ok') redirect('/inicio');
+  if (s.status === 'locked') redirect('/bloqueo');
+  const pasos = [
+    ['Agenda en minutos', 'Elige día y hora. Videollamada, llamada o chat.'],
+    ['Habla con tu abogada', 'Cédula verificada y asegurada.'],
+    ['Recibe un resumen por escrito', 'Qué sigue en tu caso, en palabras claras.'],
+  ];
+  return (
+    <main className="app">
+      <TestBanner />
+      <section className="hero" style={{ paddingTop: 36, paddingBottom: 28 }}>
+        <div className="fila" style={{ gap: 10 }}><Icon d={I.scale} size={28} /><span className="serif" style={{ fontSize: 24, letterSpacing: 1 }}>Alegato</span></div>
+        <h1 style={{ fontSize: 36 }}>Consulta legal con una abogada verificada</h1>
+        <p style={{ margin: '12px 0 0', opacity: 0.9, lineHeight: 1.5 }}>Primera consulta de 30 minutos por {money(PRICES.firstConsult)}. Sin dar tu nombre si no quieres.</p>
+      </section>
+      <div className="cuerpo">
+        <div className="tarjeta lista">
+          {pasos.map(([t, d], i) => (
+            <div key={t} className="fila" style={{ alignItems: 'flex-start' }}>
+              <span className="serif" style={{ fontSize: 26, color: 'var(--oro)', width: 22 }}>{i + 1}</span>
+              <div><div style={{ fontWeight: 600 }}>{t}</div><div className="ayuda">{d}</div></div>
+            </div>
+          ))}
+        </div>
+        <div className="nota oro">Atendemos Ciudad de México y Estado de México. Después: 30 min {money(PRICES.min30)} · 1 hora {money(PRICES.min60)}.</div>
+        <p className="ayuda">Esta app no sustituye a un juicio ni a un trámite. Si estás en peligro llama al 911.</p>
+      </div>
+      <div className="pie" style={{ flexDirection: 'column' }}>
+        <Link href="/registro" className="btn">Crear cuenta</Link>
+        <Link href="/entrar" className="btn sec">Ya tengo cuenta</Link>
+      </div>
+    </main>
+  );
+}
