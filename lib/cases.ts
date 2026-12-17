@@ -6,7 +6,7 @@ import { all, dataDir, one, run, tx } from './db.ts';
 import { blindIndex, decrypt, decryptBuffer, decryptOpt, encrypt, encryptOpt, normalizeName } from './crypto.ts';
 import { DOC_TYPES, MODES, PRICES, STATES_SERVED, type Mode } from './config.ts';
 import { buildDays, isBookable, labelSlot, slotToEpoch } from './schedule.ts';
-import { payments, type Method } from './providers/payments.ts';
+import { payments, type Lookup, type Method, type PayStatus } from './providers/payments.ts';
 
 export class CaseError extends Error {}
 
@@ -16,7 +16,7 @@ const HOLD_MS = 15 * 60_000;
 // ---------- Agenda
 function releaseExpiredHolds(now = Date.now()) {
   run(`UPDATE appointments SET status = 'cancelada' WHERE status = 'pendiente_pago' AND created_at < ?
-       AND id NOT IN (SELECT appointment_id FROM payments WHERE status = 'pendiente')`, now - HOLD_MS);
+       AND id NOT IN (SELECT appointment_id FROM payments WHERE status IN ('iniciando','pendiente'))`, now - HOLD_MS);
 }
 export function takenSlots(): Set<string> {
   releaseExpiredHolds();
@@ -80,20 +80,95 @@ export function upcomingForLawyer(fromSlot: string): AppointmentView[] {
 }
 
 // ---------- Pagos
-export async function payAppointment(appointmentId: string, clientId: string, method: Method) {
+// Un pago pasa por: iniciando → pendiente (en la página del proveedor o esperando OXXO/SPEI)
+// → pagado | fallido | cancelado. Si llega un pago para una cita que ya no lo necesita, se devuelve.
+export interface PayUrls { successUrl: string; cancelUrl: string }
+const DAY_MS = 24 * 3600_000;
+
+export async function payAppointment(appointmentId: string, clientId: string, method: Method, urls: PayUrls = { successUrl: '', cancelUrl: '' }) {
   const a = getAppointment(appointmentId);
   if (!a || a.client_id !== clientId) throw new CaseError('No encontramos esa cita.');
   if (a.status !== 'pendiente_pago') throw new CaseError('Esta cita ya no está pendiente de pago.');
   if (!['tarjeta', 'oxxo', 'spei'].includes(method)) throw new CaseError('Elige una forma de pago.');
+  if (method !== 'tarjeta' && a.startsAt - Date.now() < DAY_MS) throw new CaseError('Para pagar en OXXO o por transferencia agenda con al menos un día de anticipación, o paga con tarjeta.');
+  if (one(`SELECT 1 FROM payments WHERE appointment_id = ? AND status IN ('iniciando','pendiente')`, a.id)) throw new CaseError('Ya tienes un pago en curso para esta cita.');
   const amount = priceFor(clientId, a.duration, method);
-  const res = await payments().charge(amount, method, `Consulta ${labelSlot(a.slot)}`);
+  const paymentId = randomUUID();
+  const provider = payments();
+  run('INSERT INTO payments (id, appointment_id, provider, provider_ref, amount_cents, method, status, created_at) VALUES (?,?,?,?,?,?,?,?)',
+    paymentId, a.id, provider.name, null, amount, method, 'iniciando', Date.now());
+  let res;
+  try {
+    res = await provider.charge(amount, method, `Consulta legal · ${labelSlot(a.slot)}`, { paymentId, appointmentId: a.id, alias: clientLabel(clientId).alias, ...urls });
+  } catch (e) {
+    run(`UPDATE payments SET status = 'fallido' WHERE id = ?`, paymentId);
+    console.error('pago', e);
+    throw new CaseError('No pudimos abrir el pago. Intenta de nuevo en un momento.');
+  }
   tx(() => {
     run('UPDATE appointments SET price_cents = ? WHERE id = ?', amount, a.id);
-    run('INSERT INTO payments (id, appointment_id, provider, provider_ref, amount_cents, method, status, created_at) VALUES (?,?,?,?,?,?,?,?)',
-      randomUUID(), a.id, payments().name, res.ref, amount, method, res.status, Date.now());
-    if (res.status === 'pagado') confirmAfterPayment(a.id);
+    run(`UPDATE payments SET provider_ref = ?, status = 'pendiente' WHERE id = ?`, res.ref, paymentId);
   });
+  if (res.status === 'pagado') await applyPaymentStatus(res.ref, 'pagado');
   return res;
+}
+
+// Aplica lo que diga el proveedor (webhook o consulta directa). Seguro de llamar varias veces.
+export async function applyPaymentStatus(ref: string, status: PayStatus): Promise<void> {
+  const refundNeeded = tx(() => {
+    const p = one<{ id: string; appointment_id: string; status: string; amount_cents: number }>('SELECT * FROM payments WHERE provider_ref = ?', ref);
+    if (!p) return null;
+    if (status === 'fallido') {
+      if (['iniciando', 'pendiente', 'cancelado'].includes(p.status)) run(`UPDATE payments SET status = 'fallido' WHERE id = ?`, p.id);
+      return null;
+    }
+    if (status !== 'pagado' || ['pagado', 'reembolsado', 'reembolso_pendiente'].includes(p.status)) return null;
+    run(`UPDATE payments SET status = 'pagado' WHERE id = ?`, p.id);
+    const a = one<{ status: string }>('SELECT status FROM appointments WHERE id = ?', p.appointment_id);
+    if (a?.status === 'pendiente_pago') { confirmAfterPayment(p.appointment_id); return null; }
+    return p; // la cita ya estaba pagada o cancelada: este dinero se devuelve
+  });
+  if (refundNeeded) await refundPayment(refundNeeded.id);
+}
+
+async function refundPayment(paymentId: string) {
+  const p = one<{ provider_ref: string; amount_cents: number; provider: string }>('SELECT * FROM payments WHERE id = ?', paymentId);
+  if (!p) return;
+  try {
+    await payments().refund(p.provider_ref, p.amount_cents);
+    run(`UPDATE payments SET status = 'reembolsado' WHERE id = ?`, paymentId);
+  } catch (e) {
+    // OXXO no admite devoluciones automáticas: queda marcado para devolverlo a mano.
+    console.error('reembolso', e);
+    run(`UPDATE payments SET status = 'reembolso_pendiente' WHERE id = ?`, paymentId);
+  }
+}
+
+// Al regresar de la página de pago se pregunta al proveedor, por si el aviso (webhook) tarda.
+export async function syncPayment(appointmentId: string): Promise<Lookup | null> {
+  const p = one<{ provider_ref: string | null; provider: string }>(`SELECT * FROM payments WHERE appointment_id = ? AND status = 'pendiente' ORDER BY created_at DESC LIMIT 1`, appointmentId);
+  if (!p?.provider_ref || p.provider !== payments().name || p.provider === 'prueba') return null;
+  try {
+    const l = await payments().lookup(p.provider_ref);
+    if (l.status !== 'pendiente') await applyPaymentStatus(p.provider_ref, l.status);
+    return l;
+  } catch (e) {
+    console.error('consulta de pago', e);
+    return null;
+  }
+}
+
+export async function cancelPendingPayment(appointmentId: string, clientId: string) {
+  const a = getAppointment(appointmentId);
+  if (!a || a.client_id !== clientId) throw new CaseError('No encontramos esa cita.');
+  const p = one<{ id: string; provider_ref: string | null }>(`SELECT * FROM payments WHERE appointment_id = ? AND status = 'pendiente' ORDER BY created_at DESC LIMIT 1`, appointmentId);
+  if (!p) return;
+  if (p.provider_ref) {
+    try { await payments().cancel(p.provider_ref); } catch (e) { console.error('cancelar pago', e); }
+  }
+  run(`UPDATE payments SET status = 'cancelado' WHERE id = ? AND status = 'pendiente'`, p.id);
+  // Se reinicia el apartado de 15 minutos para que pueda elegir otra forma de pago.
+  run('UPDATE appointments SET created_at = ? WHERE id = ?', Date.now(), appointmentId);
 }
 
 // Al confirmarse el pago se revisa el conflicto de interés. Si hay coincidencia, la cita
@@ -103,24 +178,29 @@ function confirmAfterPayment(appointmentId: string) {
   const conflict = r?.other_party_index ? !!one('SELECT 1 FROM conflict_parties WHERE name_index = ?', r.other_party_index) : false;
   run('UPDATE appointments SET status = ? WHERE id = ?', conflict ? 'revision_conflicto' : 'confirmada', appointmentId);
 }
-export function markPendingPaid(appointmentId: string) {
-  tx(() => {
-    run(`UPDATE payments SET status = 'pagado' WHERE appointment_id = ? AND status = 'pendiente'`, appointmentId);
-    confirmAfterPayment(appointmentId);
-  });
+// Solo modo de prueba: simula que llegó el pago de OXXO o SPEI.
+export async function markPendingPaid(appointmentId: string) {
+  const p = one<{ provider_ref: string }>(`SELECT provider_ref FROM payments WHERE appointment_id = ? AND status = 'pendiente' ORDER BY created_at DESC LIMIT 1`, appointmentId);
+  if (p) await applyPaymentStatus(p.provider_ref, 'pagado');
 }
 export function pendingPayment(appointmentId: string) {
   return one<{ method: string; status: string; amount_cents: number }>('SELECT method, status, amount_cents FROM payments WHERE appointment_id = ? ORDER BY created_at DESC LIMIT 1', appointmentId);
 }
+export function paymentsNeedingManualRefund() {
+  return all<{ appointment_id: string; amount_cents: number; method: string; created_at: number }>(`SELECT appointment_id, amount_cents, method, created_at FROM payments WHERE status = 'reembolso_pendiente' ORDER BY created_at`);
+}
+export function markManualRefundDone(appointmentId: string) {
+  run(`UPDATE payments SET status = 'reembolsado' WHERE appointment_id = ? AND status = 'reembolso_pendiente'`, appointmentId);
+}
 export function addConflictParty(name: string) {
   run('INSERT OR IGNORE INTO conflict_parties (name_index, added_at) VALUES (?,?)', blindIndex(normalizeName(name), 'party'), Date.now());
 }
-export function resolveConflict(appointmentId: string, hasConflict: boolean) {
+export async function resolveConflict(appointmentId: string, hasConflict: boolean) {
   const a = getAppointment(appointmentId);
   if (!a || a.status !== 'revision_conflicto') throw new CaseError('Esta cita no está en revisión.');
   if (!hasConflict) { run(`UPDATE appointments SET status = 'confirmada' WHERE id = ?`, a.id); return; }
   run(`UPDATE appointments SET status = 'cancelada' WHERE id = ?`, a.id);
-  run(`UPDATE payments SET status = 'reembolsado' WHERE appointment_id = ? AND status = 'pagado'`, a.id);
+  for (const p of all<{ id: string }>(`SELECT id FROM payments WHERE appointment_id = ? AND status = 'pagado'`, a.id)) await refundPayment(p.id);
 }
 
 // ---------- Mensajes

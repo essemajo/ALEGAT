@@ -16,9 +16,12 @@ npm run dev                                                        # abre http:/
 - En **modo de prueba** no se cobra ni se mandan SMS: el código aparece en pantalla y hay un botón para simular pagos de OXXO/SPEI.
 - `npm test` corre las pruebas de la lógica y la seguridad.
 
+## Publicarla con servicios reales
+Sigue **[PUBLICAR.md](PUBLICAR.md)**: cuentas de Stripe (tarjeta, OXXO, SPEI), Twilio (SMS), Daily (videollamada) y Railway (servidor), paso a paso.
+
 ## Antes de abrirla al público
 1. **Guardar la llave `ALEGATO_SECRET`** (en `.env.local`) en un lugar seguro. Si se pierde, los datos no se pueden leer.
-2. Contratar y conectar los proveedores reales: pagos (`lib/providers/payments.ts`), SMS (`lib/providers/sms.ts`) y videollamada (`lib/providers/video.ts`). Hoy están en modo «prueba».
+2. Poner las llaves de Stripe, Twilio y Daily en la configuración (ver PUBLICAR.md). Sin llaves, la app funciona en modo «prueba».
 3. Llenar los datos de la abogada en `.env.local`: `LAWYER_NAME`, `LAWYER_CEDULA`, `LAWYER_AREAS`, `LAWYER_BIO`, `LAWYER_WHATSAPP` (opcional, solo números con 52).
 4. Texto final del aviso de privacidad y términos (`app/privacidad/page.tsx`), revisado por la abogada.
 5. Ajustar horarios, cupo diario y precios en `lib/config.ts`.

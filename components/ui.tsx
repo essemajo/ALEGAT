@@ -27,7 +27,7 @@ export const I = {
 };
 
 export function TestBanner() {
-  return isTestMode() ? <div className="modo-prueba">Modo de prueba: no se cobra ni se envían SMS reales</div> : null;
+  return isTestMode() ? <div className="modo-prueba">Modo de prueba: hay servicios simulados (pagos, SMS o video)</div> : null;
 }
 
 export function Top({ title, sub, back, right }: { title: string; sub?: string; back?: string; right?: ReactNode }) {

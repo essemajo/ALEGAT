@@ -1,0 +1,55 @@
+# Cómo poner Alegato en internet (con cobros, SMS y videollamadas reales)
+
+El código ya está listo para trabajar con servicios reales. Lo que falta son **cuentas a tu nombre** (o al de tu empresa), porque cobran dinero, piden tus datos fiscales y aceptan contratos que solo tú puedes firmar.
+Cada servicio te da unas **llaves** (claves largas). Esas llaves se pegan en la configuración del servidor, nunca en el chat ni en el código.
+
+## 1. Cuentas que necesitas
+| Para qué | Servicio | Qué te pide | Llaves que vas a copiar |
+|---|---|---|---|
+| Cobrar con tarjeta, OXXO y SPEI | **Stripe** (stripe.com/mx) | RFC, CLABE donde te depositan, identificación | `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` |
+| Mandar el código por SMS | **Twilio** (twilio.com) | Tarjeta para recargar saldo | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_MESSAGING_SERVICE_SID` |
+| Videollamadas y llamadas en la app | **Daily** (daily.co) | Correo; tiene plan gratis para empezar | `DAILY_API_KEY` y tu subdominio `DAILY_DOMAIN` |
+| Servidor donde vive la app | **Railway** (railway.com) u otro que acepte Docker | Tarjeta | — |
+| Dirección web | Un dominio (ej. alegato.mx) | Pago anual | — |
+| Guardar el código | **GitHub** conectado a Claude | — | — |
+
+Revisa los precios vigentes en la página de cada servicio. Stripe cobra comisión por pago; Twilio, por cada SMS; Daily, por minuto después del plan gratis; Railway, una mensualidad.
+
+## 2. Publicar en Railway
+1. Sube el código a GitHub (Claude lo hace en cuanto conectes tu GitHub).
+2. En Railway: **New Project → Deploy from GitHub repo → alegato**. Railway detecta el `Dockerfile` solo.
+3. En el servicio: **Settings → Volumes → Add volume**, y móntalo en `/data`. Ahí viven la base de datos y los documentos cifrados. Sin volumen, se borran en cada actualización.
+4. **Variables**: copia todas las de `.env.example` y llénalas:
+   - `ALEGATO_SECRET`: genera una nueva (el comando está en `.env.example`). **Guárdala también en otro lugar seguro**, por ejemplo un gestor de contraseñas. Si se pierde, nadie puede volver a leer los datos.
+   - `DATA_DIR=/data`
+   - `APP_URL=https://tu-dominio`
+   - Los datos de la abogada y las llaves de Stripe, Twilio y Daily.
+   - `PAYMENTS_PROVIDER=stripe`, `SMS_PROVIDER=twilio`, `VIDEO_PROVIDER=daily`.
+5. **Settings → Networking → Custom domain**: agrega tu dominio y sigue las instrucciones para tu proveedor de dominio.
+6. Crea la cuenta de la abogada una sola vez. En Railway abre la terminal del servicio y escribe:
+   `node --experimental-strip-types scripts/seed.ts correo@abogada.mx "Lic. Nombre Apellido"`
+   Escribe la contraseña (12 caracteres o más). La abogada agrega la clave que aparece a su app de autenticación (Google Authenticator o similar).
+
+## 3. Conectar el aviso de pagos de Stripe
+En Stripe: **Desarrolladores → Webhooks → Agregar destino**
+- URL: `https://tu-dominio/api/pagos/webhook`
+- Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`
+- Copia el «signing secret» (empieza con `whsec_`) en `STRIPE_WEBHOOK_SECRET`.
+- En **Configuración → Métodos de pago**, activa Tarjetas, OXXO y Transferencias bancarias.
+
+Empieza con las llaves **de prueba** de Stripe (`sk_test_…`) y paga con la tarjeta de prueba `4242 4242 4242 4242`. Cuando todo funcione, cambia a las llaves reales (`sk_live_…`) y registra el webhook otra vez en modo real.
+
+## 4. Antes de recibir al primer cliente real
+- [ ] Aviso de privacidad y términos finales, firmados por la abogada (`app/privacidad/page.tsx`).
+- [ ] Contrato entre Alegato y la abogada: cuánto le toca de cada consulta, quién responde por qué.
+- [ ] Horarios, cupo diario y precios correctos en `lib/config.ts`.
+- [ ] Prueba completa con dinero real de $199: agendar, pagar, entrar a la videollamada, resumen, y un reembolso.
+- [ ] Respaldos automáticos del volumen `/data` (Railway → Volumes → Backups) y la `ALEGATO_SECRET` guardada aparte.
+- [ ] Que una persona desarrolladora revise el código y la configuración antes de abrir al público.
+
+## Lo que la app ya hace sola
+- Si un pago llega para una cita cancelada o repetida, lo devuelve automáticamente con Stripe.
+- **OXXO no admite devoluciones automáticas.** Esos casos aparecen en el panel de la abogada como «Dinero por devolver a mano».
+- OXXO y SPEI solo se ofrecen si la consulta es en más de 24 horas, para que el pago alcance a llegar.
+- La sala de video es privada para cada consulta, admite 2 personas, no graba y se cierra sola al terminar el horario.
+- Mientras algún servicio siga en «prueba», la app muestra un aviso amarillo arriba.

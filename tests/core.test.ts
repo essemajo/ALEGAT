@@ -105,7 +105,7 @@ test('cita, promoción solo con tarjeta, y revisión de conflicto de interés', 
   const a = cases.getAppointment(id)!;
   assert.equal(a.price_cents, 19900);
   assert.equal(a.status, 'revision_conflicto');
-  cases.resolveConflict(id, true);
+  await cases.resolveConflict(id, true);
   assert.equal(cases.getAppointment(id)!.status, 'cancelada');
   assert.equal(cases.pendingPayment(id)!.status, 'reembolsado');
 
@@ -114,7 +114,7 @@ test('cita, promoción solo con tarjeta, y revisión de conflicto de interés', 
   const r2 = await cases.payAppointment(id2, u.id, 'oxxo');
   assert.equal(r2.status, 'pendiente');
   assert.equal(cases.getAppointment(id2)!.price_cents, 30000);
-  cases.markPendingPaid(id2);
+  await cases.markPendingPaid(id2);
   assert.equal(cases.getAppointment(id2)!.status, 'confirmada');
 });
 

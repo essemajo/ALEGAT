@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { appointmentsOn, clientLabel, clientsWithActivity, upcomingForLawyer } from '@/lib/cases.ts';
+import { appointmentsOn, clientLabel, clientsWithActivity, paymentsNeedingManualRefund, upcomingForLawyer } from '@/lib/cases.ts';
 import { MODE_LABEL, money } from '@/lib/config.ts';
 import { all } from '@/lib/db.ts';
 import { mxParts } from '@/lib/schedule.ts';
 import { requireLawyer } from '@/lib/session.ts';
-import { agregarConflicto, decidirConflicto } from '../actions';
+import { agregarConflicto, decidirConflicto, marcarDevuelto } from '../actions';
 import { ActionForm, Submit } from '@/components/forms';
 import { PanelShell } from '@/components/panel';
 import { StatusTag, fecha } from '@/components/ui';
@@ -17,6 +17,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
   const proximas = upcomingForLawyer(`${now.date} 23:59`).slice(0, 8);
   const revision = all<{ id: string }>(`SELECT id FROM appointments WHERE status = 'revision_conflicto' ORDER BY slot`);
   const clientes = clientsWithActivity().slice(0, 10);
+  const devolver = paymentsNeedingManualRefund();
   const cobrado = all<{ n: number; s: number }>(`SELECT COUNT(*) n, COALESCE(SUM(amount_cents),0) s FROM payments WHERE status = 'pagado' AND created_at > ?`, Date.now() - 30 * 86400_000)[0];
   const fila = (a: ReturnType<typeof appointmentsOn>[number]) => (
     <div key={a.id} className="fila" style={{ justifyContent: 'space-between' }}>
@@ -51,6 +52,20 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
                 </div>
               );
             })}
+          </div>
+        </section>
+      )}
+      {devolver.length > 0 && (
+        <section className="tarjeta" style={{ borderLeft: '3px solid var(--rojo)' }}>
+          <h2 className="etq">Dinero por devolver a mano</h2>
+          <p className="ayuda">Pagos de OXXO o transferencia de citas canceladas. Stripe no los devuelve solo: pide al cliente una cuenta por Mensajes y transfiérele.</p>
+          <div className="lista">
+            {devolver.map((d) => (
+              <div key={d.appointment_id + d.created_at} className="fila" style={{ justifyContent: 'space-between' }}>
+                <span>{money(d.amount_cents)} · {d.method.toUpperCase()} · {fecha(d.created_at)}</span>
+                <form action={marcarDevuelto}><input type="hidden" name="cita" value={d.appointment_id} /><button className="btn chico sec">Ya lo devolví</button></form>
+              </div>
+            ))}
           </div>
         </section>
       )}

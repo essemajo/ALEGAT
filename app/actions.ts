@@ -1,11 +1,11 @@
 'use server';
 import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { AuthError, createClient, createSession, endOtherSessions, endSession, endSessionByHash, findClientByPhone, lockSession, loginLawyer, readSession, requestOtp, setPin, unlockWithPin, validPhone, verifyLawyerMfa, verifyOtp } from '@/lib/auth.ts';
-import { CaseError, addConflictParty, createAppointment, deleteDocument, getAppointment, markPendingPaid, payAppointment, resolveConflict, saveSummary, sendMessage } from '@/lib/cases.ts';
+import { CaseError, addConflictParty, cancelPendingPayment, createAppointment, deleteDocument, getAppointment, markManualRefundDone, markPendingPaid, payAppointment, resolveConflict, saveSummary, sendMessage } from '@/lib/cases.ts';
 import { ALL_STATES } from '@/lib/config.ts';
-import { isTestMode } from '@/lib/providers/sms.ts';
-import type { Method } from '@/lib/providers/payments.ts';
+import { payments, type Method } from '@/lib/providers/payments.ts';
 import { CLIENT_COOKIE, LAWYER_COOKIE, clearCookie, clearPending, device, rawCookie, readPending, requireClient, requireLawyer, setPending, setSessionCookie } from '@/lib/session.ts';
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -140,24 +140,40 @@ export async function agendar(_: FormState, f: FormData): Promise<FormState> {
   redirect(`/pago/${id}`);
 }
 
+// Dirección pública de la app, para que el proveedor de pagos sepa a dónde regresar.
+async function appUrl(): Promise<string> {
+  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, '');
+  const h = await headers();
+  return `${h.get('x-forwarded-proto') ?? 'http'}://${h.get('x-forwarded-host') ?? h.get('host')}`;
+}
+
 export async function pagar(_: FormState, f: FormData): Promise<FormState> {
   const id = str(f, 'cita');
-  let paid = false;
+  let dest = `/pago/${id}`;
   const r = await guard(async () => {
     const { user } = await requireClient();
-    const res = await payAppointment(id, user.id, str(f, 'metodo') as Method);
-    paid = res.status === 'pagado';
+    const base = await appUrl();
+    const res = await payAppointment(id, user.id, str(f, 'metodo') as Method, { successUrl: `${base}/pago/${id}?regreso=1`, cancelUrl: `${base}/pago/${id}` });
+    if (res.redirectUrl) dest = res.redirectUrl;
+    else if (res.status === 'pagado') dest = `/consulta/${id}`;
   });
   if (r) return r;
-  redirect(paid ? `/consulta/${id}` : `/pago/${id}`);
+  redirect(dest);
+}
+
+export async function cambiarFormaDePago(f: FormData): Promise<void> {
+  const { user } = await requireClient();
+  const id = str(f, 'cita');
+  await cancelPendingPayment(id, user.id);
+  redirect(`/pago/${id}`);
 }
 
 export async function simularPagoRecibido(f: FormData): Promise<void> {
-  if (!isTestMode()) return;
+  if (payments().name !== 'prueba') return;
   const { user } = await requireClient();
   const id = str(f, 'cita');
   const a = getAppointment(id);
-  if (a && a.client_id === user.id) markPendingPaid(id);
+  if (a && a.client_id === user.id) await markPendingPaid(id);
   redirect(`/consulta/${id}`);
 }
 
@@ -214,7 +230,13 @@ export async function responderCliente(_: FormState, f: FormData): Promise<FormS
 
 export async function decidirConflicto(f: FormData): Promise<void> {
   await requireLawyer();
-  resolveConflict(str(f, 'cita'), f.get('decision') === 'conflicto');
+  await resolveConflict(str(f, 'cita'), f.get('decision') === 'conflicto');
+  revalidatePath('/panel');
+}
+
+export async function marcarDevuelto(f: FormData): Promise<void> {
+  await requireLawyer();
+  markManualRefundDone(str(f, 'cita'));
   revalidatePath('/panel');
 }
 

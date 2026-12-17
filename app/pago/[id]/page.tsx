@@ -1,22 +1,25 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { getAppointment, isFirstConsult, pendingPayment, priceFor } from '@/lib/cases.ts';
+import { getAppointment, isFirstConsult, pendingPayment, priceFor, syncPayment } from '@/lib/cases.ts';
 import { MODE_LABEL, money } from '@/lib/config.ts';
 import { payments } from '@/lib/providers/payments.ts';
-import { isTestMode } from '@/lib/providers/sms.ts';
 import { requireClient } from '@/lib/session.ts';
-import { pagar, simularPagoRecibido } from '../../actions';
+import { cambiarFormaDePago, pagar, simularPagoRecibido } from '../../actions';
 import { ActionForm, Submit } from '@/components/forms';
 import { IdleGuard } from '@/components/guards';
 import { Top, TestBanner } from '@/components/ui';
 
-export default async function Pago({ params }: { params: Promise<{ id: string }> }) {
+export default async function Pago({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ regreso?: string }> }) {
   const { user } = await requireClient();
   const { id } = await params;
-  const a = getAppointment(id);
+  const { regreso } = await searchParams;
+  let a = getAppointment(id);
   if (!a || a.client_id !== user.id) notFound();
+  const enlace = a.status === 'pendiente_pago' ? await syncPayment(id) : null;
+  a = getAppointment(id)!;
   if (a.status !== 'pendiente_pago') redirect(`/consulta/${id}`);
   const pend = pendingPayment(id);
+  const prueba = payments().name === 'prueba';
   const primera = isFirstConsult(user.id);
   const metodos = [
     ['tarjeta', 'Tarjeta de crédito o débito', 'Se confirma al momento.'],
@@ -36,9 +39,14 @@ export default async function Pago({ params }: { params: Promise<{ id: string }>
         </section>
         {pend?.status === 'pendiente' ? (
           <>
-            <div className="nota oro">Tu horario queda apartado mientras pagas {money(pend.amount_cents)} por {pend.method === 'oxxo' ? 'OXXO' : 'SPEI'}. Te avisamos cuando se confirme.</div>
-            <div className="tarjeta ayuda">Las instrucciones de pago te las da el proveedor de pagos. En modo de prueba no hay referencia real.</div>
-            {isTestMode() && <form action={simularPagoRecibido}><input type="hidden" name="cita" value={id} /><button className="btn sec">Simular que el pago llegó (prueba)</button></form>}
+            {pend.method === 'tarjeta' ? (
+              <div className="nota oro">{regreso ? 'Estamos confirmando tu pago con el banco. Esto tarda unos segundos: recarga la página.' : 'Empezaste a pagar con tarjeta pero no terminaste.'}</div>
+            ) : (
+              <div className="nota oro">Tu horario queda apartado mientras pagas {money(pend.amount_cents)} {pend.method === 'oxxo' ? 'en OXXO (tienes hasta mañana)' : 'por transferencia SPEI'}. En cuanto llegue el pago, tu consulta se confirma sola.</div>
+            )}
+            {enlace?.url && <a href={enlace.url} className="btn">{enlace.urlLabel}</a>}
+            {prueba && <form action={simularPagoRecibido}><input type="hidden" name="cita" value={id} /><button className="btn sec">Simular que el pago llegó (prueba)</button></form>}
+            <form action={cambiarFormaDePago}><input type="hidden" name="cita" value={id} /><button className="btn sec">Cambiar forma de pago</button></form>
           </>
         ) : (
           <ActionForm action={pagar}>
@@ -56,7 +64,8 @@ export default async function Pago({ params }: { params: Promise<{ id: string }>
               </div>
             </fieldset>
             {primera && a.duration === 30 && <span className="ayuda">La promoción de primera consulta aplica solo con tarjeta.</span>}
-            <div className="nota verde">La app no ve ni guarda los datos de tu tarjeta: el pago lo procesa {payments().name === 'prueba' ? 'el proveedor de pagos' : payments().name}. Si tu abogada no puede atenderte, te devolvemos el dinero completo.</div>
+            {a.startsAt - Date.now() < 24 * 3600_000 && <span className="ayuda">Tu consulta es en menos de un día: OXXO y transferencia no alcanzan a confirmarse, paga con tarjeta.</span>}
+            <div className="nota verde">La app no ve ni guarda los datos de tu tarjeta: el pago lo hace en la página segura de {prueba ? 'el proveedor de pagos' : 'Stripe'}. Si tu abogada no puede atenderte, te devolvemos el dinero completo.</div>
             <Submit>Pagar</Submit>
           </ActionForm>
         )}

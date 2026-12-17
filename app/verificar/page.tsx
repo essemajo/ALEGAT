@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { one } from '@/lib/db.ts';
-import { isTestMode } from '@/lib/providers/sms.ts';
+import { smsIsTest } from '@/lib/providers/sms.ts';
 import { readPending } from '@/lib/session.ts';
 import { reenviarCodigo, verificarCodigo } from '../actions';
 import { ActionForm, Submit } from '@/components/forms';
@@ -10,7 +10,7 @@ export default async function Verificar() {
   const p = await readPending();
   if (!p) redirect('/entrar');
   // Solo en modo de prueba: muestra el último SMS «enviado» a este número.
-  const prueba = isTestMode() ? one<{ body: string }>('SELECT body FROM test_outbox WHERE to_hint = ? ORDER BY id DESC LIMIT 1', '••' + p.phone.slice(-4)) : undefined;
+  const prueba = smsIsTest() ? one<{ body: string }>('SELECT body FROM test_outbox WHERE to_hint = ? ORDER BY id DESC LIMIT 1', '••' + p.phone.slice(-4)) : undefined;
   return (
     <main className="app">
       <TestBanner />
