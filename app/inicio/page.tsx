@@ -12,6 +12,7 @@ import { PasskeyButton } from '@/components/passkey';
 import { IdleGuard, QuickExit } from '@/components/guards';
 import { Avance, Icon, I, Nav, StatusTag, TestBanner, fecha } from '@/components/ui';
 import { Reloj } from '@/components/cuenta';
+import { Amparo } from '@/components/ilustraciones';
 import { partsIn, zoneForState } from '@/lib/schedule.ts';
 
 export default async function Inicio() {
@@ -66,7 +67,7 @@ export default async function Inicio() {
           </Link>
         ) : (
           <section className="tarjeta" style={{ textAlign: 'center' }}>
-            <span className="icono oro" style={{ margin: '0 auto', width: 52, height: 52 }}><Icon d={I.scale} size={26} /></span>
+            <Amparo size={130} color="#5A1A2A" />
             <div className="serif" style={{ fontSize: 22, marginTop: 10 }}>Habla con tu abogada esta semana</div>
             <p className="ayuda" style={{ margin: '4px 0 14px' }}>Elige tema, día y hora. Al terminar te llevas un resumen por escrito.</p>
             <Link href="/agendar" className="btn oro brilla">Agendar mi consulta</Link>

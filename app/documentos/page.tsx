@@ -3,6 +3,7 @@ import { accessLog, listDocuments } from '@/lib/cases.ts';
 import { requireClient } from '@/lib/session.ts';
 import { borrarDocumento } from '../actions';
 import { IdleGuard } from '@/components/guards';
+import { CarpetaVacia } from '@/components/ilustraciones';
 import { Icon, I, Nav, Top, TestBanner, fecha } from '@/components/ui';
 
 export default async function Documentos() {
@@ -23,7 +24,13 @@ export default async function Documentos() {
       <Top title="Mis documentos" sub="Cifrados · solo tú y tu abogada" />
       <div className="cuerpo">
         <Link href="/documentos/subir" className="btn"><Icon d={I.plus} />Subir documento</Link>
-        {docs.length === 0 && <p className="ayuda">Aún no subes documentos. Toma fotos de tus papeles y los convertimos en PDF.</p>}
+        {docs.length === 0 && (
+          <section className="tarjeta vacio">
+            <CarpetaVacia />
+            <div className="serif" style={{ fontSize: 21, marginTop: 6 }}>Tu expediente empieza aquí</div>
+            <p className="ayuda">Toma fotos de tus papeles: las convertimos en PDF, las ordenamos por persona y tipo, y las guardamos cifradas.</p>
+          </section>
+        )}
         {[...porPersona].map(([persona, tipos]) => (
           <section key={persona} className="tarjeta">
             <h2 className="serif" style={{ fontSize: 22, margin: '0 0 6px' }}>{persona}</h2>

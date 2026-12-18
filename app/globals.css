@@ -1,8 +1,8 @@
 :root {
   --vino: #5A1A2A; --vino-osc: #3B0F1A; --oro: #A8832F; --marfil: #F6F3EC; --tinta: #14181F;
   --borde: #E4DED1; --borde2: #D6CEBD; --suave: #625B4E; --h2: #6B6250;
-  --verde: #2F5D46; --verde-bg: #E6EDE5; --rojo: #7A2230; --rojo-bg: #F2E4E4; --oro-bg: #F5EEDC; --oro-borde: #E2D2A8; --oro-tinta: #5E4614;
-  --serif: 'Cormorant Garamond', Georgia, serif; --sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --verde: #3E5C48; --verde-bg: #E8EFE9; --rojo: #B42318; --rojo-bg: #FBE6E0; --oro-bg: #F5EEDC; --oro-borde: #E2D2A8; --oro-tinta: #5E4614;
+  --serif: 'Fraunces', Georgia, serif; --sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: #EAE5DA; color: var(--tinta); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
@@ -12,7 +12,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .app.oscuro { background: var(--vino-osc); color: #fff; }
 .top { background: #fff; padding: 18px 16px 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--borde); position: sticky; top: 0; z-index: 5; }
 .top h1 { margin: 0; font-family: var(--serif); font-size: 26px; font-weight: 600; line-height: 1.15; }
-.top .sub { font-size: 12px; color: var(--suave); }
+.top .sub { font-size: 13px; color: var(--suave); }
 .top .titulos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .atras { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 22px; flex-shrink: 0; }
 .hero { background: var(--vino); color: #fff; padding: 20px 18px 18px; border-bottom: 3px solid var(--oro); }
@@ -25,14 +25,14 @@ h2.etq { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 1.4px; te
 .btn:disabled { opacity: .55; cursor: default; }
 .btn.sec { background: #fff; color: var(--tinta); border: 1.5px solid var(--borde2); }
 .btn.claro { background: #FBF8F1; color: var(--vino-osc); border-bottom: 3px solid var(--oro); }
-.btn.peligro { background: #fff; color: var(--rojo); border: 1.5px solid #E3C7C7; }
+.btn.peligro { background: #fff; color: var(--rojo); border: 1.5px solid #F3C3B6; }
 .btn.chico { height: 38px; font-size: 13.5px; width: auto; padding: 0 14px; border-radius: 4px; }
 .campo { display: flex; flex-direction: column; gap: 6px; }
 .campo > label { font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--h2); }
 .input { height: 48px; border: 1px solid var(--borde2); border-radius: 6px; padding: 0 14px; font-size: 16px; background: #fff; width: 100%; }
 textarea.input { height: auto; min-height: 96px; padding: 12px 14px; resize: vertical; }
 .input:focus, .btn:focus-visible, .chip:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
-.ayuda { font-size: 12.5px; color: var(--suave); line-height: 1.45; }
+.ayuda { font-size: 14px; color: var(--suave); line-height: 1.45; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 40px; padding: 0 14px; border-radius: 4px; border: 1.5px solid var(--borde2); background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
 .chip[aria-pressed='true'] { border-color: var(--vino); background: #F1EBDD; color: var(--vino); }
@@ -40,8 +40,8 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; resize: ver
 .rejilla { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
 .nota { border-radius: 4px; padding: 10px 12px; font-size: 13px; line-height: 1.45; border: 1px solid; }
 .nota.oro { background: var(--oro-bg); border-color: var(--oro-borde); color: var(--oro-tinta); }
-.nota.verde { background: var(--verde-bg); border-color: #C9D8C8; color: var(--verde); }
-.nota.rojo { background: var(--rojo-bg); border-color: #E3C7C7; color: var(--rojo); }
+.nota.verde { background: var(--verde-bg); border-color: #CADBCF; color: var(--verde); }
+.nota.rojo { background: var(--rojo-bg); border-color: #F3C3B6; color: var(--rojo); }
 .error { color: var(--rojo); font-size: 13.5px; font-weight: 600; }
 .fila { display: flex; align-items: center; gap: 12px; }
 .lista > * + * { border-top: 1px solid #EFEBE2; }
@@ -110,10 +110,10 @@ a.tarjeta:active, .tocable:active { transform: scale(.985); }
 /* Pasos de avance */
 .pasos { display: flex; justify-content: space-between; position: relative; margin-top: 12px; }
 .pasos::before { content: ''; position: absolute; top: 13px; left: 12%; right: 12%; height: 2px; background: #E6DFD1; }
-.paso { position: relative; width: 25%; text-align: center; font-size: 11.5px; font-weight: 600; color: var(--suave); }
+.paso { position: relative; width: 25%; text-align: center; font-size: 12px; font-weight: 600; color: var(--suave); }
 .paso i { width: 28px; height: 28px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; background: #fff; border: 2px solid #DDD5C6; font-style: normal; }
-.paso.hecho { color: var(--tinta); } .paso.hecho i { background: var(--vino); border-color: var(--vino); color: #fff; }
-.paso.ahora { color: #8E6E28; } .paso.ahora i { border-color: var(--oro); background: #FBF4E2; animation: latido 2s ease-in-out infinite; }
+.paso.hecho { color: var(--tinta); } .paso.hecho i { background: var(--verde); border-color: var(--verde); color: #fff; }
+.paso.ahora { color: var(--vino); } .paso.ahora i { border-color: var(--vino); background: #F4E7EA; animation: latido 2s ease-in-out infinite; }
 
 /* Boleto de la próxima cita */
 .boleto { border-radius: 22px; padding: 18px; color: #fff; background: linear-gradient(150deg, #6E2436, #3B0F1A); box-shadow: 0 14px 30px rgba(59,15,26,.28); }
@@ -142,9 +142,10 @@ a.tarjeta:active, .tocable:active { transform: scale(.985); }
 /* Estrellas */
 .estrellas { display: flex; flex-direction: row-reverse; justify-content: center; gap: 6px; }
 .estrellas input { position: absolute; opacity: 0; }
-.estrellas label { cursor: pointer; color: #DDD5C6; transition: transform .12s ease, color .12s ease; }
+.estrellas label { cursor: pointer; color: #9C9079; transition: transform .12s ease, color .12s ease; }
 .estrellas label:active { transform: scale(1.2); }
-.estrellas input:checked ~ label, .estrellas label:hover, .estrellas label:hover ~ label { color: var(--oro); }
+.estrellas input:checked ~ label, .estrellas label:hover, .estrellas label:hover ~ label { color: #B8933F; }
+.estrellas input:checked ~ label svg, .estrellas label:hover svg, .estrellas label:hover ~ label svg { fill: currentColor; }
 
 /* Movimiento: aparece suave y escalonado */
 @keyframes subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -160,3 +161,22 @@ a.tarjeta:active, .tocable:active { transform: scale(.985); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .tag { border-radius: 999px; padding: 3px 10px; } .tag.vino { color: var(--vino); background: #F4E7EA; }
+
+/* ===== Estudio de color v1 → aplicado: vino y salvia, Fraunces, sello y balanza ===== */
+.serif { font-variation-settings: 'opsz' 72, 'SOFT' 50; letter-spacing: -0.01em; }
+.top h1, .hero h1 { font-variation-settings: 'opsz' 72, 'SOFT' 50; letter-spacing: -0.01em; font-weight: 600; }
+.icono.verde { background: var(--verde-bg); color: var(--verde); }
+.oro-texto { color: #8A6A22; }
+.error::before { content: '⚠ '; }
+.nota.rojo::before { content: '⚠ '; font-weight: 700; }
+/* Sello que se estampa: el pago confirmado se siente oficial y definitivo. */
+@keyframes estampar { 0% { transform: scale(2.4) rotate(-18deg); opacity: 0; } 60% { transform: scale(.92) rotate(-8deg); opacity: 1; } 100% { transform: scale(1) rotate(-8deg); } }
+.estampa { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 104px; height: 104px; border-radius: 50%;
+  border: 3px double var(--verde); color: var(--verde); font-weight: 800; letter-spacing: 1.5px; font-size: 12px; text-transform: uppercase; transform: rotate(-8deg);
+  background: rgba(232,239,233,.65); animation: estampar .7s cubic-bezier(.2,.9,.3,1.2) .25s both; }
+.estampa b { font-family: var(--serif); font-size: 22px; letter-spacing: 0; text-transform: none; }
+/* Balanza que se equilibra mientras algo carga. */
+@keyframes balancear { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+.balanza-carga { display: inline-block; animation: balancear 1.1s ease-in-out infinite; transform-origin: 50% 20%; }
+.vacio { text-align: center; padding: 22px 16px; }
+.vacio p { margin: 8px 0 0; }

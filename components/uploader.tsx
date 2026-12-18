@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PDFDocument } from 'pdf-lib';
+import { Icon, I } from './icons';
 
 // Convierte las fotos en un PDF dentro del celular. Al redibujarlas se borran los datos
 // ocultos de la foto (ubicación, modelo del celular) y se reduce su peso.
@@ -99,7 +100,7 @@ export function Uploader({ people, types }: { people: string[]; types: readonly 
       </div>
       <div className="nota verde">Se guarda cifrado. La foto no queda en tu galería ni se envía por WhatsApp.</div>
       {error && <p className="error" role="alert">{error}</p>}
-      <button type="button" className="btn" disabled={!!busy} onClick={send}>{busy || 'Guardar como PDF'}</button>
+      <button type="button" className="btn" disabled={!!busy} onClick={send}>{busy ? <><span className="balanza-carga" aria-hidden><Icon d={I.scale} size={20} /></span>{busy}</> : 'Guardar como PDF'}</button>
     </div>
   );
 }

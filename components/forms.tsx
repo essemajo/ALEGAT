@@ -1,5 +1,6 @@
 'use client';
 import { createContext, startTransition, useActionState, useContext, useEffect, useRef, type FormEvent, type ReactNode } from 'react';
+import { Icon, I } from './icons';
 import { useFormStatus } from 'react-dom';
 import type { FormState } from '@/app/actions';
 
@@ -31,5 +32,5 @@ export function Submit({ children, className = 'btn', pending = 'Un momento…' 
   const { pending: native } = useFormStatus();
   const busy = useContext(Busy);
   const p = native || busy;
-  return <button type="submit" className={className} disabled={p}>{p ? pending : children}</button>;
+  return <button type="submit" className={className} disabled={p}>{p ? <><span className="balanza-carga" aria-hidden><Icon d={I.scale} size={20} /></span>{pending}</> : children}</button>;
 }

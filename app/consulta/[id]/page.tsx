@@ -6,6 +6,7 @@ import { requireClient } from '@/lib/session.ts';
 import { IdleGuard } from '@/components/guards';
 import { Anillo } from '@/components/cuenta';
 import { Calificar } from '@/components/calificar';
+import { Estampa } from '@/components/ilustraciones';
 import { Avance, Icon, I, Nav, StatusTag, Top, TestBanner } from '@/components/ui';
 
 // Mi consulta. Antes: sala de espera que baja la ansiedad (cuenta regresiva, qué preparar, privacidad).
@@ -58,6 +59,12 @@ export default async function Consulta({ params }: { params: Promise<{ id: strin
           </section>
         )}
 
+        {a.status === 'confirmada' && (
+          <section className="tarjeta fila" style={{ gap: 16 }}>
+            <Estampa />
+            <div><div className="serif" style={{ fontSize: 20 }}>Tu horario es tuyo</div><p className="ayuda" style={{ margin: '4px 0 0' }}>Recibimos tu pago. Te esperamos a la hora indicada.</p></div>
+          </section>
+        )}
         <section className="tarjeta">
           <h2 className="etq">Avance de tu asunto</h2>
           <Avance status={a.status} />

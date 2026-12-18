@@ -5,6 +5,7 @@ import { money, PRICES, SERVED_TEXT } from '@/lib/config.ts';
 import { CLIENT_COOKIE, rawCookie } from '@/lib/session.ts';
 import { Icon, I, TestBanner } from '@/components/ui';
 import { Marca, Nombre } from '@/components/logo';
+import { Amparo } from '@/components/ilustraciones';
 
 // Bienvenida. Principios: autoridad verificable (sellos), ancla de precio honesta (precios reales),
 // visualización del resultado ("sales sabiendo qué hacer"), y respuesta a los miedos antes de que aparezcan.
@@ -27,9 +28,10 @@ export default async function Bienvenida() {
       <TestBanner />
       <section className="vino-fondo grabado" style={{ padding: '44px 24px 30px', borderRadius: '0 0 28px 28px' }}>
         <div className="entra">
-          <div className="fila" style={{ gap: 12 }}><Marca size={60} letra="#FFFFFF" oro="#D8B868" fondo="#4A1422" /><Nombre size={26} color="#fff" /></div>
+          <div className="fila" style={{ gap: 12 }}><Marca size={56} letra="#FFFFFF" oro="#D8B868" fondo="#4A1422" /><Nombre size={24} color="#fff" /></div>
+          <div style={{ position: 'absolute', right: -18, top: 70, opacity: 0.9, pointerEvents: 'none' }}><Amparo size={150} fondo /></div>
           <div className="linea-oro" style={{ marginTop: 22 }}>Desde 1841</div>
-          <h1 className="serif" style={{ fontSize: 38, lineHeight: 1.08, margin: '10px 0 0' }}>Tu abogada,<br />a un toque.</h1>
+          <h1 className="serif" style={{ fontSize: 36, lineHeight: 1.08, margin: '10px 0 0', maxWidth: 250 }}>Tu abogada,<br />a un toque.</h1>
           <p style={{ margin: '12px 0 0', opacity: 0.9, lineHeight: 1.5, fontSize: 16 }}>Cuéntale lo que te preocupa y sal de tu consulta sabiendo exactamente qué hacer.</p>
           <div className="chips" style={{ marginTop: 18, gap: 8 }}>
             <span className="sello"><Icon d={I.check} size={14} />Cédula verificada</span>
