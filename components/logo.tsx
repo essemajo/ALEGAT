@@ -1,10 +1,14 @@
 // Marca de Ampara: «A» romana con balanza (trazo fino). `fondo` es el color de lo que hay detrás,
 // para la línea grabada de la pierna gruesa.
-type P = { size?: number; letra?: string; oro?: string; fondo?: string };
+type P = { size?: number; letra?: string; oro?: string; fondo?: string; lamina?: boolean };
 
-export function Marca({ size = 48, letra = '#5A1A2A', oro = '#A8832F', fondo = '#F6F3EC' }: P) {
+export function Marca({ size = 48, letra = '#5A1A2A', oro = '#A8832F', fondo = '#F6F3EC', lamina = false }: P) {
+  // Con `lamina`, el oro lleva el brillo de una hoja de oro en vez de un tono plano.
+  const id = `lamina-${size}`;
+  if (lamina) oro = `url(#${id})`;
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden>
+      {lamina && <defs><linearGradient id={id} x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#8C6A24" /><stop offset=".3" stopColor="#C29A45" /><stop offset=".48" stopColor="#EBD597" /><stop offset=".62" stopColor="#C09743" /><stop offset="1" stopColor="#8C6A24" /></linearGradient></defs>}
       <rect x="57.4" y="13.2" width="6.8" height="0.9" rx="0.3" fill={letra} />
       <path d="M58.2 14 L60.6 14 L31.61 97.5 Q30.9 101.5 35.5 101.5 L39.5 101.5 L39.5 103.5 L19.5 103.5 L19.5 101.5 L24 101.5 Q28.6 101.5 29.21 97.5 Z" fill={letra} />
       <path d="M58.2 14 L63 14 L90.35 97.5 Q91.2 101.5 96 101.5 L101 101.5 L101 103.5 L74 103.5 L74 101.5 L76.5 101.5 Q80 101.5 80.56 97.5 Z" fill={letra} />

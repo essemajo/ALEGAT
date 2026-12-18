@@ -195,3 +195,39 @@ a.tarjeta:active, .tocable:active { transform: scale(.985); }
 .elegible { box-shadow: none; border: 1.5px solid #ECE6DA; }
 .elegible:has(input:checked) { background: #fff; }
 .cuerpo { gap: 16px; padding-top: 18px; }
+
+/* ===== Oro y textura: papel con grano, vino con fibra y oro de hoja (no amarillo) ===== */
+:root {
+  --oro: #A07A2C; --oroc: #C9A24A;
+  /* Oro de hoja: tonos viejos con un solo brillo, como el filo dorado de un libro de leyes. */
+  --lamina: linear-gradient(115deg, #8C6A24 0%, #C29A45 26%, #EBD597 45%, #C09743 60%, #8C6A24 100%);
+  --lamina-osc: linear-gradient(115deg, #6E5018 0%, #9A752A 38%, #B48D3C 52%, #86641F 72%, #6E5018 100%);
+  --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .14 .2 0 0 0 -.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grano-claro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .8 .16 0 0 0 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* Papel marfil con grano */
+.app:not(.oscuro) { background-color: var(--marfil); background-image: var(--grano); background-size: 200px; }
+/* Vino como tela: fibra diagonal muy fina, grano y luz suave arriba */
+.hero, .vino-fondo, .boleto {
+  background-color: var(--vino);
+  background-image: var(--grano-claro),
+    radial-gradient(120% 90% at 90% -10%, rgba(255,235,200,.10), transparent 60%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,.022) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, #5F1C2D, #4A1422);
+  background-size: 200px, auto, auto, auto;
+}
+.hero { border-bottom: 0; }
+.hero, section.vino-fondo { box-shadow: 0 3px 0 #B08A3A, 0 4px 0 rgba(110,80,24,.35); }
+/* Texto en oro de hoja: claro sobre vino, viejo sobre papel */
+.texto-oro { background: var(--lamina); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.texto-oro-osc { background: var(--lamina-osc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.linea-oro { background: var(--lamina); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.linea-oro::before, .linea-oro::after { background: var(--lamina); opacity: 1; }
+/* Marco con filo de oro */
+.marco-oro { border: 1px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--lamina) border-box; }
+/* Etiquetas con un filete de oro */
+h2.etq::before { content: ''; display: inline-block; width: 16px; height: 1px; background: var(--lamina); vertical-align: middle; margin: -2px 8px 0 0; }
+/* Botón principal con canto de oro */
+.btn:not(.sec):not(.peligro):not(.claro) { background-image: var(--grano-claro); background-size: 200px; box-shadow: inset 0 -2px 0 #B08A3A; }
+.nav a[aria-current='page']::after { background: var(--lamina); }
+.nav a[aria-current='page'] { border-color: transparent; }

@@ -27,16 +27,16 @@ export default async function Bienvenida() {
       <TestBanner />
       <section className="vino-fondo grabado" style={{ padding: '44px 24px 30px', borderRadius: '0 0 28px 28px' }}>
         <div className="entra">
-          <div className="fila" style={{ gap: 12 }}><Marca size={56} letra="#FFFFFF" oro="#D8B868" fondo="#4A1422" /><Nombre size={24} color="#fff" /></div>
+          <div className="fila" style={{ gap: 12 }}><Marca size={56} letra="#FFFFFF" oro="#C9A24A" fondo="#4A1422" lamina /><Nombre size={24} color="#fff" /></div>
           <div className="linea-oro" style={{ marginTop: 22 }}>Desde 1841</div>
           <h1 className="serif" style={{ fontSize: 36, lineHeight: 1.08, margin: '10px 0 0', maxWidth: 250 }}>Tu abogada,<br />a un toque.</h1>
           <p style={{ margin: '12px 0 0', opacity: 0.9, lineHeight: 1.5, fontSize: 16 }}>Cuéntale lo que te preocupa y sal de tu consulta sabiendo exactamente qué hacer.</p>
-          <p style={{ margin: '16px 0 0', fontSize: 13, color: '#D8B868' }}>Cédula verificada · Cifrado · Puede ser anónimo</p>
+          <p className="texto-oro" style={{ margin: '16px 0 0', fontSize: 13, fontWeight: 600 }}>Cédula verificada · Cifrado · Puede ser anónimo</p>
         </div>
       </section>
 
       <div className="cuerpo entra">
-        <section className="tarjeta">
+        <section className="tarjeta marco-oro">
           <div className="ayuda" style={{ margin: 0 }}>Tu primera consulta de 30 minutos</div>
           <div className="fila" style={{ gap: 10, alignItems: 'baseline', marginTop: 2 }}>
             <span className="serif" style={{ fontSize: 34, color: 'var(--vino)' }}>{money(PRICES.firstConsult)}</span>
@@ -50,7 +50,7 @@ export default async function Bienvenida() {
           <div className="lista">
             {pasos.map(([, t, d], i) => (
               <div key={t} className="fila" style={{ alignItems: 'flex-start' }}>
-                <span className="serif" style={{ fontSize: 24, color: 'var(--vino)', width: 20, lineHeight: 1.1 }}>{i + 1}</span>
+                <span className="serif texto-oro-osc" style={{ fontSize: 26, width: 20, lineHeight: 1.1 }}>{i + 1}</span>
                 <div><div style={{ fontWeight: 600 }}>{t}</div><div className="ayuda" style={{ margin: 0 }}>{d}</div></div>
               </div>
             ))}

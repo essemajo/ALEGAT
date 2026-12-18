@@ -1,7 +1,7 @@
 // Ilustraciones de línea fina, en el mismo trazo que el logo. Un arco que “ampara”.
 // Sin fotos de stock: los rostros genéricos restan confianza en temas legales.
 
-export function Amparo({ size = 180, color = '#D8B868', fondo = false }: { size?: number; color?: string; fondo?: boolean }) {
+export function Amparo({ size = 180, color = '#C9A24A', fondo = false }: { size?: number; color?: string; fondo?: boolean }) {
   return (
     <svg width={size} height={size * 0.9} viewBox="0 0 220 200" fill="none" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {fondo && <g opacity=".3"><circle cx="110" cy="100" r="88" /><circle cx="110" cy="100" r="78" /><circle cx="110" cy="100" r="68" /></g>}
@@ -23,7 +23,7 @@ export function CarpetaVacia({ size = 120 }: { size?: number }) {
       <path d="M52 32h36M52 42h36M52 52h22" stroke="#5A1A2A" strokeWidth="2.4" strokeLinecap="round" />
       <path d="M14 52h122v50a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z" fill="#5A1A2A" />
       <circle cx="112" cy="40" r="15" fill="#3E5C48" /><path d="M105 40l5 5 9-10" stroke="#fff" strokeWidth="2.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M62 82h26" stroke="#D8B868" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M62 82h26" stroke="#C9A24A" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 }

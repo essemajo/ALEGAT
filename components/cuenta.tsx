@@ -31,7 +31,7 @@ export function Anillo({ hasta, fondo = '#1D0A10' }: { hasta: number; fondo?: st
   const texto = ahora === null ? '--:--' : falta <= 0 ? 'Ya' : p.d > 0 ? `${p.d}d ${p.h}h` : p.h > 0 ? `${p.h}:${dos(p.m)}` : `${dos(p.m)}:${dos(p.s)}`;
   const unidad = ahora === null ? '' : falta <= 0 ? 'puedes entrar' : p.d > 0 ? 'faltan' : p.h > 0 ? 'horas' : 'minutos';
   return (
-    <div className="anillo" style={{ background: `conic-gradient(#D8B868 0 ${pct}%, rgba(255,255,255,.12) ${pct}% 100%)` }}>
+    <div className="anillo" style={{ background: `conic-gradient(#C9A24A 0 ${pct}%, rgba(255,255,255,.12) ${pct}% 100%)` }}>
       <div style={{ background: fondo }}>
         <div className="serif" style={{ fontSize: 54, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{texto}</div>
         <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>{unidad}</div>

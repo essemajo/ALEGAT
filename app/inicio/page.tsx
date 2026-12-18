@@ -38,7 +38,7 @@ export default async function Inicio() {
           <span style={{ fontSize: 13, opacity: 0.85 }}>{user.state}</span>
           <QuickExit />
         </div>
-        <p style={{ margin: '14px 0 0', color: '#D8B868', fontSize: 14 }}>{saludo},</p>
+        <p style={{ margin: '14px 0 0', color: '#C9A24A', fontSize: 14 }}>{saludo},</p>
         <h1 style={{ marginTop: 2 }}>{user.alias}</h1>
         <p style={{ margin: '6px 0 0', opacity: 0.85, fontSize: 14 }}>{proxima ? 'Tu asunto ya está en marcha.' : 'Estás a un paso de resolver tu duda.'}</p>
       </section>
@@ -56,7 +56,7 @@ export default async function Inicio() {
         {proxima ? (
           <Link href={proxima.status === 'pendiente_pago' ? `/pago/${proxima.id}` : `/consulta/${proxima.id}`} className="boleto tocable" style={{ display: 'block', color: '#fff' }}>
             <div className="fila" style={{ justifyContent: 'space-between' }}>
-              <span style={{ color: '#D8B868', fontSize: 11, letterSpacing: 2, fontWeight: 600, textTransform: 'uppercase' }}>Próxima consulta</span>
+              <span style={{ color: '#C9A24A', fontSize: 11, letterSpacing: 2, fontWeight: 600, textTransform: 'uppercase' }}>Próxima consulta</span>
               <span className="fila" style={{ gap: 6, fontSize: 12, whiteSpace: 'nowrap' }}>{proxima.status === 'confirmada' && <span className="envivo" />}{MODE_LABEL[proxima.mode]} · {proxima.duration} min</span>
             </div>
             <div className="serif" style={{ fontSize: 23, marginTop: 10 }}>{proxima.label}</div>

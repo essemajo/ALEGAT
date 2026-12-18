@@ -46,7 +46,7 @@ export default async function Consulta({ params }: { params: Promise<{ id: strin
                 <div style={{ fontSize: 13, opacity: 0.85 }}>El botón para entrar aparece 10 minutos antes.</div>
               )}
             </div>
-            <p style={{ margin: '14px 0 0', fontSize: 12.5, color: '#D8B868' }}>No se graba · Secreto profesional</p>
+            <p style={{ margin: '14px 0 0', fontSize: 12.5, color: '#C9A24A' }}>No se graba · Secreto profesional</p>
           </section>
         ) : (
           <section className="tarjeta">

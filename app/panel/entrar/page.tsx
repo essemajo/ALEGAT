@@ -6,7 +6,7 @@ export default async function EntrarAbogada({ searchParams }: { searchParams: Pr
   const { alta } = await searchParams;
   return (
     <main className="app oscuro" style={{ justifyContent: 'center', padding: 24, gap: 20 }}>
-      <div style={{ textAlign: 'center' }}><div style={{ display: 'flex', justifyContent: 'center' }}><Marca size={104} letra="#FFFFFF" oro="#D8B868" fondo="#3B0F1A" /></div><div style={{ marginTop: 6 }}><Nombre size={28} color="#FFFFFF" /></div><div style={{ marginTop: 8, fontSize: 12, letterSpacing: 3, color: '#D8B868', fontWeight: 600 }}>PANEL DE LA ABOGADA</div></div>
+      <div style={{ textAlign: 'center' }}><div style={{ display: 'flex', justifyContent: 'center' }}><Marca size={104} letra="#FFFFFF" oro="#C9A24A" fondo="#3B0F1A" lamina /></div><div style={{ marginTop: 6 }}><Nombre size={28} color="#FFFFFF" /></div><div style={{ marginTop: 8, fontSize: 12, letterSpacing: 3, color: '#C9A24A', fontWeight: 600 }}>PANEL DE LA ABOGADA</div></div>
       <div className="tarjeta" style={{ color: 'var(--tinta)' }}>
         {alta === '1' && <p className="nota verde" role="status" style={{ marginTop: 0 }}>Listo, la cuenta quedó creada. Ya puedes entrar.</p>}
         <ActionForm action={entrarAbogada}>

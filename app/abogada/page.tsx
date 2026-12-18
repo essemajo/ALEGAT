@@ -23,7 +23,7 @@ export default async function TuAbogada() {
         <section className="tarjeta entra" style={{ padding: 0, overflow: 'hidden' }}>
           <div className="vino-fondo" style={{ height: 72 }} />
           <div style={{ padding: '0 18px 18px', marginTop: -40 }}>
-            <div style={{ width: 80, height: 80, borderRadius: 40, background: 'var(--vino)', color: '#D8B868', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '4px solid #fff', boxShadow: 'var(--sombra)' }}><Icon d={I.scale} size={34} /></div>
+            <div style={{ width: 80, height: 80, borderRadius: 40, background: 'var(--vino)', color: '#C9A24A', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '4px solid #fff', boxShadow: 'var(--sombra)' }}><Icon d={I.scale} size={34} /></div>
             <div className="serif" style={{ fontSize: 26, marginTop: 10 }}>{LAWYER.name}</div>
             <div className="fila" style={{ gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
               <span className="tag verde fila" style={{ gap: 4 }}><Icon d={I.check} size={13} />Cédula verificada</span>
