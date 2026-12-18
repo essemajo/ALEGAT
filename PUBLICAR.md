@@ -27,13 +27,14 @@ Revisa los precios vigentes en la página de cada servicio. Brevo es gratis hast
 ## 2. Publicar en Railway (sin comandos)
 Railway es el servidor: la computadora en internet que mantiene Ampara encendida. Toma el código de GitHub y lo publica solo; cada mejora que se suba al repositorio se actualiza sola.
 
-1. Entra a railway.com → **Login → con GitHub**. Autoriza el acceso al repositorio **ALEGAT**.
-2. **New Project → Deploy from GitHub repo → ALEGAT**. Railway detecta el `Dockerfile` solo. El primer intento puede fallar porque aún no hay variables: es normal.
+1. Entra a railway.com → **Login → con GitHub**. Autoriza el acceso al repositorio **ampara**.
+2. **New Project → Deploy from GitHub repo → ampara**. Railway detecta el `Dockerfile` solo. El primer intento puede fallar porque aún no hay variables: es normal.
 3. En el servicio: clic derecho o **⌘K → Add Volume**, móntalo en `/data`. Ahí viven la base de datos y los documentos cifrados.
 4. **Variables → Raw Editor**, pega esto y cambia solo lo que está en MAYÚSCULAS:
    ```
    AMPARA_SECRET=${{secret(64)}}
    DATA_DIR=/data
+   RAILWAY_RUN_UID=0
    SETUP_CODE=ESCRIBE-AQUI-UN-CODIGO-LARGO
    LAWYER_NAME=Lic. NOMBRE APELLIDO
    LAWYER_CEDULA=NUMERO
@@ -44,6 +45,7 @@ Railway es el servidor: la computadora en internet que mantiene Ampara encendida
    VIDEO_PROVIDER=prueba
    ```
    - `AMPARA_SECRET`: Railway la genera sola. Después de guardar, ábrela, cópiala y **guárdala en un lugar seguro** (gestor de contraseñas). Si se pierde, nadie puede volver a leer los datos. **Nunca la cambies** después de tener clientes.
+   - `RAILWAY_RUN_UID=0`: deja que la app escriba en el disco de Railway. Sin esta línea la app no puede guardar datos.
    - `SETUP_CODE`: un código de al menos 12 caracteres que solo tú conozcas. Sirve una sola vez.
 5. **Settings → Networking → Generate Domain**. Te da una dirección gratis tipo `ampara-production.up.railway.app` con candado.
 6. Abre `https://TU-DIRECCION/panel/alta`, escribe el código de alta y los datos de la abogada, y escanea el código QR con Google Authenticator en su celular. La página se cierra sola después.
