@@ -190,3 +190,12 @@ export function createLawyer(email: string, password: string, alias: string, tot
     id, 'lawyer', alias, email.trim().toLowerCase(), hashSecret(password), encrypt(totpSecret, 'totp'), Date.now());
   return id;
 }
+
+// Desbloqueo con huella o cara: la verificación ya la hizo lib/passkeys.ts.
+export function unlockVerified(raw: string, userId: string, now = Date.now()) {
+  const h = sha256(raw);
+  const s = one<Session>('SELECT * FROM sessions WHERE token_hash = ? AND user_id = ?', h, userId);
+  if (!s) throw new AuthError('Tu sesión terminó. Entra de nuevo.');
+  run('UPDATE users SET pin_attempts = 0, pin_locked_until = 0 WHERE id = ?', userId);
+  run('UPDATE sessions SET locked = 0, last_seen = ? WHERE token_hash = ?', now, h);
+}

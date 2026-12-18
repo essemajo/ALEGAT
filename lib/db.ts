@@ -126,6 +126,19 @@ CREATE TABLE IF NOT EXISTS conflict_parties (
   added_at INTEGER NOT NULL
 );
 
+-- Huella o cara (llaves de acceso / passkeys). Solo se guarda la llave pública; la huella nunca sale del celular.
+CREATE TABLE IF NOT EXISTS passkeys (
+  id TEXT PRIMARY KEY,              -- identificador de la llave (base64url)
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  public_key TEXT NOT NULL,         -- base64url
+  counter INTEGER NOT NULL DEFAULT 0,
+  transports TEXT,
+  device TEXT,
+  created_at INTEGER NOT NULL,
+  last_used INTEGER
+);
+CREATE INDEX IF NOT EXISTS passkeys_user ON passkeys(user_id);
+
 -- Bandeja de mensajes en modo de prueba (correos simulados).
 CREATE TABLE IF NOT EXISTS test_outbox (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

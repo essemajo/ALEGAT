@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { readSession } from '@/lib/auth.ts';
 import { CLIENT_COOKIE, rawCookie } from '@/lib/session.ts';
 import { desbloquear } from '../actions';
+import { hasPasskey } from '@/lib/passkeys.ts';
+import { PasskeyButton } from '@/components/passkey';
 import { ActionForm, Submit } from '@/components/forms';
 import { Icon, I } from '@/components/ui';
 
@@ -15,10 +17,11 @@ export default async function Bloqueo() {
       <div style={{ textAlign: 'center' }}>
         <Icon d={I.lock} size={40} />
         <h1 className="serif" style={{ fontSize: 32, margin: '10px 0 6px' }}>App bloqueada</h1>
-        <p style={{ opacity: 0.85, margin: 0 }}>Escribe tu PIN para entrar.</p>
+        <p style={{ opacity: 0.85, margin: 0 }}>{hasPasskey(s.user.id) ? 'Usa tu huella o cara, o escribe tu PIN.' : 'Escribe tu PIN para entrar.'}</p>
       </div>
+      {hasPasskey(s.user.id) && <PasskeyButton mode="desbloquear" next="/inicio" className="btn claro">Usar huella o cara</PasskeyButton>}
       <ActionForm action={desbloquear}>
-        <input name="pin" aria-label="PIN" type="password" inputMode="numeric" pattern="\d{4}" maxLength={4} required autoFocus autoComplete="off"
+        <input name="pin" aria-label="PIN" type="password" inputMode="numeric" pattern="\d{4}" maxLength={4} required autoComplete="off"
           className="input" style={{ fontSize: 30, letterSpacing: 18, textAlign: 'center', height: 64, background: '#fff', color: '#14181F' }} />
         <Submit className="btn claro">Entrar</Submit>
       </ActionForm>

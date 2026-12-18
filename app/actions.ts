@@ -6,6 +6,7 @@ import { AuthError, createClient, createSession, endOtherSessions, endSession, e
 import { CaseError, addConflictParty, cancelPendingPayment, confirmTransfer, createAppointment, notifyTransfer, deleteDocument, getAppointment, markManualRefundDone, markPendingPaid, payAppointment, resolveConflict, saveSummary, sendMessage } from '@/lib/cases.ts';
 import { ALL_STATES } from '@/lib/config.ts';
 import { payments, type Method } from '@/lib/providers/payments.ts';
+import { hasPasskey } from '@/lib/passkeys.ts';
 import { CLIENT_COOKIE, LAWYER_COOKIE, clearCookie, clearPending, device, rawCookie, readPending, requireClient, requireLawyer, setPending, setSessionCookie } from '@/lib/session.ts';
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -79,6 +80,7 @@ export async function verificarCodigo(_: FormState, f: FormData): Promise<FormSt
 }
 
 export async function guardarPin(_: FormState, f: FormData): Promise<FormState> {
+  let dest = '/inicio';
   const r = await guard(async () => {
     const raw = await rawCookie(CLIENT_COOKIE);
     const s = readSession(raw);
@@ -86,9 +88,10 @@ export async function guardarPin(_: FormState, f: FormData): Promise<FormState> 
     const pin = str(f, 'pin');
     if (pin !== str(f, 'pin2')) return { error: 'Los dos PIN no coinciden.' };
     setPin(s.user.id, pin);
+    if (!hasPasskey(s.user.id)) dest = '/huella';
   });
   if (r) return r;
-  redirect('/inicio');
+  redirect(dest);
 }
 
 export async function desbloquear(_: FormState, f: FormData): Promise<FormState> {

@@ -5,6 +5,9 @@ import { MODE_LABEL } from '@/lib/config.ts';
 import { sha256 } from '@/lib/crypto.ts';
 import { requireClient } from '@/lib/session.ts';
 import { cerrarOtrosCelulares, cerrarSesion, cerrarUnCelular } from '../actions';
+import { pkDelete } from '../passkey-actions';
+import { listPasskeys } from '@/lib/passkeys.ts';
+import { PasskeyButton } from '@/components/passkey';
 import { IdleGuard, QuickExit } from '@/components/guards';
 import { Icon, I, Nav, StatusTag, TestBanner, fecha } from '@/components/ui';
 
@@ -16,6 +19,9 @@ export default async function Inicio() {
   const docs = listDocuments(user.id).length;
   const sesiones = listSessions(user.id);
   const mia = sha256(raw);
+  const llaves = listPasskeys(user.id);
+  const esteDispositivo = sesiones.find((x) => x.token_hash === mia)?.device;
+  const yaActivadaAqui = llaves.some((k) => k.device && k.device === esteDispositivo);
   return (
     <main className="app">
       <IdleGuard to="/bloqueo" lock />
@@ -64,8 +70,15 @@ export default async function Inicio() {
                 {s.token_hash !== mia && <form action={cerrarUnCelular}><input type="hidden" name="h" value={s.token_hash} /><button className="btn chico peligro">Cerrar</button></form>}
               </div>
             ))}
+            {llaves.map((k) => (
+              <div key={k.id} className="fila" style={{ justifyContent: 'space-between' }}>
+                <div><div style={{ fontWeight: 600 }}>Huella o cara · {k.device ?? 'celular'}</div><div className="ayuda">{k.last_used ? 'Último uso ' + fecha(k.last_used) : 'Activada ' + fecha(k.created_at)}</div></div>
+                <form action={pkDelete}><input type="hidden" name="id" value={k.id} /><button className="btn chico peligro">Quitar</button></form>
+              </div>
+            ))}
             <Link href="/pin" className="fila"><Icon d={I.lock} size={18} />Cambiar mi PIN</Link>
           </div>
+          {!yaActivadaAqui && <div style={{ marginTop: 8 }}><PasskeyButton mode="activar" next="/inicio">{llaves.length ? 'Activar en este celular' : 'Activar huella o cara'}</PasskeyButton></div>}
           {sesiones.length > 1 && <form action={cerrarOtrosCelulares} style={{ marginTop: 8 }}><button className="btn sec">Cerrar sesión en los otros celulares</button></form>}
         </section>
         <form action={cerrarSesion}><button className="btn sec">Cerrar sesión</button></form>
