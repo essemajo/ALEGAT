@@ -23,10 +23,12 @@ export default async function TuAbogada() {
         <section className="tarjeta entra" style={{ padding: 0, overflow: 'hidden' }}>
           <div className="vino-fondo" style={{ height: 72 }} />
           <div style={{ padding: '0 18px 18px', marginTop: -40 }}>
-            <div style={{ width: 80, height: 80, borderRadius: 40, background: 'var(--vino)', color: '#C9A24A', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '4px solid #fff', boxShadow: 'var(--sombra)' }}><Icon d={I.scale} size={34} /></div>
+            {LAWYER.foto
+              ? <span className="monograma" style={{ width: 96, height: 96, boxShadow: 'var(--sombra)' }}><img src={LAWYER.foto} alt={`Foto de ${LAWYER.name}`} width={92} height={92} /></span>
+              : <div style={{ width: 80, height: 80, borderRadius: 40, background: 'var(--vino)', color: '#C9A24A', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '4px solid #fff', boxShadow: 'var(--sombra)' }}><Icon d={I.scale} size={34} /></div>}
             <div className="serif" style={{ fontSize: 26, marginTop: 10 }}>{LAWYER.name}</div>
             <div className="fila" style={{ gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
-              <span className="tag verde fila" style={{ gap: 4 }}><Icon d={I.check} size={13} />Cédula verificada</span>
+              <span className="tag verde fila" style={{ gap: 4 }}><Icon d={I.check} size={13} />Cédula verificable</span>
               <span className="ayuda" style={{ margin: 0 }}>Cédula {LAWYER.cedula}</span>
             </div>
             {(stats.done >= 5 || stats.average !== null) && (
@@ -35,7 +37,7 @@ export default async function TuAbogada() {
                 {stats.average !== null && <span className="fila" style={{ gap: 4 }}><span style={{ color: 'var(--oro)' }}><Icon d={I.star} size={16} /></span><b>{stats.average}</b> ({stats.ratings} opiniones)</span>}
               </div>
             )}
-            <p style={{ lineHeight: 1.55, margin: '12px 0 10px' }}>{LAWYER.bio}</p>
+            {!LAWYER.bio.startsWith('[') && <p style={{ lineHeight: 1.55, margin: '12px 0 10px' }}>{LAWYER.bio}</p>}
             <div className="chips">{LAWYER.areas.map((a) => <span key={a} className="tag oro">{a}</span>)}</div>
             <div className="separador-oro" />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, textAlign: 'center' }}>

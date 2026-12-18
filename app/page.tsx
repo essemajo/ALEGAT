@@ -38,7 +38,10 @@ export default async function Bienvenida() {
           <div className="linea-oro" style={{ marginTop: 22 }}>Desde 1841</div>
           {/* Habla la abogada en primera persona: hay una sola y es real. El momento clave es antes de firmar. */}
           <h1 className="serif" style={{ fontSize: 38, lineHeight: 1.06, margin: '10px 0 0', maxWidth: 300 }}>Antes de firmar,<br />pregúntame.</h1>
-          <p className="texto-oro" style={{ margin: '10px 0 0', fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 16 }}>— {LAWYER.name}, tu abogada</p>
+          <div className="fila" style={{ gap: 10, marginTop: 12 }}>
+            {LAWYER.foto && <img src={LAWYER.foto} alt="" width={40} height={40} className="foto-firma" />}
+            <p className="texto-oro" style={{ margin: 0, fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 16 }}>— {LAWYER.corto}, tu abogada</p>
+          </div>
           {/* PNL ética. Acompañar: tres preguntas a las que la persona dice «sí» (civil, familiar, penal),
               con lo que siente, ve y oye. Guiar: una sola acción y lo que se lleva, sin prometer resultados. */}
           <div style={{ margin: '16px 0 0', lineHeight: 1.45, fontSize: 16, opacity: 0.92 }}>
@@ -98,7 +101,7 @@ export default async function Bienvenida() {
             {['88%', '70%', '80%'].map((w, i) => (
               <div key={w} className="fila" style={{ gap: 10, marginTop: 8 }}><span className="serif texto-oro-osc" style={{ fontSize: 15, width: 10 }}>{i + 1}</span><div className="raya" style={{ width: w, marginTop: 0 }} /></div>
             ))}
-            <div className="firma-hoja texto-oro-osc">{LAWYER.name}</div>
+            <div className="firma-hoja texto-oro-osc">{LAWYER.corto}</div>
           </div>
           <p className="ayuda" style={{ margin: '10px 4px 0' }}>Al terminar, tu abogada te deja por escrito lo que revisaron y qué sigue. Lo relees en la app cuando quieras.</p>
         </section>
@@ -119,13 +122,13 @@ export default async function Bienvenida() {
         <section className="tarjeta revela">
           <h2 className="etq">Quién te atiende</h2>
           <div className="fila" style={{ gap: 14, marginTop: 12 }}>
-            <span className="monograma"><span>{iniciales || 'A'}</span></span>
+            <span className="monograma">{LAWYER.foto ? <img src={LAWYER.foto} alt={`Foto de ${LAWYER.name}`} width={76} height={76} /> : <span>{iniciales || 'A'}</span>}</span>
             <div style={{ minWidth: 0 }}>
               <div className="serif" style={{ fontSize: 20 }}>{LAWYER.name}</div>
               <div className="ayuda" style={{ margin: 0 }}>Cédula profesional {LAWYER.cedula}</div>
             </div>
           </div>
-          <p style={{ margin: '12px 0 0', lineHeight: 1.5, fontSize: 15 }}>{LAWYER.bio}</p>
+          {!LAWYER.bio.startsWith('[') && <p style={{ margin: '12px 0 0', lineHeight: 1.5, fontSize: 15 }}>{LAWYER.bio}</p>}
           <p style={{ margin: '6px 0 0', fontSize: 14 }}>Atiende {LAWYER.areas.join(', ').replace(/, ([^,]*)$/, ' y $1').toLowerCase()}.</p>
           <a href="https://www.cedulaprofesional.sep.gob.mx" target="_blank" rel="noopener noreferrer" className="enlace-oro">Verifica su cédula en la SEP ↗</a>
         </section>

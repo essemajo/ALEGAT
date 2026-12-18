@@ -48,8 +48,12 @@ export function money(cents: number): string {
 
 // Datos públicos de la abogada. Se llenan en .env.local; aquí solo hay marcadores.
 export const LAWYER = {
-  name: process.env.LAWYER_NAME || 'Lic. [NOMBRE DE LA ABOGADA]',
-  cedula: process.env.LAWYER_CEDULA || '[CÉDULA PROFESIONAL]',
+  name: process.env.LAWYER_NAME || 'Lic. Martha Irene Jiménez Hernández',
+  // Nombre corto para la firma de la portada.
+  corto: process.env.LAWYER_NAME_SHORT || process.env.LAWYER_NAME || 'Lic. Martha Jiménez',
+  cedula: process.env.LAWYER_CEDULA || '4509004',
+  // Foto pública de perfil (en /public, sin metadatos). Vacío = iniciales.
+  foto: process.env.LAWYER_FOTO ?? '/abogada.jpg',
   areas: (process.env.LAWYER_AREAS || 'Penal,Civil,Familiar').split(',').map((s) => s.trim()).filter(Boolean),
   bio: process.env.LAWYER_BIO || '[Dos líneas sobre su experiencia. Las escribe la abogada.]',
   whatsapp: process.env.LAWYER_WHATSAPP || '',
