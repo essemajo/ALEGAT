@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { listSessions } from '@/lib/auth.ts';
 import { clientAppointments, listDocuments } from '@/lib/cases.ts';
-import { MODE_LABEL } from '@/lib/config.ts';
+import { LAWYER, MODE_LABEL } from '@/lib/config.ts';
 import { sha256 } from '@/lib/crypto.ts';
 import { requireClient } from '@/lib/session.ts';
 import { aceptarAviso, cerrarOtrosCelulares, cerrarSesion, cerrarUnCelular } from '../actions';
@@ -10,7 +10,9 @@ import { pkDelete } from '../passkey-actions';
 import { listPasskeys } from '@/lib/passkeys.ts';
 import { PasskeyButton } from '@/components/passkey';
 import { IdleGuard, QuickExit } from '@/components/guards';
-import { Icon, I, Nav, StatusTag, TestBanner, fecha } from '@/components/ui';
+import { Avance, Icon, I, Nav, StatusTag, TestBanner, fecha } from '@/components/ui';
+import { Reloj } from '@/components/cuenta';
+import { partsIn, zoneForState } from '@/lib/schedule.ts';
 
 export default async function Inicio() {
   const { user, raw } = await requireClient();
@@ -23,17 +25,21 @@ export default async function Inicio() {
   const llaves = listPasskeys(user.id);
   const esteDispositivo = sesiones.find((x) => x.token_hash === mia)?.device;
   const avisoNuevo = needsConsent(user.id);
+  const hora = Number(partsIn(Date.now(), zoneForState(user.state)).time.slice(0, 2));
+  const saludo = hora < 12 ? 'Buenos días' : hora < 19 ? 'Buenas tardes' : 'Buenas noches';
   const yaActivadaAqui = llaves.some((k) => k.device && k.device === esteDispositivo);
   return (
     <main className="app">
       <IdleGuard to="/bloqueo" lock />
       <TestBanner />
-      <section className="hero">
+      <section className="hero grabado" style={{ paddingBottom: 26 }}>
         <div className="fila" style={{ justifyContent: 'space-between' }}>
-          <span style={{ fontSize: 13, opacity: 0.85 }}>{user.alias} · {user.state}</span>
+          <span style={{ fontSize: 13, opacity: 0.85 }}>{user.state}</span>
           <QuickExit />
         </div>
-        <h1>¿En qué te ayudamos hoy?</h1>
+        <p style={{ margin: '14px 0 0', color: '#D8B868', fontSize: 14 }}>{saludo},</p>
+        <h1 style={{ marginTop: 2 }}>{user.alias}</h1>
+        <p style={{ margin: '6px 0 0', opacity: 0.85, fontSize: 14 }}>{proxima ? 'Tu asunto ya está en marcha.' : 'Estás a un paso de resolver tu duda.'}</p>
       </section>
       <div className="cuerpo">
         {avisoNuevo && (
@@ -47,19 +53,39 @@ export default async function Inicio() {
           </section>
         )}
         {proxima ? (
-          <Link href={proxima.status === 'pendiente_pago' ? `/pago/${proxima.id}` : `/consulta/${proxima.id}`} className="tarjeta" style={{ display: 'block', borderLeft: '3px solid var(--oro)' }}>
-            <div className="fila" style={{ justifyContent: 'space-between' }}><h2 className="etq">Tu próxima consulta</h2><StatusTag status={proxima.status} /></div>
-            <div className="serif" style={{ fontSize: 24, marginTop: 6 }}>{proxima.label}</div>
-            <div className="ayuda">{MODE_LABEL[proxima.mode]} · {proxima.duration} min</div>
+          <Link href={proxima.status === 'pendiente_pago' ? `/pago/${proxima.id}` : `/consulta/${proxima.id}`} className="boleto tocable" style={{ display: 'block', color: '#fff' }}>
+            <div className="fila" style={{ justifyContent: 'space-between' }}>
+              <span style={{ color: '#D8B868', fontSize: 11, letterSpacing: 2, fontWeight: 600, textTransform: 'uppercase' }}>Próxima consulta</span>
+              <span className="fila" style={{ gap: 6, fontSize: 12, whiteSpace: 'nowrap' }}>{proxima.status === 'confirmada' && <span className="envivo" />}{MODE_LABEL[proxima.mode]} · {proxima.duration} min</span>
+            </div>
+            <div className="serif" style={{ fontSize: 23, marginTop: 10 }}>{proxima.label}</div>
+            <div style={{ fontSize: 13, opacity: 0.8 }}>Con {LAWYER.name}</div>
+            {proxima.status === 'pendiente_pago'
+              ? <div className="btn oro" style={{ marginTop: 14 }}>Terminar mi pago y apartar el horario</div>
+              : <Reloj hasta={proxima.startsAt} />}
           </Link>
         ) : (
-          <Link href="/agendar" className="btn">Agendar consulta</Link>
+          <section className="tarjeta" style={{ textAlign: 'center' }}>
+            <span className="icono oro" style={{ margin: '0 auto', width: 52, height: 52 }}><Icon d={I.scale} size={26} /></span>
+            <div className="serif" style={{ fontSize: 22, marginTop: 10 }}>Habla con tu abogada esta semana</div>
+            <p className="ayuda" style={{ margin: '4px 0 14px' }}>Elige tema, día y hora. Al terminar te llevas un resumen por escrito.</p>
+            <Link href="/agendar" className="btn oro brilla">Agendar mi consulta</Link>
+          </section>
         )}
-        <div className="rejilla" style={{ gridTemplateColumns: '1fr 1fr' }}>
-          <Link href="/documentos/subir" className="tarjeta fila"><Icon d={I.plus} /><span style={{ fontWeight: 600 }}>Subir documento</span></Link>
-          <Link href="/documentos" className="tarjeta fila"><Icon d={I.doc} /><span style={{ fontWeight: 600 }}>Mis documentos ({docs})</span></Link>
-          <Link href="/mensajes" className="tarjeta fila"><Icon d={I.chat} /><span style={{ fontWeight: 600 }}>Mensajes</span></Link>
-          <Link href="/agendar" className="tarjeta fila"><Icon d={I.cal} /><span style={{ fontWeight: 600 }}>Otra consulta</span></Link>
+        {proxima && (
+          <section className="tarjeta">
+            <h2 className="etq">Avance de tu asunto</h2>
+            <Avance status={proxima.status} />
+          </section>
+        )}
+        <div className="rejilla2 entra">
+          {([['/documentos/subir', I.plus, 'Subir documento', 'Se vuelve PDF solo', 'vino'], ['/documentos', I.folder, 'Mis documentos', `${docs} guardado${docs === 1 ? '' : 's'}`, 'oro'], ['/mensajes', I.chat, 'Mensajes', 'Con tu abogada', 'azul'], ['/agendar', I.cal, 'Otra consulta', 'Elige día y hora', 'verde']] as const).map(([href, ic, t, d, tono]) => (
+            <Link key={href} href={href} className="tarjeta tocable" style={{ display: 'block' }}>
+              <span className={`icono ${tono}`}><Icon d={ic} /></span>
+              <div style={{ fontWeight: 600, marginTop: 10 }}>{t}</div>
+              <div className="ayuda" style={{ margin: 0 }}>{d}</div>
+            </Link>
+          ))}
         </div>
         {pasadas.length > 0 && (
           <section className="tarjeta">

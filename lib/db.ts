@@ -108,6 +108,14 @@ CREATE TABLE IF NOT EXISTS summaries (
   updated_at INTEGER NOT NULL
 );
 
+-- Calificación que deja el cliente tras recibir su resumen. Solo números reales, nunca inventados.
+CREATE TABLE IF NOT EXISTS ratings (
+  appointment_id TEXT PRIMARY KEY REFERENCES appointments(id) ON DELETE CASCADE,
+  stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+  comment_enc TEXT,
+  created_at INTEGER NOT NULL
+);
+
 -- Registro de accesos al expediente: no se borra al editar, solo con la cuenta.
 CREATE TABLE IF NOT EXISTS access_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

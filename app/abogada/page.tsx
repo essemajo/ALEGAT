@@ -1,7 +1,7 @@
 import { promoNote } from '@/lib/providers/payments.ts';
 import Link from 'next/link';
 import { timeIn, zoneForState, zoneName } from '@/lib/schedule.ts';
-import { availability, isFirstConsult, servesState } from '@/lib/cases.ts';
+import { availability, isFirstConsult, ratingStats, servesState } from '@/lib/cases.ts';
 import { LAWYER, money, PRICES, SERVED_TEXT } from '@/lib/config.ts';
 import { requireClient } from '@/lib/session.ts';
 import { IdleGuard } from '@/components/guards';
@@ -13,23 +13,37 @@ export default async function TuAbogada() {
   const libres = availability().flatMap((d) => d.slots.filter((s) => s.free).map((s) => ({ ...s, day: d.label }))).slice(0, 3);
   const primera = isFirstConsult(user.id);
   const tz = zoneForState(user.state);
+  const stats = ratingStats();
   return (
     <main className="app">
       <IdleGuard to="/bloqueo" lock />
       <TestBanner />
       <Top title="Tu abogada" />
       <div className="cuerpo">
-        <section className="tarjeta">
-          <div className="fila">
-            <div style={{ width: 64, height: 64, borderRadius: 32, background: 'var(--vino)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon d={I.scale} size={30} /></div>
-            <div>
-              <div className="serif" style={{ fontSize: 24 }}>{LAWYER.name}</div>
-              <div className="ayuda">Cédula {LAWYER.cedula}</div>
-              <span className="tag verde" style={{ display: 'inline-block', marginTop: 4 }}>Cédula verificada</span>
+        <section className="tarjeta entra" style={{ padding: 0, overflow: 'hidden' }}>
+          <div className="vino-fondo grabado" style={{ height: 92 }} />
+          <div style={{ padding: '0 18px 18px', marginTop: -46 }}>
+            <div style={{ width: 92, height: 92, borderRadius: 46, background: 'linear-gradient(160deg,#6E2436,#3B0F1A)', color: '#D8B868', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '4px solid #fff', boxShadow: 'var(--sombra)' }}><Icon d={I.scale} size={40} /></div>
+            <div className="serif" style={{ fontSize: 26, marginTop: 10 }}>{LAWYER.name}</div>
+            <div className="fila" style={{ gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+              <span className="tag verde fila" style={{ gap: 4 }}><Icon d={I.check} size={13} />Cédula verificada</span>
+              <span className="ayuda" style={{ margin: 0 }}>Cédula {LAWYER.cedula}</span>
+            </div>
+            {(stats.done >= 5 || stats.average !== null) && (
+              <div className="fila" style={{ gap: 14, marginTop: 8, fontSize: 14 }}>
+                {stats.done >= 5 && <span><b>{stats.done}</b> consultas atendidas</span>}
+                {stats.average !== null && <span className="fila" style={{ gap: 4 }}><span style={{ color: 'var(--oro)' }}><Icon d={I.star} size={16} /></span><b>{stats.average}</b> ({stats.ratings} opiniones)</span>}
+              </div>
+            )}
+            <p style={{ lineHeight: 1.55, margin: '12px 0 10px' }}>{LAWYER.bio}</p>
+            <div className="chips">{LAWYER.areas.map((a) => <span key={a} className="tag oro">{a}</span>)}</div>
+            <div className="separador-oro" />
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, textAlign: 'center' }}>
+              {[[I.lock, 'Secreto profesional'], [I.mask, 'Puedes ser anónimo'], [I.scroll, 'Resumen por escrito']].map(([ic, t]) => (
+                <div key={t}><span className="icono vino" style={{ margin: '0 auto' }}><Icon d={ic} size={20} /></span><div className="ayuda" style={{ margin: '6px 0 0', fontWeight: 600 }}>{t}</div></div>
+              ))}
             </div>
           </div>
-          <p style={{ lineHeight: 1.5, margin: '12px 0 8px' }}>{LAWYER.bio}</p>
-          <div className="chips">{LAWYER.areas.map((a) => <span key={a} className="tag oro">{a}</span>)}</div>
         </section>
         {atiende ? (
           <>
@@ -38,11 +52,11 @@ export default async function TuAbogada() {
               <div className="lista">
                 {libres.length ? libres.map((s) => (
                   <Link key={s.slot} href={`/agendar?horario=${encodeURIComponent(s.slot)}`} className="fila" style={{ justifyContent: 'space-between' }}>
-                    <span>{s.day} · {timeIn(s.slot, tz)} <span className="ayuda">({zoneName(tz)})</span></span><span style={{ color: 'var(--vino)', fontWeight: 600 }}>Elegir</span>
+                    <span className="fila" style={{ gap: 10 }}><span className="icono oro" style={{ width: 36, height: 36 }}><Icon d={I.clock} size={18} /></span><span><b>{s.day}</b> · {timeIn(s.slot, tz)} <span className="ayuda">({zoneName(tz)})</span></span></span><span className="tag vino">Elegir</span>
                   </Link>
                 )) : <p className="ayuda">No hay horarios libres en los próximos días. Vuelve mañana.</p>}
               </div>
-              <p className="ayuda" style={{ marginBottom: 0 }}>Cupo limitado: atiende pocas consultas al día para darte tiempo completo.</p>
+              <p className="ayuda" style={{ marginBottom: 0 }}>Atiende pocas consultas al día para darte tiempo completo.</p>
             </section>
             <div className="nota oro">{primera ? `Tu primera consulta de 30 min cuesta ${money(PRICES.firstConsult)}${promoNote()}.` : `30 min ${money(PRICES.min30)} · 1 hora ${money(PRICES.min60)}.`}</div>
           </>
@@ -50,7 +64,7 @@ export default async function TuAbogada() {
           <div className="nota rojo">Todavía no atendemos {user.state}. Por ahora solo {SERVED_TEXT}. Te avisaremos cuando lleguemos.</div>
         )}
       </div>
-      {atiende && <div className="pie"><Link href="/agendar" className="btn">Agendar consulta{primera ? ` · ${money(PRICES.firstConsult)}` : ''}</Link></div>}
+      {atiende && <div className="pie"><Link href="/agendar" className="btn oro brilla">Agendar mi consulta{primera ? ` · ${money(PRICES.firstConsult)}` : ''}</Link></div>}
       <Nav at="abogada" />
     </main>
   );

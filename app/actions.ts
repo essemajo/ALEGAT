@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { cookies, headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { AuthError, createClient, createSession, endOtherSessions, endSession, endSessionByHash, findClientByEmail, lockSession, loginLawyer, readSession, requestOtp, setPin, unlockWithPin, validEmail, verifyLawyerMfa, verifyOtp } from '@/lib/auth.ts';
-import { CaseError, addConflictParty, cancelPendingPayment, confirmTransfer, createAppointment, notifyTransfer, deleteDocument, getAppointment, markManualRefundDone, markPendingPaid, payAppointment, resolveConflict, saveSummary, sendMessage } from '@/lib/cases.ts';
+import { CaseError, addConflictParty, cancelPendingPayment, confirmTransfer, createAppointment, notifyTransfer, deleteDocument, getAppointment, markManualRefundDone, markPendingPaid, payAppointment, rateAppointment, resolveConflict, saveSummary, sendMessage } from '@/lib/cases.ts';
 import { ALL_STATES } from '@/lib/config.ts';
 import { payments, type Method } from '@/lib/providers/payments.ts';
 import { hasPasskey } from '@/lib/passkeys.ts';
@@ -141,7 +141,7 @@ export async function agendar(_: FormState, f: FormData): Promise<FormState> {
     if (!slot) return { error: 'Elige un horario.' };
     id = createAppointment({
       clientId: user.id, state: user.state, mode: str(f, 'modo'), slot, duration: Number(str(f, 'duracion')),
-      topic: str(f, 'tema'), otherParty: str(f, 'contraparte'), anonymous: f.get('anonimo') === 'on',
+      topic: [str(f, 'area'), str(f, 'tema')].filter(Boolean).join(': '), otherParty: str(f, 'contraparte'), anonymous: f.get('anonimo') === 'on',
     });
   });
   if (r) return r;
@@ -324,4 +324,14 @@ export async function cambiarPromos(f: FormData): Promise<void> {
   const { user } = await requireClient();
   setMarketing(user.id, f.get('on') === '1');
   revalidatePath('/mis-datos');
+}
+
+export async function calificar(_: FormState, f: FormData): Promise<FormState> {
+  return guard(async () => {
+    const { user } = await requireClient();
+    const id = str(f, 'cita');
+    rateAppointment(id, user.id, Number(str(f, 'estrellas')), str(f, 'comentario'));
+    revalidatePath(`/consulta/${id}`);
+    return { ok: '¡Gracias! Tu opinión ayuda a mejorar cada consulta.' };
+  });
 }

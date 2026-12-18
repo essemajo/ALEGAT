@@ -342,6 +342,25 @@ export function getSummary(appointmentId: string): string | null {
   return r ? decrypt(r.body_enc) : null;
 }
 
+// ---------- Calificación (prueba social honesta: solo se muestra con datos reales suficientes)
+export function rateAppointment(appointmentId: string, clientId: string, stars: number, comment: string) {
+  const a = getAppointment(appointmentId);
+  if (!a || a.client_id !== clientId) throw new CaseError('No encontramos esa consulta.');
+  if (a.status !== 'terminada') throw new CaseError('Podrás calificar cuando recibas tu resumen.');
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new CaseError('Elige de 1 a 5 estrellas.');
+  if (one('SELECT 1 FROM ratings WHERE appointment_id = ?', appointmentId)) throw new CaseError('Ya calificaste esta consulta. ¡Gracias!');
+  run('INSERT INTO ratings (appointment_id, stars, comment_enc, created_at) VALUES (?,?,?,?)', appointmentId, stars, encryptOpt(comment.trim().slice(0, 500)), Date.now());
+}
+export function getRating(appointmentId: string): number | null {
+  return one<{ stars: number }>('SELECT stars FROM ratings WHERE appointment_id = ?', appointmentId)?.stars ?? null;
+}
+export const MIN_RATINGS_TO_SHOW = 5;
+export function ratingStats(): { done: number; ratings: number; average: number | null } {
+  const done = one<{ n: number }>(`SELECT COUNT(*) AS n FROM appointments WHERE status = 'terminada'`)?.n ?? 0;
+  const r = one<{ n: number; avg: number | null }>('SELECT COUNT(*) AS n, AVG(stars) AS avg FROM ratings') ?? { n: 0, avg: null };
+  return { done, ratings: r.n, average: r.n >= MIN_RATINGS_TO_SHOW && r.avg !== null ? Math.round(r.avg * 10) / 10 : null };
+}
+
 // ---------- Vista de la abogada
 export function clientLabel(clientId: string): { alias: string; state: string | null } {
   const u = one<{ alias: string; state: string | null }>('SELECT alias, state FROM users WHERE id = ?', clientId);
