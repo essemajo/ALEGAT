@@ -31,7 +31,7 @@ const BR = {
 const brazo = (tipo, izq) => {
   const b = BR[tipo]; const manga = `<path d="${b.d}" fill="none" stroke="${C.tinta}" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><path d="${b.d}" fill="none" stroke="var(--saco)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>`;
   const g = `${b.antes || ''}${manga}${b.extra || ''}<circle cx="${b.h[0]}" cy="${b.h[1]}" r="11.5" fill="${C.piel}" ${L}/>${b.post || ''}`;
-  return { svg: izq ? `<g transform="translate(300 0) scale(-1 1)">${g}</g>` : g, frente: !!b.frente };
+  return { svg: izq ? `<g transform="translate(300 0) scale(-1 1)">${g.replace('<text x="152"', '<text transform="translate(304 0) scale(-1 1)" x="152"')}</g>` : g, frente: !!b.frente };
 };
 const ojo = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="4.5" ry="6" fill="${C.tinta}"/>`;
 const corazonP = (x, y, s = 1, c = C.rojo) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 6 C-12 -4 -6 -14 0 -7 C6 -14 12 -4 0 6 Z" fill="${c}"/>`;
