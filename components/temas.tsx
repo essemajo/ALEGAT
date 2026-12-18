@@ -1,38 +1,40 @@
 'use client';
-import { useState } from 'react';
-import { Icon, I } from './icons';
+import { useEffect, useState } from 'react';
+import { situacionesPara } from '@/lib/situaciones.ts';
 
-// Tarjetas de tema + guía gratuita para preparar la consulta (reciprocidad: te damos algo útil antes de pedirte nada más).
-const ICONO: Record<string, string> = { Familiar: I.family, Laboral: I.work, Arrendamiento: I.key, Civil: I.scroll, Penal: I.shield, Mercantil: I.folder };
-const TONO = ['vino', 'oro', 'azul', 'verde'];
-const GUIA: Record<string, string[]> = {
-  Familiar: ['Actas de matrimonio o nacimiento que tengas', 'Lo que ganan tú y la otra persona, aunque sea aproximado', 'Fechas clave: cuándo se separaron, desde cuándo no hay apoyo'],
-  Laboral: ['Contrato, recibos de nómina o depósitos', 'Fecha de entrada y fecha en que te corrieron o renunciaste', 'Cualquier papel que te hayan pedido firmar (no firmes nada más todavía)'],
-  Arrendamiento: ['Contrato de renta, aunque esté vencido', 'Comprobantes de pago o transferencias', 'Fotos del inmueble y mensajes con la otra parte'],
-  Civil: ['Contratos, pagarés o recibos', 'Mensajes o correos sobre el acuerdo', 'Fechas y montos que estén en juego'],
-};
-const GENERAL = ['Los papeles que tengas sobre el tema (foto del celular basta)', 'Fechas importantes, aunque sean aproximadas', 'Tus 3 preguntas más urgentes, escritas'];
+const CLAVE = 'ampara_situacion';
 
+// Recuerda, solo mientras la pestaña esté abierta, la situación que eligió en la bienvenida.
+export function SituacionLink({ area, href, children, className }: { area: string; href: string; children: React.ReactNode; className?: string }) {
+  return <a href={href} className={className} onClick={() => { try { sessionStorage.setItem(CLAVE, area); } catch { /* sin almacenamiento */ } }}>{children}</a>;
+}
+
+// Elegir la situación en palabras propias + guía gratuita para preparar la consulta (reciprocidad).
 export function Temas({ areas }: { areas: string[] }) {
+  const lista = situacionesPara(areas);
   const [sel, setSel] = useState('');
-  const lista = sel ? GUIA[sel] ?? GENERAL : null;
+  useEffect(() => {
+    try { const a = sessionStorage.getItem(CLAVE); if (a && lista.some((s) => s.area === a)) setSel(a); sessionStorage.removeItem(CLAVE); } catch { /* nada */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const elegida = lista.find((s) => s.area === sel);
   return (
     <fieldset className="campo" style={{ border: 0, padding: 0, margin: 0 }}>
-      <label>¿Sobre qué es tu consulta?</label>
-      <div className="rejilla2">
-        {[...areas, 'Otro'].map((a, i) => (
-          <label key={a} className="elegible tocable">
-            <input type="radio" name="area" value={a} checked={sel === a} onChange={() => setSel(a)} />
-            <span className="marca-ok"><Icon d={I.check} size={14} /></span>
-            <span className={`icono ${a === 'Otro' ? 'gris' : TONO[i % TONO.length]}`}><Icon d={ICONO[a] ?? I.help} /></span>
-            <div style={{ fontWeight: 600, marginTop: 8 }}>{a === 'Otro' ? 'Otro / no sé' : a}</div>
+      <label>¿Qué te está pasando?</label>
+      <div className="renglones">
+        {lista.map((s, i) => (
+          <label key={s.area} className="renglon elegir">
+            <input type="radio" name="area" value={s.area} checked={sel === s.area} onChange={() => setSel(s.area)} />
+            <span className="num">{String(i + 1).padStart(2, '0')}</span>
+            <span style={{ flex: 1 }}><b>{s.frase}</b><span className="ayuda" style={{ display: 'block', margin: 0 }}>{s.ejemplo}</span></span>
+            <span className="punto" aria-hidden />
           </label>
         ))}
       </div>
-      {lista && (
-        <div className="nota oro" style={{ animation: 'subir .35s ease both' }}>
+      {elegida && (
+        <div className="margen" style={{ animation: 'subir .35s ease both' }}>
           <b>Para aprovechar tus minutos, ten a la mano:</b>
-          <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>{lista.map((x) => <li key={x}>{x}</li>)}</ul>
+          <ol style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>{elegida.guia.map((x) => <li key={x}>{x}</li>)}</ol>
         </div>
       )}
     </fieldset>

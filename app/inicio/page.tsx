@@ -12,7 +12,6 @@ import { PasskeyButton } from '@/components/passkey';
 import { IdleGuard, QuickExit } from '@/components/guards';
 import { Avance, Icon, I, Nav, StatusTag, TestBanner, fecha } from '@/components/ui';
 import { Reloj } from '@/components/cuenta';
-import { Amparo } from '@/components/ilustraciones';
 import { partsIn, zoneForState } from '@/lib/schedule.ts';
 
 export default async function Inicio() {
@@ -33,14 +32,13 @@ export default async function Inicio() {
     <main className="app">
       <IdleGuard to="/bloqueo" lock />
       <TestBanner />
-      <section className="hero grabado" style={{ paddingBottom: 26 }}>
-        <div className="fila" style={{ justifyContent: 'space-between' }}>
-          <span style={{ fontSize: 13, opacity: 0.85 }}>{user.state}</span>
-          <QuickExit />
-        </div>
-        <p style={{ margin: '14px 0 0', color: '#D8B868', fontSize: 14 }}>{saludo},</p>
-        <h1 style={{ marginTop: 2 }}>{user.alias}</h1>
-        <p style={{ margin: '6px 0 0', opacity: 0.85, fontSize: 14 }}>{proxima ? 'Tu asunto ya está en marcha.' : 'Estás a un paso de resolver tu duda.'}</p>
+      <header className="cabecera" style={{ paddingTop: 14 }}>
+        <span className="folio">Expediente · {user.state}</span>
+        <QuickExit />
+      </header>
+      <section className="seccion" style={{ paddingTop: 8, paddingBottom: 4 }}>
+        <h1 className="titular" style={{ fontSize: 34 }}>{saludo}, <em>{user.alias}.</em></h1>
+        <p className="entradilla" style={{ fontSize: 15.5, marginTop: 6 }}>{proxima ? 'Tu asunto ya está en marcha. Aquí tienes todo en orden.' : 'Cuando estés listo, tu abogada te escucha. Sin compromiso de contratar nada más.'}</p>
       </section>
       <div className="cuerpo">
         {avisoNuevo && (
@@ -54,24 +52,19 @@ export default async function Inicio() {
           </section>
         )}
         {proxima ? (
-          <Link href={proxima.status === 'pendiente_pago' ? `/pago/${proxima.id}` : `/consulta/${proxima.id}`} className="boleto tocable" style={{ display: 'block', color: '#fff' }}>
+          <Link href={proxima.status === 'pendiente_pago' ? `/pago/${proxima.id}` : `/consulta/${proxima.id}`} className="citatorio" style={{ display: 'block' }}>
             <div className="fila" style={{ justifyContent: 'space-between' }}>
-              <span style={{ color: '#D8B868', fontSize: 11, letterSpacing: 2, fontWeight: 600, textTransform: 'uppercase' }}>Próxima consulta</span>
-              <span className="fila" style={{ gap: 6, fontSize: 12, whiteSpace: 'nowrap' }}>{proxima.status === 'confirmada' && <span className="envivo" />}{MODE_LABEL[proxima.mode]} · {proxima.duration} min</span>
+              <span className="folio">Próxima consulta</span>
+              {proxima.status === 'confirmada' ? <span className="folio fila" style={{ gap: 6, color: 'var(--verde)' }}><span className="envivo" />Confirmada</span> : <StatusTag status={proxima.status} />}
             </div>
-            <div className="serif" style={{ fontSize: 23, marginTop: 10 }}>{proxima.label}</div>
-            <div style={{ fontSize: 13, opacity: 0.8 }}>Con {LAWYER.name}</div>
+            <div className="serif" style={{ fontSize: 24, marginTop: 8, lineHeight: 1.15 }}>{proxima.label}</div>
+            <div className="mono" style={{ fontSize: 12, color: '#5A5346', marginTop: 4, textTransform: 'uppercase', letterSpacing: '.05em' }}>{MODE_LABEL[proxima.mode]} · {proxima.duration} min · {LAWYER.name}</div>
             {proxima.status === 'pendiente_pago'
-              ? <div className="btn oro" style={{ marginTop: 14 }}>Terminar mi pago y apartar el horario</div>
+              ? <div className="btn" style={{ marginTop: 14 }}>Terminar mi pago y apartar el horario</div>
               : <Reloj hasta={proxima.startsAt} />}
           </Link>
         ) : (
-          <section className="tarjeta" style={{ textAlign: 'center' }}>
-            <Amparo size={130} color="#5A1A2A" />
-            <div className="serif" style={{ fontSize: 22, marginTop: 10 }}>Habla con tu abogada esta semana</div>
-            <p className="ayuda" style={{ margin: '4px 0 14px' }}>Elige tema, día y hora. Al terminar te llevas un resumen por escrito.</p>
-            <Link href="/agendar" className="btn oro brilla">Agendar mi consulta</Link>
-          </section>
+          <Link href="/agendar" className="btn">Agendar mi consulta</Link>
         )}
         {proxima && (
           <section className="tarjeta">
@@ -79,15 +72,15 @@ export default async function Inicio() {
             <Avance status={proxima.status} />
           </section>
         )}
-        <div className="rejilla2 entra">
-          {([['/documentos/subir', I.plus, 'Subir documento', 'Se vuelve PDF solo', 'vino'], ['/documentos', I.folder, 'Mis documentos', `${docs} guardado${docs === 1 ? '' : 's'}`, 'oro'], ['/mensajes', I.chat, 'Mensajes', 'Con tu abogada', 'azul'], ['/agendar', I.cal, 'Otra consulta', 'Elige día y hora', 'verde']] as const).map(([href, ic, t, d, tono]) => (
-            <Link key={href} href={href} className="tarjeta tocable" style={{ display: 'block' }}>
-              <span className={`icono ${tono}`}><Icon d={ic} /></span>
-              <div style={{ fontWeight: 600, marginTop: 10 }}>{t}</div>
-              <div className="ayuda" style={{ margin: 0 }}>{d}</div>
+        <nav className="renglones" aria-label="Accesos">
+          {([['/documentos/subir', 'Subir documento', 'Tus fotos se vuelven PDF'], ['/documentos', 'Mis documentos', `${docs} guardado${docs === 1 ? '' : 's'}, cifrados`], ['/mensajes', 'Mensajes', 'Escríbele a tu abogada'], ['/agendar', proxima ? 'Agendar otra consulta' : 'Ver horarios', 'Elige día y hora']] as const).map(([href, t, d], i) => (
+            <Link key={href} href={href} className="renglon">
+              <span className="num">{String(i + 1).padStart(2, '0')}</span>
+              <span style={{ flex: 1 }}><b style={{ fontWeight: 600 }}>{t}</b><span className="ayuda" style={{ display: 'block', margin: 0 }}>{d}</span></span>
+              <span className="flecha" aria-hidden>→</span>
             </Link>
           ))}
-        </div>
+        </nav>
         {pasadas.length > 0 && (
           <section className="tarjeta">
             <h2 className="etq">Tus consultas</h2>

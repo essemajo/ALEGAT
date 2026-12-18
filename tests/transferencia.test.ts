@@ -11,6 +11,7 @@ Object.assign(process.env, { PAYMENTS_PROVIDER: 'transferencia', TRANSFER_CLABE:
 
 const auth = await import('../lib/auth.ts');
 const cases = await import('../lib/cases.ts');
+const sched = await import('../lib/schedule.ts');
 const { run, one } = await import('../lib/db.ts');
 
 test('transferencia: promoción de $199, referencia, aviso, confirmación y mensaje al cliente', async () => {
@@ -51,7 +52,7 @@ test('transferencia: si no llegó, el cliente puede volver a intentar; si nunca 
 
 test('transferencia: no se puede pagar una consulta que empieza en menos de 3 horas', async () => {
   const u = auth.createClient('c5556565656@prueba.mx', 'Sonora', { marketing: false });
-  const pronto = cases.availability().flatMap((d) => d.slots).find((s) => s.free && Date.parse(s.slot.replace(' ', 'T') + ':00-06:00') - Date.now() < 3 * 3600_000);
+  const pronto = cases.availability().flatMap((d) => d.slots).find((s) => s.free && sched.slotToEpoch(s.slot) - Date.now() < 3 * 3600_000);
   if (!pronto) return; // depende de la hora a la que corra la prueba
   const id = cases.createAppointment({ clientId: u.id, state: u.state, mode: 'chat', slot: pronto.slot, duration: 30, anonymous: true });
   await assert.rejects(cases.payAppointment(id, u.id, 'spei'), /3 horas/);

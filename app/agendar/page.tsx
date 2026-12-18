@@ -34,37 +34,31 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
             <Temas areas={LAWYER.areas} />
             <fieldset className="campo" style={{ border: 0, padding: 0, margin: 0 }}>
               <label>¿Cómo prefieres hablar?</label>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
+              <div className="renglones">
                 {MODES.map((m, i) => (
-                  <label key={m} className="elegible tocable" style={{ textAlign: 'center', padding: '14px 8px' }}>
+                  <label key={m} className="renglon elegir">
                     <input type="radio" name="modo" value={m} defaultChecked={i === 0} />
-                    <span className="marca-ok"><Icon d={I.check} size={14} /></span>
-                    <span className="icono vino"><Icon d={MODO_IC[m]} /></span>
-                    <div style={{ fontWeight: 600, marginTop: 6, fontSize: 14 }}>{MODE_LABEL[m]}</div>
-                    <div className="ayuda" style={{ margin: 0 }}>{MODO_DESC[m]}</div>
+                    <span className="num" style={{ color: 'var(--tinta)' }}><Icon d={MODO_IC[m]} size={20} /></span>
+                    <span style={{ flex: 1 }}><b>{MODE_LABEL[m]}</b><span className="ayuda" style={{ margin: 0 }}> · {MODO_DESC[m]}</span></span>
+                    <span className="punto" aria-hidden />
                   </label>
                 ))}
               </div>
             </fieldset>
             <fieldset className="campo" style={{ border: 0, padding: 0, margin: 0 }}>
               <label>Duración</label>
-              <div className="rejilla2">
-                <label className="elegible tocable">
+              <div className="renglones">
+                <label className="renglon elegir">
                   <input type="radio" name="duracion" value="30" defaultChecked />
-                  <span className="marca-ok"><Icon d={I.check} size={14} /></span>
-                  <div style={{ fontWeight: 600 }}>30 minutos</div>
-                  <div className="fila" style={{ gap: 8, alignItems: 'baseline' }}>
-                    <span className="serif" style={{ fontSize: 22, color: 'var(--vino)' }}>{money(primera ? PRICES.firstConsult : PRICES.min30)}</span>
-                    {primera && <s className="ayuda">{money(PRICES.min30)}</s>}
-                  </div>
-                  <div className="ayuda" style={{ margin: 0 }}>{primera ? 'Precio de bienvenida' : 'Para una duda concreta'}</div>
+                  <span style={{ flex: 1 }}><b>30 minutos</b><span className="ayuda" style={{ display: 'block', margin: 0 }}>{primera ? 'Primera consulta, precio de bienvenida' : 'Para una duda concreta'}</span></span>
+                  <span className="mono" style={{ fontSize: 16, color: 'var(--vino)' }}>{primera && <s style={{ color: '#9C9079', marginRight: 6, fontSize: 13 }}>{money(PRICES.min30)}</s>}{money(primera ? PRICES.firstConsult : PRICES.min30)}</span>
+                  <span className="punto" aria-hidden />
                 </label>
-                <label className="elegible tocable">
+                <label className="renglon elegir">
                   <input type="radio" name="duracion" value="60" />
-                  <span className="marca-ok"><Icon d={I.check} size={14} /></span>
-                  <div style={{ fontWeight: 600 }}>1 hora</div>
-                  <span className="serif" style={{ fontSize: 22, color: 'var(--vino)' }}>{money(PRICES.min60)}</span>
-                  <div className="ayuda" style={{ margin: 0 }}>Para revisar papeles con calma</div>
+                  <span style={{ flex: 1 }}><b>1 hora</b><span className="ayuda" style={{ display: 'block', margin: 0 }}>Para revisar papeles con calma</span></span>
+                  <span className="mono" style={{ fontSize: 16, color: 'var(--vino)' }}>{money(PRICES.min60)}</span>
+                  <span className="punto" aria-hidden />
                 </label>
               </div>
               {primera && promoNote() && <span className="ayuda">Precio de primera consulta ({money(PRICES.firstConsult)}) solo{promoNote()}. Con otra forma de pago: {money(PRICES.min30)}.</span>}
@@ -73,8 +67,8 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
               <label>Día y hora <span className="ayuda">({zoneName(tz)})</span></label>
               {dias.length === 0 && <p className="ayuda">No hay horarios libres en los próximos días.</p>}
               {dias.map((d) => (
-                <div key={d.date} className="tarjeta" style={{ padding: 12 }}>
-                  <div className="fila" style={{ gap: 8, fontWeight: 600, marginBottom: 8 }}><Icon d={I.cal} size={18} />{d.label}</div>
+                <div key={d.date} style={{ padding: '10px 0', borderBottom: '1px solid var(--regla)' }}>
+                  <div className="folio" style={{ marginBottom: 8, color: 'var(--tinta)' }}>{d.label}</div>
                   <div className="rejilla">
                     {d.slots.filter((s) => s.free).map((s) => (
                       <label key={s.slot} className="chip fila" style={{ gap: 6, justifyContent: 'center' }}>
@@ -95,8 +89,8 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
               <input id="contraparte" name="contraparte" className="input" maxLength={120} placeholder="Con quién es el problema" />
               <span className="ayuda">Sirve para revisar que tu abogada no represente ya a esa persona.</span>
             </div>
-            <label className="elegible" style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-              <input type="checkbox" name="anonimo" defaultChecked style={{ position: 'static', opacity: 1, pointerEvents: 'auto', width: 20, height: 20, marginTop: 2 }} />
+            <label className="fila" style={{ gap: 12, alignItems: 'flex-start' }}>
+              <input type="checkbox" name="anonimo" defaultChecked style={{ width: 20, height: 20, marginTop: 2, accentColor: 'var(--vino)' }} />
               <span><b>Consulta anónima.</b> <span className="ayuda">Tu abogada no ve tu nombre ni tu número, solo «{user.alias}».</span></span>
             </label>
             <Submit>Continuar al pago</Submit>
