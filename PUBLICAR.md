@@ -38,7 +38,7 @@ Railway es el servidor: la computadora en internet que mantiene Ampara encendida
    SETUP_CODE=ESCRIBE-AQUI-UN-CODIGO-LARGO
    LAWYER_NAME=Lic. NOMBRE APELLIDO
    LAWYER_CEDULA=NUMERO
-   LAWYER_AREAS=Familiar,Civil,Laboral,Arrendamiento
+   LAWYER_AREAS=Penal,Civil,Familiar
    LAWYER_BIO=DOS LINEAS DE EXPERIENCIA
    PAYMENTS_PROVIDER=prueba
    MAIL_PROVIDER=prueba
