@@ -1,7 +1,8 @@
 const { chromium } = require('playwright'); const fs = require('fs');
 const { lic, C } = require('./monita2.cjs');
 const base = '/home/user/alegato/marca/instagram/';
-const S = [
+const S0 = [
+  ['v10', 'Más equilibrio', '(corazón, humor y datos)', 'Tanda nueva · 12 piezas', { izq: 'cintura', der: 'pulgar', cara: 'guino', fx: ['chispas'] }, '#F59AC8'],
   ['v9', 'El equilibrio', '(ilustración con corazón)', 'Tanda nueva · 9 piezas', { ...{ izq: 'cintura', der: 'saluda', cara: 'feliz', fx: ['corazones'] } }, '#165C47'],
   ['v8', 'Guía de supervivencia legal', '(con memes)', 'Paquete nuevo · 17 piezas', { izq: 'carpeta', der: 'megafono', cara: 'risa', fx: ['chispas'] }, C.vino],
   ['v7', 'La monita con mil caras', '(memes virales)', '13 piezas', { izq: 'boca', der: 'palomitas', cara: 'tierna' }, C.mostaza],
@@ -9,6 +10,10 @@ const S = [
   ['v5', 'Las reacciones de la monita', '', '7 piezas', { izq: 'mejilla', der: 'mejilla', cara: 'shock' }, C.anil],
   ['v4', 'Primera serie dibujada', '', '6 piezas', { izq: 'cintura', der: 'pluma', cara: 'sonrie' }, '#DCE7D2'],
 ];
+const solo = process.argv[2] ? process.argv[2].split(',') : null;
+const S = solo ? S0.filter(x => solo.includes(x[0])) : S0;
+const OUT = process.argv[3] || '/home/user/alegato/marca/instagram/Ampara-monita-todas-las-series.pdf';
+const SUB = process.argv[4] || 'todas las series en un solo lugar';
 const md = (t) => t.split('\n').map(l => {
   if (/^\|/.test(l)) { if (/^\|[\s:|-]+\|?\s*$/.test(l)) return ''; const c = l.replace(/^\||\|\s*$/g, '').split('|').map(x => x.trim().replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '$1')); return `<div class="fila">${c.map((x, i) => `<span class="c${i}">${x}</span>`).join('')}</div>`; }
   l = l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '$1');
@@ -31,7 +36,7 @@ const logoTxt = (c) => `<div style="position:absolute;left:0;right:0;bottom:60px
 html += `<div class="pg" style="background:${C.vino};color:${C.crema}">
 <div class="g" style="position:absolute;left:90px;top:100px;font-size:50px;color:${C.mostaza}">contenido para Instagram ✦</div>
 <div class="h" style="position:absolute;left:90px;top:180px;width:900px;font-size:130px">Ampara × la monita</div>
-<div class="s" style="position:absolute;left:90px;top:480px;font-size:70px;color:${C.mostaza}">todas las series en un solo lugar</div>
+<div class="s" style="position:absolute;left:90px;top:480px;font-size:70px;color:${C.mostaza}">${SUB}</div>
 <div style="position:absolute;left:90px;top:640px;font-size:34px;line-height:1.7">${S.map(([v, t], i) => `${i + 1}. ${t}`).join('<br>')}</div>
 <div style="position:absolute;right:70px;bottom:150px;width:330px;height:462px">${lic({ izq: 'saluda', der: 'carpeta', cara: 'feliz', fx: ['chispas'] })}</div>
 <div style="position:absolute;left:90px;bottom:170px;width:560px;font-size:24px;opacity:.85">Antes de publicar, la Lic. Martha debe aprobar cada pieza. Los textos para cada imagen vienen al final de cada sección.</div>
@@ -47,4 +52,4 @@ S.forEach(([v, t, sub, n, pose, bg], i) => {
 html += '</body></html>';
 fs.writeFileSync('todo.html', html);
 (async () => { const b = await chromium.launch(); const p = await b.newPage(); await p.goto('file:///tmp/claude-0/s/950612268981/scratchpad/todo.html'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
-  await p.pdf({ path: '/home/user/alegato/marca/instagram/Ampara-monita-todas-las-series.pdf', width: '1080px', height: '1350px', printBackground: true }); await b.close(); })();
+  await p.pdf({ path: OUT, width: '1080px', height: '1350px', printBackground: true }); await b.close(); })();
