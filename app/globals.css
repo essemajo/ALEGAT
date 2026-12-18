@@ -180,3 +180,18 @@ a.tarjeta:active, .tocable:active { transform: scale(.985); }
 .balanza-carga { display: inline-block; animation: balancear 1.1s ease-in-out infinite; transform-origin: 50% 20%; }
 .vacio { text-align: center; padding: 22px 16px; }
 .vacio p { margin: 8px 0 0; }
+
+/* ===== Calma: menos adornos, un solo acento, más aire ===== */
+:root { --sombra: 0 1px 2px rgba(20,24,31,.04), 0 2px 8px rgba(20,24,31,.04); }
+.tarjeta { border: 1px solid #ECE6DA; }
+.grabado::before { display: none; }
+.hero, .vino-fondo { background: var(--vino); }
+.boleto { background: var(--vino); box-shadow: none; }
+.btn.oro, .btn.oro.brilla { background: var(--vino); background-image: none; color: #fff; box-shadow: none; animation: none; }
+.icono.vino, .icono.oro, .icono.azul, .icono.verde, .icono.gris { background: #F3EFE8; color: var(--vino); }
+.sello { background: transparent; border: 0; padding: 0; font-weight: 500; opacity: .9; }
+.paso.ahora i { animation: none; }
+.medalla { background: #F3EFE8; box-shadow: none; color: var(--vino); }
+.elegible { box-shadow: none; border: 1.5px solid #ECE6DA; }
+.elegible:has(input:checked) { background: #fff; }
+.cuerpo { gap: 16px; padding-top: 18px; }
