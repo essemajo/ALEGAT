@@ -7,7 +7,6 @@ import { IdleGuard } from '@/components/guards';
 import { Anillo } from '@/components/cuenta';
 import { Calificar } from '@/components/calificar';
 import { Estampa } from '@/components/ilustraciones';
-import { area, areaDeTema, pestana } from '@/lib/situaciones.ts';
 import { Avance, Icon, I, Nav, StatusTag, Top, TestBanner } from '@/components/ui';
 
 // Mi consulta. Antes: sala de espera que baja la ansiedad (cuenta regresiva, qué preparar, privacidad).
@@ -33,21 +32,21 @@ export default async function Consulta({ params }: { params: Promise<{ id: strin
       <Top title="Mi consulta" back="/inicio" />
       <div className="cuerpo entra">
         {espera ? (
-          <section className="citatorio pestana" style={{ textAlign: 'center', padding: '20px 18px', ...pestana(areaDeTema(a.topic)) }}>
-            <div className="folio">Citatorio{areaDeTema(a.topic) && <> · <span style={{ color: area(areaDeTema(a.topic)).color }}>{areaDeTema(a.topic)}</span></>} · {MODE_LABEL[a.mode]} · {a.duration} min</div>
-            <div style={{ margin: '16px 0', color: 'var(--vino)' }}><Anillo hasta={a.startsAt} fondo="#fff" relleno="#6B1E2E" pista="#EFE9DE" /></div>
+          <section className="vino-fondo grabado" style={{ borderRadius: 22, padding: '22px 18px', textAlign: 'center' }}>
+            <div className="linea-oro" style={{ justifyContent: 'center' }}>{MODE_LABEL[a.mode]} · {a.duration} min</div>
+            <div style={{ margin: '16px 0' }}><Anillo hasta={a.startsAt} fondo="#3E1220" /></div>
             <div className="serif" style={{ fontSize: 22 }}>{a.label}</div>
-            <div className="ayuda" style={{ marginTop: 2 }}>Con {LAWYER.name}{a.anonymous ? ' · como «' + user.alias + '»' : ''}</div>
+            <div style={{ fontSize: 13, opacity: 0.8, marginTop: 2 }}>Con {LAWYER.name}{a.anonymous ? ' · como «' + user.alias + '»' : ''}</div>
             <div style={{ marginTop: 16 }}>
               {a.mode === 'chat' ? (
-                <Link href="/mensajes" className="btn"><Icon d={I.chat} />Ir al chat</Link>
+                <Link href="/mensajes" className="btn oro"><Icon d={I.chat} />Ir al chat</Link>
               ) : abierta ? (
-                <Link href={`/consulta/${id}/sala`} className="btn"><Icon d={a.mode === 'video' ? I.video : I.phone} />Entrar a la {a.mode === 'video' ? 'videollamada' : 'llamada'}</Link>
+                <Link href={`/consulta/${id}/sala`} className="btn oro brilla"><Icon d={a.mode === 'video' ? I.video : I.phone} />Entrar a la {a.mode === 'video' ? 'videollamada' : 'llamada'}</Link>
               ) : (
-                <div className="ayuda">El botón para entrar aparece 10 minutos antes.</div>
+                <div style={{ fontSize: 13, opacity: 0.85 }}>El botón para entrar aparece 10 minutos antes.</div>
               )}
             </div>
-            <p className="folio" style={{ margin: '14px 0 0' }}>No se graba · Secreto profesional</p>
+            <p style={{ margin: '14px 0 0', fontSize: 12.5, color: '#D8B868' }}>No se graba · Secreto profesional</p>
           </section>
         ) : (
           <section className="tarjeta">

@@ -4,7 +4,6 @@ import { timeIn, zoneForState, zoneName } from '@/lib/schedule.ts';
 import { availability, isFirstConsult, ratingStats, servesState } from '@/lib/cases.ts';
 import { LAWYER, money, PRICES, SERVED_TEXT } from '@/lib/config.ts';
 import { requireClient } from '@/lib/session.ts';
-import { pestana } from '@/lib/situaciones.ts';
 import { IdleGuard } from '@/components/guards';
 import { Icon, I, Nav, Top, TestBanner } from '@/components/ui';
 
@@ -37,7 +36,7 @@ export default async function TuAbogada() {
               </div>
             )}
             <p style={{ lineHeight: 1.55, margin: '12px 0 10px' }}>{LAWYER.bio}</p>
-            <div className="chips">{LAWYER.areas.map((a) => <span key={a} className="chip-area" style={pestana(a)}>{a}</span>)}</div>
+            <div className="chips">{LAWYER.areas.map((a) => <span key={a} className="tag oro">{a}</span>)}</div>
             <div className="separador-oro" />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, textAlign: 'center' }}>
               {[[I.lock, 'Secreto profesional'], [I.mask, 'Puedes ser anónimo'], [I.scroll, 'Resumen por escrito']].map(([ic, t]) => (
