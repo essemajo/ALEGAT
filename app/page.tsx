@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { readSession } from '@/lib/auth.ts';
-import { money, PRICES, SERVED_TEXT } from '@/lib/config.ts';
+import { LAWYER, money, PRICES, SERVED_TEXT } from '@/lib/config.ts';
 import { CLIENT_COOKIE, rawCookie } from '@/lib/session.ts';
 import { Icon, I, TestBanner } from '@/components/ui';
 import { Marca, Nombre } from '@/components/logo';
@@ -29,8 +29,10 @@ export default async function Bienvenida() {
         <div className="entra">
           <div className="fila" style={{ gap: 12 }}><Marca size={56} letra="#FFFFFF" oro="#C9A24A" fondo="#4A1422" lamina /><Nombre size={24} color="#fff" /></div>
           <div className="linea-oro" style={{ marginTop: 22 }}>Desde 1841</div>
-          <h1 className="serif" style={{ fontSize: 36, lineHeight: 1.08, margin: '10px 0 0', maxWidth: 250 }}>Tu abogada,<br />a un toque.</h1>
-          <p style={{ margin: '12px 0 0', opacity: 0.9, lineHeight: 1.5, fontSize: 16 }}>Cuéntale lo que te preocupa y sal de tu consulta sabiendo exactamente qué hacer.</p>
+          {/* Habla la abogada en primera persona: hay una sola y es real. El momento clave es antes de firmar. */}
+          <h1 className="serif" style={{ fontSize: 38, lineHeight: 1.06, margin: '10px 0 0', maxWidth: 300 }}>Antes de firmar,<br />pregúntame.</h1>
+          <p className="texto-oro" style={{ margin: '10px 0 0', fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 16 }}>— {LAWYER.name}, tu abogada</p>
+          <p style={{ margin: '14px 0 0', opacity: 0.9, lineHeight: 1.5, fontSize: 16 }}>Un contrato, una demanda, un citatorio, un convenio de divorcio. Cuéntame qué pasa y sal de la consulta con tu siguiente paso claro.</p>
           <p className="texto-oro" style={{ margin: '16px 0 0', fontSize: 13, fontWeight: 600 }}>Cédula verificada · Cifrado · Puede ser anónimo</p>
         </div>
       </section>
