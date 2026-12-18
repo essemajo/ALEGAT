@@ -24,20 +24,35 @@ Por ahora la app cobra **solo por transferencia a tu cuenta, sin comisión**:
 
 Revisa los precios vigentes en la página de cada servicio. Brevo es gratis hasta cierto número de correos al día; Daily, por minuto después del plan gratis; Railway, una mensualidad.
 
-## 2. Publicar en Railway
-1. Sube el código a GitHub (Claude lo hace en cuanto conectes tu GitHub).
-2. En Railway: **New Project → Deploy from GitHub repo → ALEGAT** (tu repositorio). Railway detecta el `Dockerfile` solo.
-3. En el servicio: **Settings → Volumes → Add volume**, y móntalo en `/data`. Ahí viven la base de datos y los documentos cifrados. Sin volumen, se borran en cada actualización.
-4. **Variables**: copia todas las de `.env.example` y llénalas:
-   - `AMPARA_SECRET`: genera una nueva (el comando está en `.env.example`). **Guárdala también en otro lugar seguro**, por ejemplo un gestor de contraseñas. Si se pierde, nadie puede volver a leer los datos.
-   - `DATA_DIR=/data`
-   - `APP_URL=https://amparaapp.mx`
-   - Los datos de la abogada, los datos de tu cuenta para transferencias y las llaves de Brevo y Daily.
-   - `PAYMENTS_PROVIDER=transferencia`, `MAIL_PROVIDER=brevo`, `VIDEO_PROVIDER=daily`.
-5. **Settings → Networking → Custom domain**: agrega tu dominio y sigue las instrucciones para tu proveedor de dominio.
-6. Crea la cuenta de la abogada una sola vez. En Railway abre la terminal del servicio y escribe:
-   `node --experimental-strip-types scripts/seed.ts correo@abogada.mx "Lic. Nombre Apellido"`
-   Escribe la contraseña (12 caracteres o más). La abogada agrega la clave que aparece a su app de autenticación (Google Authenticator o similar).
+## 2. Publicar en Railway (sin comandos)
+Railway es el servidor: la computadora en internet que mantiene Ampara encendida. Toma el código de GitHub y lo publica solo; cada mejora que se suba al repositorio se actualiza sola.
+
+1. Entra a railway.com → **Login → con GitHub**. Autoriza el acceso al repositorio **ALEGAT**.
+2. **New Project → Deploy from GitHub repo → ALEGAT**. Railway detecta el `Dockerfile` solo. El primer intento puede fallar porque aún no hay variables: es normal.
+3. En el servicio: clic derecho o **⌘K → Add Volume**, móntalo en `/data`. Ahí viven la base de datos y los documentos cifrados.
+4. **Variables → Raw Editor**, pega esto y cambia solo lo que está en MAYÚSCULAS:
+   ```
+   AMPARA_SECRET=${{secret(64)}}
+   DATA_DIR=/data
+   SETUP_CODE=ESCRIBE-AQUI-UN-CODIGO-LARGO
+   LAWYER_NAME=Lic. NOMBRE APELLIDO
+   LAWYER_CEDULA=NUMERO
+   LAWYER_AREAS=Familiar,Civil,Laboral,Arrendamiento
+   LAWYER_BIO=DOS LINEAS DE EXPERIENCIA
+   PAYMENTS_PROVIDER=prueba
+   MAIL_PROVIDER=prueba
+   VIDEO_PROVIDER=prueba
+   ```
+   - `AMPARA_SECRET`: Railway la genera sola. Después de guardar, ábrela, cópiala y **guárdala en un lugar seguro** (gestor de contraseñas). Si se pierde, nadie puede volver a leer los datos. **Nunca la cambies** después de tener clientes.
+   - `SETUP_CODE`: un código de al menos 12 caracteres que solo tú conozcas. Sirve una sola vez.
+5. **Settings → Networking → Generate Domain**. Te da una dirección gratis tipo `ampara-production.up.railway.app` con candado.
+6. Abre `https://TU-DIRECCION/panel/alta`, escribe el código de alta y los datos de la abogada, y escanea el código QR con Google Authenticator en su celular. La página se cierra sola después.
+7. Cuando tengas el dominio: **Settings → Networking → Custom Domain → amparaapp.mx**, sigue las instrucciones en tu proveedor de dominio y agrega `APP_URL=https://amparaapp.mx`. Las huellas registradas con la dirección de prueba no pasan al dominio nuevo: cada quien la vuelve a activar.
+8. Para cobrar de verdad cambia `PAYMENTS_PROVIDER=transferencia` y agrega `TRANSFER_CLABE`, `TRANSFER_BANK`, `TRANSFER_HOLDER`. Para correos reales, la sección 2b; para videollamadas, `VIDEO_PROVIDER=daily` con `DAILY_API_KEY` y `DAILY_DOMAIN`.
+
+Mientras algún servicio siga en `prueba`, la app muestra un aviso amarillo de modo de prueba: no la compartas con clientes reales hasta quitarlo.
+
+(Alternativa con terminal: `node --experimental-strip-types scripts/seed.ts correo@abogada.mx "Lic. Nombre Apellido"`.)
 
 ## 2b. Correo del código de entrada (Brevo)
 1. Crea tu cuenta en brevo.com.

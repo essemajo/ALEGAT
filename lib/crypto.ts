@@ -1,14 +1,16 @@
-import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createHash, createDecipheriv, createHmac, hkdfSync, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
 let master: Buffer | null = null;
 function masterKey(): Buffer {
   if (master) return master;
   const raw = process.env.AMPARA_SECRET;
   if (!raw) throw new Error('Falta AMPARA_SECRET. Copia .env.example a .env.local y genera una clave.');
-  const key = Buffer.from(raw, 'base64');
-  if (key.length !== 32) throw new Error('AMPARA_SECRET debe ser de 32 bytes en base64.');
-  master = key;
-  return key;
+  // Acepta 32 bytes en base64 o una frase aleatoria larga (como la que genera Railway con ${{secret(64)}}).
+  const b64 = /^[A-Za-z0-9+/]{43}=$/.test(raw.trim()) ? Buffer.from(raw.trim(), 'base64') : null;
+  if (b64 && b64.length === 32) master = b64;
+  else if (raw.length >= 40) master = createHash('sha256').update('ampara-master:' + raw, 'utf8').digest();
+  else throw new Error('AMPARA_SECRET es muy corta: usa 32 bytes en base64 o al menos 40 caracteres aleatorios.');
+  return master;
 }
 function subKey(purpose: string): Buffer {
   return Buffer.from(hkdfSync('sha256', masterKey(), Buffer.alloc(0), 'ampara:' + purpose, 32));

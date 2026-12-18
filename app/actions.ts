@@ -1,12 +1,15 @@
 'use server';
 import { redirect } from 'next/navigation';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { AuthError, createClient, createSession, endOtherSessions, endSession, endSessionByHash, findClientByEmail, lockSession, loginLawyer, readSession, requestOtp, setPin, unlockWithPin, validEmail, verifyLawyerMfa, verifyOtp } from '@/lib/auth.ts';
 import { CaseError, addConflictParty, cancelPendingPayment, confirmTransfer, createAppointment, notifyTransfer, deleteDocument, getAppointment, markManualRefundDone, markPendingPaid, payAppointment, resolveConflict, saveSummary, sendMessage } from '@/lib/cases.ts';
 import { ALL_STATES } from '@/lib/config.ts';
 import { payments, type Method } from '@/lib/providers/payments.ts';
 import { hasPasskey } from '@/lib/passkeys.ts';
+import { createFirstLawyer } from '@/lib/setup.ts';
+import { decrypt, encrypt } from '@/lib/crypto.ts';
+import { verifyTotp } from '@/lib/totp.ts';
 import { CLIENT_COOKIE, LAWYER_COOKIE, clearCookie, clearPending, device, rawCookie, readPending, requireClient, requireLawyer, setPending, setSessionCookie } from '@/lib/session.ts';
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -277,4 +280,32 @@ export async function guardarResumen(_: FormState, f: FormData): Promise<FormSta
   });
   if (r) return r;
   redirect('/panel?resumen=ok');
+}
+
+// ---------- Alta de la abogada (una sola vez)
+const ALTA_COOKIE = 'ampara_alta';
+
+export async function altaAbogada(_: FormState, f: FormData): Promise<FormState> {
+  const r = await guard(async () => {
+    const secret = createFirstLawyer({
+      code: str(f, 'codigo'), email: str(f, 'correo'), alias: str(f, 'nombre'),
+      password: String(f.get('contrasena') ?? ''), repeat: String(f.get('repetir') ?? ''),
+    });
+    (await cookies()).set(ALTA_COOKIE, encrypt(JSON.stringify({ secret, email: str(f, 'correo').toLowerCase() }), 'alta'),
+      { httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production', path: '/panel/alta', maxAge: 30 * 60 });
+  });
+  if (r) return r;
+  redirect('/panel/alta/listo');
+}
+
+export async function comprobarAlta(_: FormState, f: FormData): Promise<FormState> {
+  const r = await guard(async () => {
+    const c = (await cookies()).get(ALTA_COOKIE)?.value;
+    if (!c) return { error: 'Esta página ya expiró. Entra al panel con tu correo y contraseña.' };
+    const { secret } = JSON.parse(decrypt(c, 'alta')) as { secret: string };
+    if (!verifyTotp(secret, str(f, 'codigo'))) return { error: 'El código no coincide. Revisa que la hora del celular esté en automático.' };
+    (await cookies()).delete({ name: ALTA_COOKIE, path: '/panel/alta' });
+  });
+  if (r) return r;
+  redirect('/panel/entrar?alta=1');
 }
