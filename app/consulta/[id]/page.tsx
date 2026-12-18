@@ -7,6 +7,7 @@ import { IdleGuard } from '@/components/guards';
 import { Anillo } from '@/components/cuenta';
 import { Calificar } from '@/components/calificar';
 import { Estampa } from '@/components/ilustraciones';
+import { area, areaDeTema, pestana } from '@/lib/situaciones.ts';
 import { Avance, Icon, I, Nav, StatusTag, Top, TestBanner } from '@/components/ui';
 
 // Mi consulta. Antes: sala de espera que baja la ansiedad (cuenta regresiva, qué preparar, privacidad).
@@ -32,8 +33,8 @@ export default async function Consulta({ params }: { params: Promise<{ id: strin
       <Top title="Mi consulta" back="/inicio" />
       <div className="cuerpo entra">
         {espera ? (
-          <section className="citatorio" style={{ textAlign: 'center', padding: '20px 18px' }}>
-            <div className="folio">Citatorio · {MODE_LABEL[a.mode]} · {a.duration} min</div>
+          <section className="citatorio pestana" style={{ textAlign: 'center', padding: '20px 18px', ...pestana(areaDeTema(a.topic)) }}>
+            <div className="folio">Citatorio{areaDeTema(a.topic) && <> · <span style={{ color: area(areaDeTema(a.topic)).color }}>{areaDeTema(a.topic)}</span></>} · {MODE_LABEL[a.mode]} · {a.duration} min</div>
             <div style={{ margin: '16px 0', color: 'var(--vino)' }}><Anillo hasta={a.startsAt} fondo="#fff" relleno="#6B1E2E" pista="#EFE9DE" /></div>
             <div className="serif" style={{ fontSize: 22 }}>{a.label}</div>
             <div className="ayuda" style={{ marginTop: 2 }}>Con {LAWYER.name}{a.anonymous ? ' · como «' + user.alias + '»' : ''}</div>

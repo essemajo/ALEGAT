@@ -50,7 +50,7 @@ export function money(cents: number): string {
 export const LAWYER = {
   name: process.env.LAWYER_NAME || 'Lic. [NOMBRE DE LA ABOGADA]',
   cedula: process.env.LAWYER_CEDULA || '[CÉDULA PROFESIONAL]',
-  areas: (process.env.LAWYER_AREAS || 'Familiar,Civil,Laboral,Arrendamiento').split(',').map((s) => s.trim()).filter(Boolean),
+  areas: (process.env.LAWYER_AREAS || 'Penal,Civil,Familiar').split(',').map((s) => s.trim()).filter(Boolean),
   bio: process.env.LAWYER_BIO || '[Dos líneas sobre su experiencia. Las escribe la abogada.]',
   whatsapp: process.env.LAWYER_WHATSAPP || '',
 };

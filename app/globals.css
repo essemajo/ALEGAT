@@ -247,3 +247,14 @@ html, body { background: #EFEAE0; }
 .rejilla .chip input { position: absolute; opacity: 0; pointer-events: none; }
 .rejilla .chip:has(input:checked) { background: var(--vino); border-color: var(--vino); color: #fff; }
 .rejilla .chip:has(input:focus-visible) { outline: 2px solid var(--vino); outline-offset: 2px; }
+
+/* ===== Pigmentos: grana (marca), añil (penal), cempasúchil (familiar), jade (civil) ===== */
+.liston { height: 5px; background: linear-gradient(90deg, #6B1E2E 0 25%, #283C73 25% 50%, #D9891C 50% 75%, #1D6363 75% 100%); }
+.renglon.pestana { position: relative; padding-left: 16px; }
+.renglon.pestana::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 3px 3px 0; background: var(--pestana); }
+.renglon .area { display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--pestana-texto); margin-bottom: 2px; }
+.renglon.elegir.pestana:has(input:checked) { background: var(--pestana-fondo); }
+.renglon.elegir.pestana:has(input:checked) .punto { border-color: var(--pestana-texto); }
+.renglon.pestana .flecha { color: var(--pestana-texto); }
+.citatorio.pestana { border-top-color: var(--pestana); }
+.chip-area { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 4px; color: var(--pestana-texto); background: var(--pestana-fondo); border-left: 3px solid var(--pestana); }

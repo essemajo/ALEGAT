@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { readSession } from '@/lib/auth.ts';
 import { LAWYER, money, PRICES } from '@/lib/config.ts';
 import { CLIENT_COOKIE, rawCookie } from '@/lib/session.ts';
-import { situacionesPara } from '@/lib/situaciones.ts';
+import { pestana, situacionesPara } from '@/lib/situaciones.ts';
 import { TestBanner } from '@/components/ui';
 import { Marca, Nombre } from '@/components/logo';
 import { SituacionLink } from '@/components/temas';
@@ -19,6 +19,7 @@ export default async function Bienvenida() {
   return (
     <main className="app">
       <TestBanner />
+      <div className="liston" aria-hidden />
       <header className="cabecera">
         <span className="fila" style={{ gap: 8 }}><Marca size={34} letra="#6B1E2E" oro="#A8832F" fondo="#FBF8F2" /><Nombre size={17} color="#1B1A17" /></span>
         <Link href="/entrar" className="enlace" style={{ fontSize: 14 }}>Entrar</Link>
@@ -26,26 +27,26 @@ export default async function Bienvenida() {
 
       <section className="seccion entra" style={{ paddingTop: 34, paddingBottom: 26 }}>
         <div className="folio">Consulta legal · Sonora · Baja California · B.C. Sur</div>
-        <h1 className="titular" style={{ marginTop: 14 }}>Antes de firmar, renunciar o pagar, <em>habla con una abogada.</em></h1>
+        <h1 className="titular" style={{ marginTop: 14 }}>Antes de firmar, declarar o pagar, <em>habla con una abogada.</em></h1>
         <p className="entradilla">Si llegaste aquí, algo te quita el sueño. Es normal no saber por dónde empezar: para eso es la primera consulta.</p>
       </section>
 
       <div className="seccion"><hr className="regla" /><h2>¿Qué te está pasando?</h2></div>
       <nav className="seccion renglones" aria-label="Elige tu situación">
-        {situaciones.map((x, i) => (
-          <SituacionLink key={x.area} area={x.area} href="/registro" className="renglon">
-            <span className="num">{String(i + 1).padStart(2, '0')}</span>
-            <span style={{ flex: 1 }}><b style={{ fontWeight: 600 }}>{x.frase}</b><span className="ayuda" style={{ display: 'block', margin: 0 }}>{x.ejemplo}</span></span>
+        {situaciones.map((x) => (
+          <SituacionLink key={x.id} id={x.id} href="/registro" className="renglon pestana" style={pestana(x.area)}>
+            <span style={{ flex: 1 }}>{x.area !== 'Otro' && <span className="area">{x.area}</span>}<b style={{ fontWeight: 600, display: 'block' }}>{x.frase}</b><span className="ayuda" style={{ display: 'block', margin: 0 }}>{x.ejemplo}</span></span>
             <span className="flecha" aria-hidden>→</span>
           </SituacionLink>
         ))}
       </nav>
 
-      {LAWYER.areas.includes('Laboral') && (
+      {LAWYER.areas.includes('Penal') && (
         <div className="seccion" style={{ marginTop: 22 }}>
-          <p className="margen" style={{ margin: 0 }}><span className="sig">§</span>Los plazos cuentan. Si te despidieron, tienes <b>2 meses</b> para reclamar <span className="ayuda">(Ley Federal del Trabajo, art. 518)</span>.</p>
+          <p className="margen" style={{ margin: 0, borderColor: '#283C73' }}><span className="sig" style={{ color: '#283C73' }}>§</span>Si te acusan de algo, tienes derecho a <b>guardar silencio</b> y a que te asista un abogado desde el primer momento. Una confesión sin abogado no vale. <span className="ayuda">(Constitución, art. 20, apartado B, fracc. II y VIII)</span></p>
         </div>
       )}
+
 
       <div className="seccion" style={{ marginTop: 30 }}><hr className="regla" /><h2>Lo que te llevas</h2></div>
       <section className="seccion">
