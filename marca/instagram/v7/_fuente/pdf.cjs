@@ -2,6 +2,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const { lic, C } = require('./monita2.cjs');
 const base = '/home/user/alegato/marca/instagram/';
 const S = [
+  ['v9', 'El equilibrio', '(ilustración con corazón)', 'Tanda nueva · 9 piezas', { ...{ izq: 'cintura', der: 'saluda', cara: 'feliz', fx: ['corazones'] } }, '#165C47'],
   ['v8', 'Guía de supervivencia legal', '(con memes)', 'Paquete nuevo · 17 piezas', { izq: 'carpeta', der: 'megafono', cara: 'risa', fx: ['chispas'] }, C.vino],
   ['v7', 'La monita con mil caras', '(memes virales)', '13 piezas', { izq: 'boca', der: 'palomitas', cara: 'tierna' }, C.mostaza],
   ['v6', 'Problemas típicos', '(que nadie te explica)', '9 piezas', { izq: 'cintura', der: 'lupa', cara: 'guino' }, C.rosa],
@@ -15,7 +16,7 @@ const md = (t) => t.split('\n').map(l => {
   if (/^&gt; /.test(l)) return `<p class="nota">${l.slice(5)}</p>`; if (/^---/.test(l)) return '<hr>'; if (/^[-*] /.test(l)) return `<p class="li">• ${l.slice(2)}</p>`;
   return l.trim() ? `<p>${l}</p>` : '';
 }).join('');
-const claro = (bg) => [C.vino, C.anil].includes(bg);
+const claro = (bg) => [C.vino, C.anil, '#165C47'].includes(bg);
 let html = `<html><head><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Gaegu:wght@700&family=Instrument+Serif:ital@1&family=Inter:wght@400;500;700&display=block" rel="stylesheet"><style>
 @page{size:1080px 1350px;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Inter;color:${C.tinta}}
 .pg{width:1080px;height:1350px;position:relative;overflow:hidden;page-break-after:always}

@@ -1,7 +1,7 @@
 // La monita de Ampara v2: muchas más poses, caras, piernas, efectos y ropa
 const C = { vino: '#6B1E2E', crema: '#F4EEE3', tinta: '#2A2420', mostaza: '#E2A93B', anil: '#2B3F7A', rosa: '#F3C6BD', piel: '#E7B595', pelo: '#3A2418', verde: '#7FA36B', rojo: '#D6402C' };
 const L = `stroke="${C.tinta}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"`;
-const dedo = (d, w = 13) => `<path d="${d}" fill="none" stroke="${C.tinta}" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${C.piel}" stroke-width="${w - 7}" stroke-linecap="round"/>`;
+const dedo = (d, w = 13) => `<path d="${d}" fill="none" stroke="${C.tinta}" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--piel)" stroke-width="${w - 7}" stroke-linecap="round"/>`;
 const BR = {
   abajo: { d: 'M200 214 Q226 264 218 312', h: [218, 316] },
   cintura: { d: 'M200 214 Q250 250 208 290', h: [206, 292] },
@@ -24,13 +24,16 @@ const BR = {
   megafono: { d: 'M200 214 Q248 214 236 172', h: [236, 170], antes: `<path d="M240 166 L296 120 L306 204 L244 180 Z" fill="${C.mostaza}" ${L}/><ellipse cx="301" cy="162" rx="8" ry="42" fill="#fff" ${L}/>` },
   palomitas: { d: 'M200 214 Q226 270 184 264', h: [182, 264], frente: 1, antes: `${[[138,222],[154,212],[170,220],[186,212],[200,224],[148,232],[192,234]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#FFF6D8" ${L}/>`).join('')}<path d="M132 228 L206 228 L196 302 L142 302 Z" fill="#fff" ${L}/><path d="M150 230 l4 70 M168 230 v72 M186 230 l-4 70" stroke="${C.rojo}" stroke-width="7"/>` },
   saluda: { d: 'M200 214 Q254 198 248 126', h: [248, 120], post: dedo('M240 110 l-3 -14', 10) + dedo('M248 106 v-16', 10) + dedo('M256 110 l4 -13', 10) + `<path d="M272 104 q10 12 0 24 M284 96 q14 18 0 38" fill="none" stroke="${C.tinta}" stroke-width="3.6" stroke-linecap="round"/>` },
-  alto: { d: 'M200 214 Q248 226 228 176', h: [228, 172], post: `<ellipse cx="228" cy="164" rx="17" ry="20" fill="${C.piel}" ${L}/>` + dedo('M216 152 v-14', 10) + dedo('M226 148 v-16', 10) + dedo('M236 148 v-15', 10) + dedo('M244 156 l4 -11', 9) },
+  alto: { d: 'M200 214 Q248 226 228 176', h: [228, 172], post: `<ellipse cx="228" cy="164" rx="17" ry="20" fill="var(--piel)" ${L}/>` + dedo('M216 152 v-14', 10) + dedo('M226 148 v-16', 10) + dedo('M236 148 v-15', 10) + dedo('M244 156 l4 -11', 9) },
   carpeta: { d: 'M200 214 Q228 266 162 262', h: [160, 262], frente: 1, antes: `<g transform="rotate(-6 155 250)"><rect x="104" y="206" width="96" height="78" rx="5" fill="${C.mostaza}" ${L}/><path d="M104 206 h30 l6 -8 h24 l4 8" fill="${C.mostaza}" ${L}/><text x="152" y="236" text-anchor="middle" font-family="Gaegu" font-weight="700" font-size="17" fill="${C.tinta}">MIS DOCS</text></g>` },
+  hombro: { d: 'M200 214 Q248 192 292 204', h: [296, 206] },
+  mano: { d: 'M200 214 Q236 268 262 300', h: [266, 304] },
+  abrazo: { d: 'M200 214 C260 230 250 280 168 268', h: [164, 268], frente: 1 },
   portafolio: { d: 'M200 214 Q226 264 218 312', h: [218, 316], post: `<rect x="196" y="322" width="62" height="44" rx="6" fill="#5A3A22" ${L}/><path d="M216 322 v-8 h22 v8" fill="none" ${L}/>` },
 };
 const brazo = (tipo, izq) => {
   const b = BR[tipo]; const manga = `<path d="${b.d}" fill="none" stroke="${C.tinta}" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><path d="${b.d}" fill="none" stroke="var(--saco)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const g = `${b.antes || ''}${manga}${b.extra || ''}<circle cx="${b.h[0]}" cy="${b.h[1]}" r="11.5" fill="${C.piel}" ${L}/>${b.post || ''}`;
+  const g = `${b.antes || ''}${manga}${b.extra || ''}<circle cx="${b.h[0]}" cy="${b.h[1]}" r="11.5" fill="var(--piel)" ${L}/>${b.post || ''}`;
   return { svg: izq ? `<g transform="translate(300 0) scale(-1 1)">${g.replace('<text x="152"', '<text transform="translate(304 0) scale(-1 1)" x="152"')}</g>` : g, frente: !!b.frente };
 };
 const ojo = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="4.5" ry="6" fill="${C.tinta}"/>`;
@@ -69,24 +72,25 @@ const PIERNAS = {
   parada: `<path d="M110 352 V396 M190 352 V396" ${L} stroke-width="10"/><path d="M96 398 h26 M178 398 h26" ${L} stroke-width="12"/>`,
   salto: `<path d="M112 350 L94 376 L112 392 M188 350 L206 376 L188 392" fill="none" ${L} stroke-width="10"/><path d="M100 396 h22 M178 396 h22" ${L} stroke-width="12"/>`,
   corre: `<path d="M114 350 L84 372 L62 360 M186 350 L206 394" fill="none" ${L} stroke-width="10"/><path d="M52 352 l-4 16 M198 398 h26" ${L} stroke-width="12"/><path d="M20 300 h34 M12 326 h30 M26 352 h20" stroke="${C.tinta}" stroke-width="3.6" stroke-linecap="round" opacity=".6"/>`,
+  sentada: `<path d="M112 352 v30 M188 352 v30" ${L} stroke-width="10"/><ellipse cx="108" cy="388" rx="16" ry="9" fill="${C.tinta}"/><ellipse cx="192" cy="388" rx="16" ry="9" fill="${C.tinta}"/>`,
   cruzadas: `<path d="M122 352 L176 396 M178 352 L124 396" ${L} stroke-width="10"/><path d="M168 398 h26 M106 398 h26" ${L} stroke-width="12"/>`,
 };
-const lic = ({ izq = 'abajo', der = 'abajo', cara = 'sonrie', salto = false, piernas, lentes = false, tilt = 0, fx = [], saco = C.vino, pijama = false } = {}) => {
+const lic = ({ izq = 'abajo', der = 'abajo', cara = 'sonrie', salto = false, piernas, lentes = false, tilt = 0, fx = [], saco = C.vino, pijama = false, peinado = 'rizos', piel = C.piel, pelo = C.pelo, sueter = false } = {}) => {
   const a = brazo(izq, true), b = brazo(der, false);
   const rizos = [[96,96,20],[110,70,20],[136,56,21],[164,56,21],[190,70,20],[204,96,20],[90,124,18],[210,124,18],[92,150,17],[208,150,17],[100,172,15],[200,172,15],[122,62,14],[178,62,14],[150,50,16]];
   const T = `transform="rotate(${tilt} 150 190)"`;
-  const cuerpo = pijama
+  const cuerpo = (pijama || sueter)
     ? `<path d="M96 212 Q150 186 204 212 L222 352 H78 Z" fill="${saco}" ${L}/>${[[120,240],[176,236],[150,280],[110,310],[190,300],[146,330]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#fff" opacity=".8"/>`).join('')}<path d="M130 200 q20 18 40 0" fill="none" ${L}/>`
     : `<path d="M96 212 Q150 186 204 212 L222 352 H78 Z" fill="${saco}" ${L}/><path d="M130 200 L150 250 L170 200 Z" fill="#1E1A18" ${L}/><path d="M130 200 L118 262 L146 244 M170 200 L182 262 L154 244" fill="none" ${L}/><circle cx="182" cy="236" r="5" fill="${C.mostaza}"/>`;
-  return `<svg viewBox="0 0 300 420" width="100%" height="100%" overflow="visible" style="--saco:${saco}"><g filter="url(#lapiz)">
+  return `<svg viewBox="0 0 300 420" width="100%" height="100%" overflow="visible" style="--saco:${saco};--piel:${piel}"><g filter="url(#lapiz)">
   ${PIERNAS[piernas || (salto ? 'salto' : 'parada')]}
-  <g ${T}>${rizos.map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.pelo}" ${L}/>`).join('')}</g>
-  <rect x="140" y="170" width="20" height="30" fill="${C.piel}" ${L}/>
+  <g ${T}>${peinado === 'bob' ? `<path d="M88 150 Q80 70 150 64 Q220 70 212 150 Q214 186 190 190 L110 190 Q86 186 88 150 Z" fill="${pelo}" ${L}/>` : peinado === 'chongo' ? `<circle cx="150" cy="70" r="30" fill="${pelo}" ${L}/>` : rizos.map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${pelo}" ${L}/>`).join('')}</g>
+  <rect x="140" y="170" width="20" height="30" fill="var(--piel)" ${L}/>
   ${a.frente ? '' : a.svg}${b.frente ? '' : b.svg}
   ${cuerpo}
-  <g ${T}><circle cx="150" cy="134" r="50" fill="${C.piel}" ${L}/>
-  ${[[106,110,16],[194,110,16],[118,92,15],[182,92,15],[150,84,17],[134,86,13],[166,86,13]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.pelo}" ${L}/>`).join('')}
-  <circle cx="102" cy="150" r="7" fill="none" stroke="#9aa0a6" stroke-width="3"/><circle cx="198" cy="150" r="7" fill="none" stroke="#9aa0a6" stroke-width="3"/>
+  <g ${T}><circle cx="150" cy="134" r="50" fill="var(--piel)" ${L}/>
+  ${peinado === 'bob' ? `<path d="M100 120 Q104 80 150 78 Q196 80 200 120 Q176 104 150 112 Q124 104 100 120 Z" fill="${pelo}" ${L}/>` : peinado === 'chongo' ? `<path d="M100 118 Q110 80 150 82 Q190 80 200 118 Q150 96 100 118 Z" fill="${pelo}" ${L}/>` : [[106,110,16],[194,110,16],[118,92,15],[182,92,15],[150,84,17],[134,86,13],[166,86,13]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${pelo}" ${L}/>`).join('')}
+  ${peinado === 'rizos' ? `<circle cx="102" cy="150" r="7" fill="none" stroke="#9aa0a6" stroke-width="3"/><circle cx="198" cy="150" r="7" fill="none" stroke="#9aa0a6" stroke-width="3"/>` : ''}
   <circle cx="120" cy="148" r="8" fill="#F29C8F" opacity=".6"/><circle cx="180" cy="148" r="8" fill="#F29C8F" opacity=".6"/>
   ${CARAS[cara]}
   ${lentes ? `<path d="M116 122 h68" ${L}/><rect x="114" y="120" width="30" height="20" rx="8" fill="${C.tinta}"/><rect x="156" y="120" width="30" height="20" rx="8" fill="${C.tinta}"/>` : ''}
