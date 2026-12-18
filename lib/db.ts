@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL CHECK (role IN ('client','lawyer')),
   alias TEXT NOT NULL,              -- «Cliente 4821» o el nombre profesional de la abogada
   state TEXT,                       -- estado de la República del cliente
-  phone_index TEXT UNIQUE,          -- huella del celular (no el celular)
+  contact_index TEXT UNIQUE,        -- huella del correo (no el correo)
   email TEXT UNIQUE,                -- solo abogada
   password_hash TEXT,               -- solo abogada
   totp_secret_enc TEXT,             -- solo abogada, cifrado
@@ -26,21 +26,21 @@ CREATE TABLE IF NOT EXISTS users (
 -- Identidad separada del caso: la abogada nunca lee esta tabla en consultas anónimas.
 CREATE TABLE IF NOT EXISTS identities (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-  phone_enc TEXT NOT NULL,
+  contact_enc TEXT NOT NULL,        -- correo cifrado
   name_enc TEXT,
   name_index TEXT
 );
 
 CREATE TABLE IF NOT EXISTS otps (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  phone_index TEXT NOT NULL,
+  contact_index TEXT NOT NULL,
   code_hash TEXT NOT NULL,
   expires_at INTEGER NOT NULL,
   attempts INTEGER NOT NULL DEFAULT 0,
   consumed INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS otps_phone ON otps(phone_index, created_at);
+CREATE INDEX IF NOT EXISTS otps_contact ON otps(contact_index, created_at);
 
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
@@ -126,7 +126,7 @@ CREATE TABLE IF NOT EXISTS conflict_parties (
   added_at INTEGER NOT NULL
 );
 
--- Bandeja de mensajes en modo de prueba (SMS simulados).
+-- Bandeja de mensajes en modo de prueba (correos simulados).
 CREATE TABLE IF NOT EXISTS test_outbox (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   channel TEXT NOT NULL,

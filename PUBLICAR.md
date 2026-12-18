@@ -1,4 +1,4 @@
-# Cómo poner Alegato en internet (con cobros, SMS y videollamadas reales)
+# Cómo poner Alegato en internet (con cobros, correos y videollamadas reales)
 
 El código ya está listo para trabajar con servicios reales. Lo que falta son **cuentas a tu nombre** (o al de tu empresa), porque cobran dinero, piden tus datos fiscales y aceptan contratos que solo tú puedes firmar.
 Cada servicio te da unas **llaves** (claves largas). Esas llaves se pegan en la configuración del servidor, nunca en el chat ni en el código.
@@ -16,13 +16,13 @@ Por ahora la app cobra **solo por transferencia a tu cuenta, sin comisión**:
 | Para qué | Servicio | Qué te pide | Llaves que vas a copiar |
 |---|---|---|---|
 | (Opcional, después) Cobrar con tarjeta y OXXO | **Stripe** (stripe.com/mx) | RFC, CLABE donde te depositan, identificación | `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` |
-| Mandar el código por SMS | **Twilio** (twilio.com) | Tarjeta para recargar saldo | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_MESSAGING_SERVICE_SID` |
+| Mandar el código de entrada por correo | **Brevo** (brevo.com, en español; plan gratis con límite diario) | Correo y verificar tu dominio | `BREVO_API_KEY` y `MAIL_FROM` |
 | Videollamadas y llamadas en la app | **Daily** (daily.co) | Correo; tiene plan gratis para empezar | `DAILY_API_KEY` y tu subdominio `DAILY_DOMAIN` |
 | Servidor donde vive la app | **Railway** (railway.com) u otro que acepte Docker | Tarjeta | — |
 | Dirección web | Un dominio (ej. alegato.mx) | Pago anual | — |
 | Guardar el código | **GitHub** conectado a Claude | — | — |
 
-Revisa los precios vigentes en la página de cada servicio. Stripe cobra comisión por pago; Twilio, por cada SMS; Daily, por minuto después del plan gratis; Railway, una mensualidad.
+Revisa los precios vigentes en la página de cada servicio. Brevo es gratis hasta cierto número de correos al día; Daily, por minuto después del plan gratis; Railway, una mensualidad.
 
 ## 2. Publicar en Railway
 1. Sube el código a GitHub (Claude lo hace en cuanto conectes tu GitHub).
@@ -32,12 +32,18 @@ Revisa los precios vigentes en la página de cada servicio. Stripe cobra comisi�
    - `ALEGATO_SECRET`: genera una nueva (el comando está en `.env.example`). **Guárdala también en otro lugar seguro**, por ejemplo un gestor de contraseñas. Si se pierde, nadie puede volver a leer los datos.
    - `DATA_DIR=/data`
    - `APP_URL=https://tu-dominio`
-   - Los datos de la abogada, los datos de tu cuenta para transferencias y las llaves de Twilio y Daily.
-   - `PAYMENTS_PROVIDER=transferencia`, `SMS_PROVIDER=twilio`, `VIDEO_PROVIDER=daily`.
+   - Los datos de la abogada, los datos de tu cuenta para transferencias y las llaves de Brevo y Daily.
+   - `PAYMENTS_PROVIDER=transferencia`, `MAIL_PROVIDER=brevo`, `VIDEO_PROVIDER=daily`.
 5. **Settings → Networking → Custom domain**: agrega tu dominio y sigue las instrucciones para tu proveedor de dominio.
 6. Crea la cuenta de la abogada una sola vez. En Railway abre la terminal del servicio y escribe:
    `node --experimental-strip-types scripts/seed.ts correo@abogada.mx "Lic. Nombre Apellido"`
    Escribe la contraseña (12 caracteres o más). La abogada agrega la clave que aparece a su app de autenticación (Google Authenticator o similar).
+
+## 2b. Correo del código de entrada (Brevo)
+1. Crea tu cuenta en brevo.com.
+2. En **Remitentes, dominios e IP → Dominios**, agrega tu dominio (ej. alegato.mx) y copia los registros DNS que te da en tu proveedor de dominio. Sin esto los correos caen en spam. No uses un remitente @gmail.com: casi siempre lo bloquean.
+3. En **SMTP y API → Claves API**, crea una clave y pégala en `BREVO_API_KEY` (en el servidor, no en el chat).
+4. `MAIL_FROM=Alegato <codigos@tu-dominio>`.
 
 ## 3. (Opcional, después) Conectar Stripe
 En Stripe: **Desarrolladores → Webhooks → Agregar destino**

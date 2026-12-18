@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { isTestMode } from '@/lib/providers/sms.ts';
+import { isTestMode } from '@/lib/providers/mail.ts';
 
 export function Icon({ d, size = 22 }: { d: string; size?: number }) {
   return (
@@ -27,7 +27,7 @@ export const I = {
 };
 
 export function TestBanner() {
-  return isTestMode() ? <div className="modo-prueba">Modo de prueba: hay servicios simulados (pagos, SMS o video)</div> : null;
+  return isTestMode() ? <div className="modo-prueba">Modo de prueba: hay servicios simulados (pagos, correo o video)</div> : null;
 }
 
 export function Top({ title, sub, back, right }: { title: string; sub?: string; back?: string; right?: ReactNode }) {

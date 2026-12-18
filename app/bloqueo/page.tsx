@@ -23,7 +23,7 @@ export default async function Bloqueo() {
         <Submit className="btn claro">Entrar</Submit>
       </ActionForm>
       <p style={{ fontSize: 13, opacity: 0.8, textAlign: 'center', lineHeight: 1.5 }}>
-        Si fallas 5 veces se bloquea 15 minutos.<br />¿Olvidaste tu PIN? <Link href="/entrar" style={{ textDecoration: 'underline' }}>Entra de nuevo con un código por SMS</Link>.
+        Si fallas 5 veces se bloquea 15 minutos.<br />¿Olvidaste tu PIN? <Link href="/entrar" style={{ textDecoration: 'underline' }}>Entra de nuevo con un código por correo</Link>.
       </p>
     </main>
   );

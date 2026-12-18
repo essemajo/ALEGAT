@@ -37,30 +37,32 @@ test('TOTP conocido (RFC 6238, SHA-1)', () => {
   assert.ok(totp.verifyTotp(secret, totp.totpAt(secret, Date.now())));
 });
 
-test('registro por SMS: código, intentos y límite por hora', async () => {
-  await auth.requestOtp('55 1234 5678');
-  const sms = one<{ body: string }>('SELECT body FROM test_outbox ORDER BY id DESC LIMIT 1')!;
-  const code = sms.body.match(/\d{6}/)![0];
-  assert.throws(() => auth.verifyOtp('5512345678', code === '000000' ? '111111' : '000000'), /no coincide/);
-  assert.equal(auth.verifyOtp('5512345678', code), '525512345678');
-  assert.throws(() => auth.verifyOtp('5512345678', code), /venció/);
-  await auth.requestOtp('5512345678');
-  await auth.requestOtp('5512345678');
-  await assert.rejects(auth.requestOtp('5512345678'), /una hora/);
+test('registro por correo: código, intentos y límite por hora', async () => {
+  await assert.rejects(auth.requestOtp('no-es-correo'), /correo válido/);
+  await auth.requestOtp('  C5512345678@Prueba.MX ');
+  const mailRow = one<{ body: string; to_hint: string }>('SELECT body, to_hint FROM test_outbox ORDER BY id DESC LIMIT 1')!;
+  assert.equal(mailRow.to_hint, 'c•••@prueba.mx');
+  const code = mailRow.body.match(/\d{6}/)![0];
+  assert.throws(() => auth.verifyOtp('c5512345678@prueba.mx', code === '000000' ? '111111' : '000000'), /no coincide/);
+  assert.equal(auth.verifyOtp('c5512345678@prueba.mx', code), 'c5512345678@prueba.mx');
+  assert.throws(() => auth.verifyOtp('c5512345678@prueba.mx', code), /venció/);
+  await auth.requestOtp('c5512345678@prueba.mx');
+  await auth.requestOtp('c5512345678@prueba.mx');
+  await assert.rejects(auth.requestOtp('c5512345678@prueba.mx'), /una hora/);
 });
 
-test('identidad separada: el celular no se guarda en claro', () => {
-  const u = auth.createClient('525511112222', 'Ciudad de México', { marketing: false, name: 'Laura Pérez' });
+test('identidad separada: el correo no se guarda en claro', () => {
+  const u = auth.createClient('c5511112222@prueba.mx', 'Ciudad de México', { marketing: false, name: 'Laura Pérez' });
   assert.match(u.alias, /^Cliente \d{4}$/);
   const raw = JSON.stringify(all('SELECT * FROM users')) + JSON.stringify(all('SELECT * FROM identities'));
   assert.ok(!raw.includes('5511112222'));
   assert.ok(!raw.includes('Laura'));
-  assert.deepEqual(auth.readIdentity(u.id), { phone: '525511112222', name: 'Laura Pérez' });
-  assert.equal(auth.findClientByPhone('525511112222')?.id, u.id);
+  assert.deepEqual(auth.readIdentity(u.id), { email: 'c5511112222@prueba.mx', name: 'Laura Pérez' });
+  assert.equal(auth.findClientByEmail('c5511112222@prueba.mx')?.id, u.id);
 });
 
 test('PIN: bloquea tras inactividad y tras 5 intentos fallidos', () => {
-  const u = auth.createClient('525533334444', 'Ciudad de México', { marketing: false });
+  const u = auth.createClient('c5533334444@prueba.mx', 'Ciudad de México', { marketing: false });
   auth.setPin(u.id, '4829');
   assert.throws(() => auth.setPin(u.id, '1111'));
   const t0 = Date.now();
@@ -94,7 +96,7 @@ test('agenda: respeta cupo diario y no permite doble reserva', () => {
 });
 
 test('cita, promoción solo con tarjeta, y revisión de conflicto de interés', async () => {
-  const u = auth.createClient('525555556666', 'Estado de México', { marketing: false });
+  const u = auth.createClient('c5555556666@prueba.mx', 'Estado de México', { marketing: false });
   const slot = cases.availability()[1].slots.find((s) => s.free)!.slot;
   assert.throws(() => cases.createAppointment({ clientId: u.id, state: 'Jalisco', mode: 'video', slot, duration: 30, anonymous: true }), /solo atendemos/);
   const id = cases.createAppointment({ clientId: u.id, state: u.state, mode: 'video', slot, duration: 30, anonymous: true, otherParty: 'José  López' });
@@ -119,8 +121,8 @@ test('cita, promoción solo con tarjeta, y revisión de conflicto de interés', 
 });
 
 test('documentos: se guardan cifrados, el cliente solo ve los suyos, y la descarga lleva marca de agua y queda registrada', async () => {
-  const owner = auth.createClient('525577778888', 'Ciudad de México', { marketing: false });
-  const other = auth.createClient('525599990000', 'Ciudad de México', { marketing: false });
+  const owner = auth.createClient('c5577778888@prueba.mx', 'Ciudad de México', { marketing: false });
+  const other = auth.createClient('c5599990000@prueba.mx', 'Ciudad de México', { marketing: false });
   const pdf = await PDFDocument.create(); pdf.addPage(); pdf.addPage();
   const bytes = Buffer.from(await pdf.save());
   await assert.rejects(cases.saveDocument(owner.id, 'client', { person: 'Tú', type: 'Actas', title: 'x' }, Buffer.from('hola')), /Solo se aceptan PDF/);
@@ -135,7 +137,7 @@ test('documentos: se guardan cifrados, el cliente solo ve los suyos, y la descar
 });
 
 test('mensajes cifrados en la base', () => {
-  const u = auth.createClient('525512121212', 'Ciudad de México', { marketing: false });
+  const u = auth.createClient('c5512121212@prueba.mx', 'Ciudad de México', { marketing: false });
   cases.sendMessage(u.id, 'client', 'Hola, tengo una duda sobre la custodia');
   assert.ok(!JSON.stringify(all('SELECT * FROM messages')).includes('custodia'));
   assert.equal(cases.messages(u.id)[0].body, 'Hola, tengo una duda sobre la custodia');

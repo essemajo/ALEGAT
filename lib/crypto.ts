@@ -45,9 +45,8 @@ export function blindIndex(value: string, purpose: string): string {
 export function normalizeName(name: string): string {
   return name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-zñ ]/g, ' ').replace(/\s+/g, ' ').trim();
 }
-export function normalizePhone(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
-  return digits.length === 10 ? '52' + digits : digits;
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
 }
 
 export function token(bytes = 32): string {

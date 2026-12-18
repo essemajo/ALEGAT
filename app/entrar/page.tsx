@@ -11,8 +11,8 @@ export default function Entrar() {
       <div className="cuerpo">
         <ActionForm action={empezarEntrada}>
           <div className="campo">
-            <label htmlFor="celular">Tu celular</label>
-            <input id="celular" name="celular" className="input" inputMode="numeric" autoComplete="tel-national" placeholder="10 dígitos" required maxLength={14} />
+            <label htmlFor="correo">Tu correo</label>
+            <input id="correo" name="correo" type="email" className="input" inputMode="email" autoComplete="email" placeholder="tu@correo.com" required maxLength={254} />
           </div>
           <Submit>Mandarme el código</Submit>
         </ActionForm>

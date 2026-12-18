@@ -1,8 +1,8 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { all, one, run, tx } from './db.ts';
-import { blindIndex, decrypt, encrypt, hashSecret, normalizePhone, sha256, token, verifySecret } from './crypto.ts';
+import { blindIndex, decrypt, encrypt, hashSecret, normalizeEmail, sha256, token, verifySecret } from './crypto.ts';
 import { SECURITY } from './config.ts';
-import { sms } from './providers/sms.ts';
+import { codeEmail, mail } from './providers/mail.ts';
 import { verifyTotp } from './totp.ts';
 
 export type Role = 'client' | 'lawyer';
@@ -14,36 +14,41 @@ export interface Session { token_hash: string; user_id: string; last_seen: numbe
 
 export class AuthError extends Error {}
 
-// ---------- Código por SMS
-export function validPhone(raw: string): string | null {
-  const p = normalizePhone(raw);
-  return /^52\d{10}$/.test(p) ? p : null;
+// ---------- Código por correo
+export function validEmail(raw: string): string | null {
+  const e = normalizeEmail(raw);
+  return e.length <= 254 && /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e) ? e : null;
 }
 
-export async function requestOtp(rawPhone: string, now = Date.now()): Promise<void> {
-  const phone = validPhone(rawPhone);
-  if (!phone) throw new AuthError('Escribe un celular de 10 dígitos.');
-  const idx = blindIndex(phone, 'phone');
-  const recent = one<{ n: number }>('SELECT COUNT(*) AS n FROM otps WHERE phone_index = ? AND created_at > ?', idx, now - 3600_000);
+export async function requestOtp(rawEmail: string, now = Date.now()): Promise<void> {
+  const email = validEmail(rawEmail);
+  if (!email) throw new AuthError('Escribe un correo válido.');
+  const idx = blindIndex(email, 'contact');
+  const recent = one<{ n: number }>('SELECT COUNT(*) AS n FROM otps WHERE contact_index = ? AND created_at > ?', idx, now - 3600_000);
   if ((recent?.n ?? 0) >= SECURITY.otpMaxPerHour) throw new AuthError('Pediste varios códigos. Intenta de nuevo en una hora.');
   const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
-  run('UPDATE otps SET consumed = 1 WHERE phone_index = ? AND consumed = 0', idx);
-  run('INSERT INTO otps (phone_index, code_hash, expires_at, created_at) VALUES (?,?,?,?)', idx, sha256(idx + ':' + code), now + SECURITY.otpTtlMs, now);
-  await sms().send('+' + phone, `Tu código de Alegato es ${code}. No lo compartas con nadie.`);
+  run('UPDATE otps SET consumed = 1 WHERE contact_index = ? AND consumed = 0', idx);
+  run('INSERT INTO otps (contact_index, code_hash, expires_at, created_at) VALUES (?,?,?,?)', idx, sha256(idx + ':' + code), now + SECURITY.otpTtlMs, now);
+  try {
+    await mail().send(codeEmail(email, code));
+  } catch (e) {
+    console.error('correo', e);
+    throw new AuthError('No pudimos mandar el correo. Revisa que esté bien escrito e intenta de nuevo.');
+  }
 }
 
-export function verifyOtp(rawPhone: string, code: string, now = Date.now()): string {
-  const phone = validPhone(rawPhone);
-  if (!phone) throw new AuthError('Escribe un celular de 10 dígitos.');
-  const idx = blindIndex(phone, 'phone');
+export function verifyOtp(rawEmail: string, code: string, now = Date.now()): string {
+  const email = validEmail(rawEmail);
+  if (!email) throw new AuthError('Escribe un correo válido.');
+  const idx = blindIndex(email, 'contact');
   const otp = one<{ id: number; code_hash: string; expires_at: number; attempts: number }>(
-    'SELECT id, code_hash, expires_at, attempts FROM otps WHERE phone_index = ? AND consumed = 0 ORDER BY id DESC LIMIT 1', idx);
+    'SELECT id, code_hash, expires_at, attempts FROM otps WHERE contact_index = ? AND consumed = 0 ORDER BY id DESC LIMIT 1', idx);
   if (!otp || otp.expires_at < now) throw new AuthError('El código venció. Pide uno nuevo.');
   if (otp.attempts >= SECURITY.otpMaxAttempts) throw new AuthError('Demasiados intentos. Pide un código nuevo.');
   run('UPDATE otps SET attempts = attempts + 1 WHERE id = ?', otp.id);
   if (sha256(idx + ':' + code.trim()) !== otp.code_hash) throw new AuthError('El código no coincide.');
   run('UPDATE otps SET consumed = 1 WHERE id = ?', otp.id);
-  return phone;
+  return email;
 }
 
 // ---------- Clientes
@@ -55,26 +60,27 @@ function newAlias(): string {
   return 'Cliente ' + randomUUID().slice(0, 6);
 }
 
-export function findClientByPhone(phone: string): User | undefined {
-  return one<User>('SELECT * FROM users WHERE phone_index = ? AND role = ?', blindIndex(phone, 'phone'), 'client');
+export function findClientByEmail(email: string): User | undefined {
+  return one<User>('SELECT * FROM users WHERE contact_index = ? AND role = ?', blindIndex(normalizeEmail(email), 'contact'), 'client');
 }
 
-export function createClient(phone: string, state: string, opts: { name?: string; marketing: boolean }, now = Date.now()): User {
+export function createClient(email: string, state: string, opts: { name?: string; marketing: boolean }, now = Date.now()): User {
   return tx(() => {
     const id = randomUUID();
-    run('INSERT INTO users (id, role, alias, state, phone_index, marketing, consent_at, created_at) VALUES (?,?,?,?,?,?,?,?)',
-      id, 'client', newAlias(), state, blindIndex(phone, 'phone'), opts.marketing ? 1 : 0, now, now);
+    const e = normalizeEmail(email);
+    run('INSERT INTO users (id, role, alias, state, contact_index, marketing, consent_at, created_at) VALUES (?,?,?,?,?,?,?,?)',
+      id, 'client', newAlias(), state, blindIndex(e, 'contact'), opts.marketing ? 1 : 0, now, now);
     const name = opts.name?.trim() || null;
-    run('INSERT INTO identities (user_id, phone_enc, name_enc, name_index) VALUES (?,?,?,?)',
-      id, encrypt(phone, 'identity'), name ? encrypt(name, 'identity') : null, null);
+    run('INSERT INTO identities (user_id, contact_enc, name_enc, name_index) VALUES (?,?,?,?)',
+      id, encrypt(e, 'identity'), name ? encrypt(name, 'identity') : null, null);
     return one<User>('SELECT * FROM users WHERE id = ?', id)!;
   });
 }
 
 // Solo para el propio cliente (Mi cuenta) o cuando contrata y deja de ser anónimo.
-export function readIdentity(userId: string): { phone: string; name: string | null } | null {
-  const r = one<{ phone_enc: string; name_enc: string | null }>('SELECT phone_enc, name_enc FROM identities WHERE user_id = ?', userId);
-  return r ? { phone: decrypt(r.phone_enc, 'identity'), name: r.name_enc ? decrypt(r.name_enc, 'identity') : null } : null;
+export function readIdentity(userId: string): { email: string; name: string | null } | null {
+  const r = one<{ contact_enc: string; name_enc: string | null }>('SELECT contact_enc, name_enc FROM identities WHERE user_id = ?', userId);
+  return r ? { email: decrypt(r.contact_enc, 'identity'), name: r.name_enc ? decrypt(r.name_enc, 'identity') : null } : null;
 }
 
 // ---------- Sesiones

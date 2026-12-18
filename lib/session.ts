@@ -43,8 +43,8 @@ export async function requireLawyer(): Promise<{ user: User; raw: string }> {
   return { user: s.user, raw: raw! };
 }
 
-// Registro o entrada a medias: el celular viaja cifrado en una cookie que dura 10 minutos.
-export interface Pending { phone: string; state?: string; marketing?: boolean; name?: string; exp: number }
+// Registro o entrada a medias: el correo viaja cifrado en una cookie que dura 10 minutos.
+export interface Pending { email: string; state?: string; marketing?: boolean; name?: string; exp: number }
 export async function setPending(p: Omit<Pending, 'exp'>) {
   const v = encrypt(JSON.stringify({ ...p, exp: Date.now() + 10 * 60_000 }), 'pending');
   (await cookies()).set(PENDING_COOKIE, v, { ...base, maxAge: 600 });

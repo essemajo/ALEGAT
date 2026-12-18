@@ -14,7 +14,7 @@ const cases = await import('../lib/cases.ts');
 const { run, one } = await import('../lib/db.ts');
 
 test('transferencia: promoción de $199, referencia, aviso, confirmación y mensaje al cliente', async () => {
-  const u = auth.createClient('525512121212', 'Ciudad de México', { marketing: false });
+  const u = auth.createClient('c5512121212@prueba.mx', 'Ciudad de México', { marketing: false });
   const slot = cases.availability()[2].slots.find((s) => s.free)!.slot;
   const id = cases.createAppointment({ clientId: u.id, state: u.state, mode: 'video', slot, duration: 30, anonymous: true });
   await assert.rejects(cases.payAppointment(id, u.id, 'tarjeta'), /Elige una forma de pago/);
@@ -30,7 +30,7 @@ test('transferencia: promoción de $199, referencia, aviso, confirmación y mens
 });
 
 test('transferencia: si no llegó, el cliente puede volver a intentar; si nunca avisa, el horario se libera', async () => {
-  const u = auth.createClient('525534343434', 'Ciudad de México', { marketing: false });
+  const u = auth.createClient('c5534343434@prueba.mx', 'Ciudad de México', { marketing: false });
   const slot = cases.availability()[3].slots.find((s) => s.free)!.slot;
   const id = cases.createAppointment({ clientId: u.id, state: u.state, mode: 'chat', slot, duration: 60, anonymous: true });
   const r1 = await cases.payAppointment(id, u.id, 'spei');
@@ -50,7 +50,7 @@ test('transferencia: si no llegó, el cliente puede volver a intentar; si nunca 
 });
 
 test('transferencia: no se puede pagar una consulta que empieza en menos de 3 horas', async () => {
-  const u = auth.createClient('525556565656', 'Ciudad de México', { marketing: false });
+  const u = auth.createClient('c5556565656@prueba.mx', 'Ciudad de México', { marketing: false });
   const pronto = cases.availability().flatMap((d) => d.slots).find((s) => s.free && Date.parse(s.slot.replace(' ', 'T') + ':00-06:00') - Date.now() < 3 * 3600_000);
   if (!pronto) return; // depende de la hora a la que corra la prueba
   const id = cases.createAppointment({ clientId: u.id, state: u.state, mode: 'chat', slot: pronto.slot, duration: 30, anonymous: true });

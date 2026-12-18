@@ -9,7 +9,7 @@ process.env.ALEGATO_SECRET = randomBytes(32).toString('base64');
 process.env.DATA_DIR = mkdtempSync(path.join(tmpdir(), 'alegato-prov-'));
 Object.assign(process.env, {
   PAYMENTS_PROVIDER: 'stripe', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x',
-  SMS_PROVIDER: 'twilio', TWILIO_ACCOUNT_SID: 'AC1', TWILIO_AUTH_TOKEN: 'tok', TWILIO_MESSAGING_SERVICE_SID: 'MG1',
+  MAIL_PROVIDER: 'brevo', BREVO_API_KEY: 'bk', MAIL_FROM: 'Alegato <codigos@alegato.mx>',
   VIDEO_PROVIDER: 'daily', DAILY_API_KEY: 'dk', DAILY_DOMAIN: 'alegato.daily.co',
 });
 
@@ -27,7 +27,7 @@ globalThis.fetch = (async (input: string | URL, init: RequestInit = {}) => {
   if (url.endsWith('/v1/checkout/sessions')) return json({ id: 'cs_' + calls.length, url: 'https://checkout.stripe.com/c/pay/x', status: 'open', payment_status: 'unpaid' });
   if (url.includes('/v1/checkout/sessions/')) return json({ id: 'cs', url: null, status: 'complete', payment_status: 'unpaid', payment_intent: 'pi_1', ...sessionState });
   if (url.endsWith('/v1/refunds')) return refundFails ? json({ error: { message: 'oxxo no admite reembolsos' } }, 400) : json({ id: 're_1' });
-  if (url.includes('api.twilio.com')) return json({ sid: 'SM1' }, 201);
+  if (url.includes('api.brevo.com')) return json({ messageId: 'm1' }, 201);
   if (url.endsWith('/v1/rooms')) return json({ name: 'x' });
   if (url.endsWith('/v1/meeting-tokens')) return json({ token: 'tok123' });
   return json({ error: 'no simulado' }, 404);
@@ -55,7 +55,7 @@ test('Stripe: firma del webhook', () => {
 });
 
 test('Stripe: tarjeta abre la página de pago con el precio de promoción y el webhook confirma', async () => {
-  const u = auth.createClient('525511112222', 'Ciudad de México', { marketing: false });
+  const u = auth.createClient('c5511112222@prueba.mx', 'Ciudad de México', { marketing: false });
   const slot = cases.availability()[1].slots.find((s) => s.free)!.slot;
   const id = cases.createAppointment({ clientId: u.id, state: u.state, mode: 'video', slot, duration: 30, anonymous: true });
   const res = await cases.payAppointment(id, u.id, 'tarjeta', { successUrl: 'https://app/ok', cancelUrl: 'https://app/no' });
@@ -79,7 +79,7 @@ test('Stripe: tarjeta abre la página de pago con el precio de promoción y el w
 });
 
 test('Stripe: SPEI crea cliente anónimo; OXXO solo con un día de anticipación; reembolso que falla queda para hacerse a mano', async () => {
-  const u = auth.createClient('525533334444', 'Ciudad de México', { marketing: false });
+  const u = auth.createClient('c5533334444@prueba.mx', 'Ciudad de México', { marketing: false });
   const hoy = cases.availability()[0].slots.find((s) => s.free && Date.parse(s.slot.replace(' ', 'T') + ':00-06:00') - Date.now() < 86400_000);
   if (hoy) {
     const idHoy = cases.createAppointment({ clientId: u.id, state: u.state, mode: 'chat', slot: hoy.slot, duration: 30, anonymous: true });
@@ -90,7 +90,7 @@ test('Stripe: SPEI crea cliente anónimo; OXXO solo con un día de anticipación
   cases.addConflictParty('empresa conflictiva');
   const res = await cases.payAppointment(id, u.id, 'spei', { successUrl: 'https://app/ok', cancelUrl: 'https://app/no' });
   const cus = calls.find((c) => c.url.endsWith('/v1/customers'))!;
-  assert.ok(!cus.body.includes('5255'), 'no se manda el celular a Stripe');
+  assert.ok(!cus.body.includes('prueba.mx'), 'no se manda el correo a Stripe');
   const body = new URLSearchParams(calls.at(-1)!.body);
   assert.equal(body.get('payment_method_types[0]'), 'customer_balance');
   assert.equal(body.get('payment_method_options[customer_balance][bank_transfer][type]'), 'mx_bank_transfer');
@@ -109,13 +109,15 @@ test('Stripe: SPEI crea cliente anónimo; OXXO solo con un día de anticipación
   refundFails = false; sessionState = {};
 });
 
-test('Twilio manda el SMS y Daily crea una sala privada sin grabación', async () => {
-  await auth.requestOtp('5544445555');
-  const sms = calls.find((c) => c.url.includes('api.twilio.com'))!;
-  const p = new URLSearchParams(sms.body);
-  assert.equal(p.get('To'), '+525544445555');
-  assert.equal(p.get('MessagingServiceSid'), 'MG1');
-  assert.match(p.get('Body')!, /Tu código de Alegato es \d{6}/);
+test('Brevo manda el código por correo y Daily crea una sala privada sin grabación', async () => {
+  await auth.requestOtp('Cliente@Ejemplo.com');
+  const sent = calls.find((c) => c.url.includes('api.brevo.com'))!;
+  assert.equal(sent.headers['api-key'], 'bk');
+  const body = JSON.parse(sent.body);
+  assert.deepEqual(body.to, [{ email: 'cliente@ejemplo.com' }]);
+  assert.deepEqual(body.sender, { name: 'Alegato', email: 'codigos@alegato.mx' });
+  assert.match(body.subject, /^\d{6} es tu código de Alegato$/);
+  assert.ok(body.htmlContent.includes(body.subject.slice(0, 6)));
 
   const room = await video().roomFor({ appointmentId: 'a1', startsAt: Date.now() + 3600_000, durationMin: 30, audioOnly: true, userName: 'Cliente 1', isLawyer: false });
   assert.equal(room.kind, 'externa');

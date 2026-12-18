@@ -2,7 +2,7 @@
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
-import { AuthError, createClient, createSession, endOtherSessions, endSession, endSessionByHash, findClientByPhone, lockSession, loginLawyer, readSession, requestOtp, setPin, unlockWithPin, validPhone, verifyLawyerMfa, verifyOtp } from '@/lib/auth.ts';
+import { AuthError, createClient, createSession, endOtherSessions, endSession, endSessionByHash, findClientByEmail, lockSession, loginLawyer, readSession, requestOtp, setPin, unlockWithPin, validEmail, verifyLawyerMfa, verifyOtp } from '@/lib/auth.ts';
 import { CaseError, addConflictParty, cancelPendingPayment, confirmTransfer, createAppointment, notifyTransfer, deleteDocument, getAppointment, markManualRefundDone, markPendingPaid, payAppointment, resolveConflict, saveSummary, sendMessage } from '@/lib/cases.ts';
 import { ALL_STATES } from '@/lib/config.ts';
 import { payments, type Method } from '@/lib/providers/payments.ts';
@@ -26,13 +26,13 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 // ---------- Cliente: registro y entrada
 export async function empezarRegistro(_: FormState, f: FormData): Promise<FormState> {
   const r = await guard(async () => {
-    const phone = validPhone(str(f, 'celular'));
-    if (!phone) return { error: 'Escribe un celular de 10 dígitos.' };
+    const email = validEmail(str(f, 'correo'));
+    if (!email) return { error: 'Escribe un correo válido.' };
     const state = str(f, 'estado');
     if (!(ALL_STATES as readonly string[]).includes(state)) return { error: 'Elige tu estado.' };
     if (f.get('aviso') !== 'on') return { error: 'Para continuar acepta el aviso de privacidad y los términos.' };
-    await requestOtp(phone);
-    await setPending({ phone, state, marketing: f.get('promos') === 'on', name: str(f, 'nombre').slice(0, 60) || undefined });
+    await requestOtp(email);
+    await setPending({ email, state, marketing: f.get('promos') === 'on', name: str(f, 'nombre').slice(0, 60) || undefined });
   });
   if (r) return r;
   redirect('/verificar');
@@ -40,11 +40,11 @@ export async function empezarRegistro(_: FormState, f: FormData): Promise<FormSt
 
 export async function empezarEntrada(_: FormState, f: FormData): Promise<FormState> {
   const r = await guard(async () => {
-    const phone = validPhone(str(f, 'celular'));
-    if (!phone) return { error: 'Escribe un celular de 10 dígitos.' };
+    const email = validEmail(str(f, 'correo'));
+    if (!email) return { error: 'Escribe un correo válido.' };
     // Misma respuesta exista o no la cuenta, para no revelar quién usa la app.
-    await requestOtp(phone);
-    await setPending({ phone });
+    await requestOtp(email);
+    await setPending({ email });
   });
   if (r) return r;
   redirect('/verificar');
@@ -54,7 +54,7 @@ export async function reenviarCodigo(): Promise<FormState> {
   return guard(async () => {
     const p = await readPending();
     if (!p) return { error: 'Empieza de nuevo.' };
-    await requestOtp(p.phone);
+    await requestOtp(p.email);
     return { ok: 'Te mandamos un código nuevo.' };
   });
 }
@@ -64,11 +64,11 @@ export async function verificarCodigo(_: FormState, f: FormData): Promise<FormSt
   const r = await guard(async () => {
     const p = await readPending();
     if (!p) return { error: 'El código venció. Empieza de nuevo.' };
-    const phone = verifyOtp(p.phone, str(f, 'codigo'));
-    let user = findClientByPhone(phone);
+    const email = verifyOtp(p.email, str(f, 'codigo'));
+    let user = findClientByEmail(email);
     if (!user) {
-      if (!p.state) return { error: 'No encontramos una cuenta con ese celular. Crea una cuenta.' };
-      user = createClient(phone, p.state, { name: p.name, marketing: !!p.marketing });
+      if (!p.state) return { error: 'No encontramos una cuenta con ese correo. Crea una cuenta.' };
+      user = createClient(email, p.state, { name: p.name, marketing: !!p.marketing });
     }
     await setSessionCookie(CLIENT_COOKIE, createSession(user.id, await device(), { mfaOk: true }));
     await clearPending();

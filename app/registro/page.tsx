@@ -12,9 +12,9 @@ export default function Registro() {
       <div className="cuerpo">
         <ActionForm action={empezarRegistro}>
           <div className="campo">
-            <label htmlFor="celular">Tu celular</label>
-            <input id="celular" name="celular" className="input" inputMode="numeric" autoComplete="tel-national" placeholder="10 dígitos" required maxLength={14} />
-            <span className="ayuda">Te mandamos un código por SMS. Tu número no se muestra a nadie.</span>
+            <label htmlFor="correo">Tu correo</label>
+            <input id="correo" name="correo" type="email" className="input" inputMode="email" autoComplete="email" placeholder="tu@correo.com" required maxLength={254} />
+            <span className="ayuda">Te mandamos un código para entrar. Puede ser cualquier correo; se guarda cifrado y tu abogada no lo ve.</span>
           </div>
           <div className="campo">
             <label htmlFor="estado">Estado donde vives</label>
