@@ -38,6 +38,7 @@ export default async function TuAbogada() {
               </div>
             )}
             {!LAWYER.bio.startsWith('[') && <p style={{ lineHeight: 1.55, margin: '12px 0 10px' }}>{LAWYER.bio}</p>}
+            {LAWYER.frase && <blockquote className="cita" style={{ marginBottom: 12 }}>“{LAWYER.frase}”</blockquote>}
             <div className="chips">{LAWYER.areas.map((a) => <span key={a} className="tag oro">{a}</span>)}</div>
             <div className="separador-oro" />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, textAlign: 'center' }}>

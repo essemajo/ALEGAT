@@ -50,7 +50,7 @@ export default async function Bienvenida() {
             <div>¿Te citaron y no sabes qué decir?</div>
           </div>
           <p style={{ margin: '12px 0 0', lineHeight: 1.5, fontSize: 16 }}><b>Cuéntamelo con tus palabras.</b> Te explico qué significa y cuál es tu siguiente paso.</p>
-          <p className="texto-oro" style={{ margin: '16px 0 0', fontSize: 13, fontWeight: 600 }}>Cédula verificable · Cifrado · Puede ser anónimo</p>
+          <p className="texto-oro" style={{ margin: '16px 0 0', fontSize: 13, fontWeight: 600 }}>{LAWYER.anos > 0 ? <>{LAWYER.anos} años de experiencia · Cédula verificable</> : <>Cédula verificable · Puede ser anónimo</>}</p>
         </div>
       </section>
 
@@ -129,7 +129,7 @@ export default async function Bienvenida() {
             </div>
           </div>
           {!LAWYER.bio.startsWith('[') && <p style={{ margin: '12px 0 0', lineHeight: 1.5, fontSize: 15 }}>{LAWYER.bio}</p>}
-          <p style={{ margin: '6px 0 0', fontSize: 14 }}>Atiende {LAWYER.areas.join(', ').replace(/, ([^,]*)$/, ' y $1').toLowerCase()}.</p>
+          {LAWYER.frase && <blockquote className="cita">“{LAWYER.frase}”</blockquote>}
           <a href="https://www.cedulaprofesional.sep.gob.mx" target="_blank" rel="noopener noreferrer" className="enlace-oro">Verifica su cédula en la SEP ↗</a>
         </section>
 

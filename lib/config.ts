@@ -55,6 +55,9 @@ export const LAWYER = {
   // Foto pública de perfil (en /public, sin metadatos). Vacío = iniciales.
   foto: process.env.LAWYER_FOTO ?? '/abogada.jpg',
   areas: (process.env.LAWYER_AREAS || 'Penal,Civil,Familiar').split(',').map((s) => s.trim()).filter(Boolean),
-  bio: process.env.LAWYER_BIO || '[Dos líneas sobre su experiencia. Las escribe la abogada.]',
+  bio: process.env.LAWYER_BIO || 'Abogada con 32 años de experiencia. Atiende asuntos penales, civiles y familiares, y te explica cada paso en palabras claras.',
+  // Años de ejercicio (dato de la abogada) y su frase, en sus propias palabras.
+  anos: Number(process.env.LAWYER_YEARS || 32),
+  frase: process.env.LAWYER_QUOTE ?? 'El placer de poder ayudar, por los que no tienen voz.',
   whatsapp: process.env.LAWYER_WHATSAPP || '',
 };
