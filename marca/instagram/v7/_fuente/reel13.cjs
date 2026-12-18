@@ -1,6 +1,6 @@
 // v13 — Reels ilustrados "tipo pintura": escenas suaves, lettering a mano y movimiento lento.
 const { chromium } = require('playwright'); const fs = require('fs'); const { execSync } = require('child_process');
-const { lic, C } = require('./monita2.cjs');
+const { lic, C } = require('./monita3.cjs');
 const OUT = '/home/user/alegato/marca/instagram/v13/';
 const W = 1080, H = 1920;
 
@@ -207,10 +207,9 @@ const r4 = (() => {
 })();
 
 const REELS = { 'reel4-esta-noche': r1, 'reel5-amor-propio': r2, 'reel6-diciembre': r3, 'reel7-camino': r4 };
-module.exports = { REELS };
+module.exports = { REELS, defs, css, texturas, svg, estrella4, tw, saguaro, nube, gaviota, flor, nochebuena, MON };
 
-(async () => {
-  if (process.argv[2] === 'nada') return;
+if (require.main === module) (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: W, height: H } });
   const FPS = 30; const soloCuadros = process.argv[3] === 'cuadros';
   for (const [n, { dur, html }] of Object.entries(REELS)) {

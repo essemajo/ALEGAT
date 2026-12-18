@@ -10,7 +10,7 @@ const P = {
   tia:    { nombre: 'Tía Lupe', o: { peinado: 'corto', pelo: '#1E1A18', piel: '#C48E68', ropa: 'bicolor', saco: '#EBA3B8', saco2: '#1E1A18', arrugas: true, cara: 'feliz', izq: 'abajo', der: 'palma' } },
   ana:    { nombre: 'Ale', o: { peinado: 'largo', pelo: '#241712', mechas: '#4A3226', piel: '#DCA683', aretes: '#F4F1EA', collar: '#F4F1EA', ropa: 'encaje', saco: '#1E1A18', cara: 'sonrie', izq: 'cintura', der: 'abajo' } },
 };
-(async () => {
+if (require.main === module) (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1750, height: 700 } });
   const html = Object.values(P).map(({ nombre, o, peq }) => `<div style="width:250px;text-align:center;font:600 24px sans-serif"><div style="height:${peq ? 300 : 380}px;width:${peq ? 200 : 250}px;margin:${peq ? 80 : 0}px auto 0">${lic(o)}</div>${nombre}</div>`).join('');
   await p.setContent(`<body style="margin:0;background:#F6EEE3">${defs}<div style="display:flex;align-items:flex-end;padding:40px 0">${html}</div></body>`);
