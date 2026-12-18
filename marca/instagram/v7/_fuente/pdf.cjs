@@ -2,6 +2,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const { lic, C } = require('./monita2.cjs');
 const base = '/home/user/alegato/marca/instagram/';
 const S0 = [
+  ['v11', '4 carruseles virales', '(que informan y acompañan)', 'Tanda nueva · 4 publicaciones', { izq: 'cintura', der: 'pluma', cara: 'orgullo', lentes: true, fx: ['chispas'] }, '#F2B632'],
   ['v10', 'Más equilibrio', '(corazón, humor y datos)', 'Tanda nueva · 12 piezas', { izq: 'cintura', der: 'pulgar', cara: 'guino', fx: ['chispas'] }, '#F59AC8'],
   ['v9', 'El equilibrio', '(ilustración con corazón)', 'Tanda nueva · 9 piezas', { ...{ izq: 'cintura', der: 'saluda', cara: 'feliz', fx: ['corazones'] } }, '#165C47'],
   ['v8', 'Guía de supervivencia legal', '(con memes)', 'Paquete nuevo · 17 piezas', { izq: 'carpeta', der: 'megafono', cara: 'risa', fx: ['chispas'] }, C.vino],
