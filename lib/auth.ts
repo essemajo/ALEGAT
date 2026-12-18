@@ -1,3 +1,4 @@
+import { AVISO_VERSION } from './privacy.ts';
 import { randomInt, randomUUID } from 'node:crypto';
 import { all, one, run, tx } from './db.ts';
 import { blindIndex, decrypt, encrypt, hashSecret, normalizeEmail, sha256, token, verifySecret } from './crypto.ts';
@@ -68,8 +69,9 @@ export function createClient(email: string, state: string, opts: { name?: string
   return tx(() => {
     const id = randomUUID();
     const e = normalizeEmail(email);
-    run('INSERT INTO users (id, role, alias, state, contact_index, marketing, consent_at, created_at) VALUES (?,?,?,?,?,?,?,?)',
-      id, 'client', newAlias(), state, blindIndex(e, 'contact'), opts.marketing ? 1 : 0, now, now);
+    // El consentimiento expreso (datos sensibles y patrimoniales) se da en el registro y se confirma con el código del correo.
+    run('INSERT INTO users (id, role, alias, state, contact_index, marketing, consent_at, consent_version, sensitive_consent_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
+      id, 'client', newAlias(), state, blindIndex(e, 'contact'), opts.marketing ? 1 : 0, now, AVISO_VERSION, now, now);
     const name = opts.name?.trim() || null;
     run('INSERT INTO identities (user_id, contact_enc, name_enc, name_index) VALUES (?,?,?,?)',
       id, encrypt(e, 'identity'), name ? encrypt(name, 'identity') : null, null);

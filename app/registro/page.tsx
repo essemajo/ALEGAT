@@ -3,8 +3,10 @@ import { ALL_STATES } from '@/lib/config.ts';
 import { empezarRegistro } from '../actions';
 import { ActionForm, Submit } from '@/components/forms';
 import { Top, TestBanner } from '@/components/ui';
+import { aviso } from '@/lib/privacy.ts';
 
 export default function Registro() {
+  const a = aviso();
   return (
     <main className="app">
       <TestBanner />
@@ -28,13 +30,24 @@ export default function Registro() {
             <input id="nombre" name="nombre" className="input" autoComplete="given-name" maxLength={60} placeholder="Puedes dejarlo vacío" />
             <span className="ayuda">Si lo dejas vacío te llamaremos «Cliente» y un número. Se guarda cifrado.</span>
           </div>
+          <section className="nota" style={{ fontSize: 13, lineHeight: 1.5 }} aria-label="Aviso de privacidad simplificado">
+            <b>Aviso de privacidad simplificado.</b> {a.responsable}, con domicilio en {a.domicilio}, es responsable de tus datos.
+            Usamos tu correo, estado, nombre (opcional), lo que cuentes de tu caso y tus documentos para <b>agendar, dar y cobrar tu consulta legal y revisar conflictos de interés</b>.
+            Tu caso puede incluir <b>datos sensibles</b> (salud, vida íntima, creencias, origen) y <b>patrimoniales</b> (bienes, deudas, ingresos).
+            Solo con tu permiso: <b>promociones</b>. Puedes limitar el uso de tus datos con la consulta anónima, borrando tus documentos o desde «Mis datos».
+            Lee el <Link href="/privacidad" style={{ textDecoration: 'underline' }}>aviso de privacidad integral</Link>.
+          </section>
           <label className="fila ayuda" style={{ alignItems: 'flex-start' }}>
             <input type="checkbox" name="aviso" required style={{ width: 20, height: 20, marginTop: 2 }} />
-            <span>Leí y acepto el <Link href="/privacidad" style={{ textDecoration: 'underline' }}>aviso de privacidad y los términos</Link>. Entiendo que mis documentos los verá solo mi abogada.</span>
+            <span>Leí el <Link href="/privacidad" style={{ textDecoration: 'underline' }}>aviso de privacidad integral</Link> y acepto los <Link href="/privacidad#terminos" style={{ textDecoration: 'underline' }}>términos</Link>.</span>
+          </label>
+          <label className="fila ayuda" style={{ alignItems: 'flex-start' }}>
+            <input type="checkbox" name="sensibles" required style={{ width: 20, height: 20, marginTop: 2 }} />
+            <span><b>Doy mi consentimiento expreso</b> para que se traten mis datos personales <b>sensibles y patrimoniales</b> que comparta en mi caso, solo para mi asesoría legal. Lo confirmo con el código que llegará a mi correo.</span>
           </label>
           <label className="fila ayuda" style={{ alignItems: 'flex-start' }}>
             <input type="checkbox" name="promos" style={{ width: 20, height: 20, marginTop: 2 }} />
-            <span>Quiero recibir promociones (opcional).</span>
+            <span>Quiero recibir promociones (opcional). Puedo quitarlo cuando quiera.</span>
           </label>
           <Submit>Mandarme el código</Submit>
         </ActionForm>

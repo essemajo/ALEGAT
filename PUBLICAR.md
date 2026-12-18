@@ -52,6 +52,8 @@ Railway es el servidor: la computadora en internet que mantiene Ampara encendida
 7. Cuando tengas el dominio: **Settings → Networking → Custom Domain → amparaapp.mx**, sigue las instrucciones en tu proveedor de dominio y agrega `APP_URL=https://amparaapp.mx`. Las huellas registradas con la dirección de prueba no pasan al dominio nuevo: cada quien la vuelve a activar.
 8. Para cobrar de verdad cambia `PAYMENTS_PROVIDER=transferencia` y agrega `TRANSFER_CLABE`, `TRANSFER_BANK`, `TRANSFER_HOLDER`. Para correos reales, la sección 2b; para videollamadas, `VIDEO_PROVIDER=daily` con `DAILY_API_KEY` y `DAILY_DOMAIN`.
 
+9. **Aviso de privacidad**: agrega `AVISO_RESPONSABLE` (nombre completo de la abogada o razón social del despacho), `AVISO_DOMICILIO` y `AVISO_CORREO` (correo para derechos ARCO). Mientras falten, el aviso muestra una alerta roja. Opcionales: `AVISO_ENCARGADO` y `AVISO_CONSERVACION`. Si cambias el texto del aviso en el código, cambia también `AVISO_VERSION` en `lib/privacy.ts`: la app pedirá a cada cliente aceptarlo de nuevo.
+
 Mientras algún servicio siga en `prueba`, la app muestra un aviso amarillo de modo de prueba: no la compartas con clientes reales hasta quitarlo.
 
 (Alternativa con terminal: `node --experimental-strip-types scripts/seed.ts correo@abogada.mx "Lic. Nombre Apellido"`.)

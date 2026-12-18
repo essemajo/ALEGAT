@@ -4,7 +4,8 @@ import { clientAppointments, listDocuments } from '@/lib/cases.ts';
 import { MODE_LABEL } from '@/lib/config.ts';
 import { sha256 } from '@/lib/crypto.ts';
 import { requireClient } from '@/lib/session.ts';
-import { cerrarOtrosCelulares, cerrarSesion, cerrarUnCelular } from '../actions';
+import { aceptarAviso, cerrarOtrosCelulares, cerrarSesion, cerrarUnCelular } from '../actions';
+import { AVISO_FECHA, needsConsent } from '@/lib/privacy.ts';
 import { pkDelete } from '../passkey-actions';
 import { listPasskeys } from '@/lib/passkeys.ts';
 import { PasskeyButton } from '@/components/passkey';
@@ -21,6 +22,7 @@ export default async function Inicio() {
   const mia = sha256(raw);
   const llaves = listPasskeys(user.id);
   const esteDispositivo = sesiones.find((x) => x.token_hash === mia)?.device;
+  const avisoNuevo = needsConsent(user.id);
   const yaActivadaAqui = llaves.some((k) => k.device && k.device === esteDispositivo);
   return (
     <main className="app">
@@ -34,6 +36,16 @@ export default async function Inicio() {
         <h1>¿En qué te ayudamos hoy?</h1>
       </section>
       <div className="cuerpo">
+        {avisoNuevo && (
+          <section className="tarjeta" style={{ borderLeft: '3px solid var(--oro)' }}>
+            <h2 className="etq">Actualizamos el aviso de privacidad</h2>
+            <p style={{ margin: '6px 0 12px', lineHeight: 1.5 }}>Nueva versión del {AVISO_FECHA}. Léelo antes de continuar; si no estás de acuerdo, puedes pedir la cancelación de tus datos.</p>
+            <div className="fila" style={{ gap: 10 }}>
+              <Link href="/privacidad" className="btn claro">Leer aviso</Link>
+              <form action={aceptarAviso} style={{ flex: 1 }}><button className="btn">Leí y acepto</button></form>
+            </div>
+          </section>
+        )}
         {proxima ? (
           <Link href={proxima.status === 'pendiente_pago' ? `/pago/${proxima.id}` : `/consulta/${proxima.id}`} className="tarjeta" style={{ display: 'block', borderLeft: '3px solid var(--oro)' }}>
             <div className="fila" style={{ justifyContent: 'space-between' }}><h2 className="etq">Tu próxima consulta</h2><StatusTag status={proxima.status} /></div>
@@ -77,6 +89,7 @@ export default async function Inicio() {
               </div>
             ))}
             <Link href="/pin" className="fila"><Icon d={I.lock} size={18} />Cambiar mi PIN</Link>
+            <Link href="/mis-datos" className="fila"><Icon d={I.doc} size={18} />Mis datos y privacidad</Link>
           </div>
           {!yaActivadaAqui && <div style={{ marginTop: 8 }}><PasskeyButton mode="activar" next="/inicio">{llaves.length ? 'Activar en este celular' : 'Activar huella o cara'}</PasskeyButton></div>}
           {sesiones.length > 1 && <form action={cerrarOtrosCelulares} style={{ marginTop: 8 }}><button className="btn sec">Cerrar sesión en los otros celulares</button></form>}

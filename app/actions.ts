@@ -8,6 +8,7 @@ import { ALL_STATES } from '@/lib/config.ts';
 import { payments, type Method } from '@/lib/providers/payments.ts';
 import { hasPasskey } from '@/lib/passkeys.ts';
 import { createFirstLawyer } from '@/lib/setup.ts';
+import { recordConsent, setMarketing } from '@/lib/privacy.ts';
 import { decrypt, encrypt } from '@/lib/crypto.ts';
 import { verifyTotp } from '@/lib/totp.ts';
 import { CLIENT_COOKIE, LAWYER_COOKIE, clearCookie, clearPending, device, rawCookie, readPending, requireClient, requireLawyer, setPending, setSessionCookie } from '@/lib/session.ts';
@@ -35,6 +36,7 @@ export async function empezarRegistro(_: FormState, f: FormData): Promise<FormSt
     const state = str(f, 'estado');
     if (!(ALL_STATES as readonly string[]).includes(state)) return { error: 'Elige tu estado.' };
     if (f.get('aviso') !== 'on') return { error: 'Para continuar acepta el aviso de privacidad y los términos.' };
+    if (f.get('sensibles') !== 'on') return { error: 'Para darte asesoría necesitamos tu consentimiento expreso para tratar los datos sensibles y patrimoniales de tu caso.' };
     await requestOtp(email);
     await setPending({ email, state, marketing: f.get('promos') === 'on', name: str(f, 'nombre').slice(0, 60) || undefined });
   });
@@ -308,4 +310,18 @@ export async function comprobarAlta(_: FormState, f: FormData): Promise<FormStat
   });
   if (r) return r;
   redirect('/panel/entrar?alta=1');
+}
+
+// ---------- Privacidad: aceptar cambios del aviso y promociones
+export async function aceptarAviso(): Promise<void> {
+  const { user } = await requireClient();
+  recordConsent(user.id);
+  revalidatePath('/inicio');
+  redirect('/inicio');
+}
+
+export async function cambiarPromos(f: FormData): Promise<void> {
+  const { user } = await requireClient();
+  setMarketing(user.id, f.get('on') === '1');
+  revalidatePath('/mis-datos');
 }

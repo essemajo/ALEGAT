@@ -164,6 +164,9 @@ export function db(): DatabaseSync {
   // Bases creadas antes de que existiera la columna.
   const cols = conn.prepare('PRAGMA table_info(payments)').all() as { name: string }[];
   if (!cols.some((c) => c.name === 'notified_at')) conn.exec('ALTER TABLE payments ADD COLUMN notified_at INTEGER');
+  const ucols = (conn.prepare('PRAGMA table_info(users)').all() as { name: string }[]).map((c) => c.name);
+  if (!ucols.includes('consent_version')) conn.exec('ALTER TABLE users ADD COLUMN consent_version TEXT');
+  if (!ucols.includes('sensitive_consent_at')) conn.exec('ALTER TABLE users ADD COLUMN sensitive_consent_at INTEGER');
   g.__amparaDb = conn;
   return conn;
 }
