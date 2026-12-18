@@ -46,20 +46,24 @@ export function money(cents: number): string {
   return '$' + (cents / 100).toLocaleString('es-MX', { maximumFractionDigits: 0 });
 }
 
+// Valores de ejemplo de la guía de publicación: si siguen en el servidor, se ignoran.
+const EJEMPLO = /^(Lic\. Nombre Apellido|Lic\. NOMBRE APELLIDO|0+|NUMERO|Dos líneas sobre su experiencia\.?|Su frase, en sus palabras)$/i;
+const real = (v: string | undefined) => (v && !EJEMPLO.test(v.trim()) ? v : undefined);
+
 // Datos públicos de la abogada. Se llenan en .env.local; aquí solo hay marcadores.
 export const LAWYER = {
-  name: process.env.LAWYER_NAME || 'Lic. Martha Irene Jiménez Hernández',
+  name: real(process.env.LAWYER_NAME) || 'Lic. Martha Irene Jiménez Hernández',
   // Nombre corto para la firma de la portada.
-  corto: process.env.LAWYER_NAME_SHORT || process.env.LAWYER_NAME || 'Lic. Martha Jiménez',
-  cedula: process.env.LAWYER_CEDULA || '4509004',
+  corto: real(process.env.LAWYER_NAME_SHORT) || real(process.env.LAWYER_NAME) || 'Lic. Martha Jiménez',
+  cedula: real(process.env.LAWYER_CEDULA) || '4509004',
   // Foto pública de perfil (en /public, sin metadatos). Vacío = iniciales.
   foto: process.env.LAWYER_FOTO ?? '/abogada.jpg',
   // Retrato amplio donde se ve el logo en el saco.
   retrato: process.env.LAWYER_RETRATO ?? '/abogada-retrato.jpg',
   areas: (process.env.LAWYER_AREAS || 'Penal,Civil,Familiar').split(',').map((s) => s.trim()).filter(Boolean),
-  bio: process.env.LAWYER_BIO || 'Abogada con 32 años de experiencia. Atiende asuntos penales, civiles y familiares, y te explica cada paso en palabras claras.',
+  bio: real(process.env.LAWYER_BIO) || 'Abogada con 32 años de experiencia. Atiende asuntos penales, civiles y familiares, y te explica cada paso en palabras claras.',
   // Años de ejercicio (dato de la abogada) y su frase, en sus propias palabras.
   anos: Number(process.env.LAWYER_YEARS || 32),
-  frase: process.env.LAWYER_QUOTE ?? 'No lo vas a enfrentar a solas. Donde te falte voz, pongo la mía. Eso es amparar.',
+  frase: real(process.env.LAWYER_QUOTE) ?? 'No lo vas a enfrentar a solas. Donde te falte voz, pongo la mía. Eso es amparar.',
   whatsapp: process.env.LAWYER_WHATSAPP || '',
 };
