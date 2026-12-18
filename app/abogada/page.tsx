@@ -21,9 +21,9 @@ export default async function TuAbogada() {
       <Top title="Tu abogada" />
       <div className="cuerpo">
         <section className="tarjeta entra" style={{ padding: 0, overflow: 'hidden' }}>
-          <div className="vino-fondo" style={{ height: 72 }} />
-          <div style={{ padding: '0 18px 18px', marginTop: -40 }}>
-            {LAWYER.foto
+          {LAWYER.retrato ? <img src={LAWYER.retrato} alt={`Foto de ${LAWYER.name}`} className="retrato" style={{ borderRadius: 0, margin: 0, borderBottom: '3px solid #B08A3A' }} /> : <div className="vino-fondo" style={{ height: 72 }} />}
+          <div style={{ padding: '0 18px 18px', marginTop: LAWYER.retrato ? 14 : -40 }}>
+            {LAWYER.retrato ? null : LAWYER.foto
               ? <span className="monograma" style={{ width: 96, height: 96, boxShadow: 'var(--sombra)' }}><img src={LAWYER.foto} alt={`Foto de ${LAWYER.name}`} width={92} height={92} /></span>
               : <div style={{ width: 80, height: 80, borderRadius: 40, background: 'var(--vino)', color: '#C9A24A', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '4px solid #fff', boxShadow: 'var(--sombra)' }}><Icon d={I.scale} size={34} /></div>}
             <div className="serif" style={{ fontSize: 26, marginTop: 10 }}>{LAWYER.name}</div>

@@ -121,8 +121,9 @@ export default async function Bienvenida() {
         {/* Autoridad que se puede comprobar, no que se presume. */}
         <section className="tarjeta revela">
           <h2 className="etq">Quién te atiende</h2>
+          {LAWYER.retrato && <img src={LAWYER.retrato} alt={`Foto de ${LAWYER.name}`} className="retrato" />}
           <div className="fila" style={{ gap: 14, marginTop: 12 }}>
-            <span className="monograma">{LAWYER.foto ? <img src={LAWYER.foto} alt={`Foto de ${LAWYER.name}`} width={76} height={76} /> : <span>{iniciales || 'A'}</span>}</span>
+            {!LAWYER.retrato && <span className="monograma">{LAWYER.foto ? <img src={LAWYER.foto} alt={`Foto de ${LAWYER.name}`} width={76} height={76} /> : <span>{iniciales || 'A'}</span>}</span>}
             <div style={{ minWidth: 0 }}>
               <div className="serif" style={{ fontSize: 20 }}>{LAWYER.name}</div>
               <div className="ayuda" style={{ margin: 0 }}>Cédula profesional {LAWYER.cedula}</div>

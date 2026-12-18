@@ -54,10 +54,12 @@ export const LAWYER = {
   cedula: process.env.LAWYER_CEDULA || '4509004',
   // Foto pública de perfil (en /public, sin metadatos). Vacío = iniciales.
   foto: process.env.LAWYER_FOTO ?? '/abogada.jpg',
+  // Retrato amplio donde se ve el logo en el saco.
+  retrato: process.env.LAWYER_RETRATO ?? '/abogada-retrato.jpg',
   areas: (process.env.LAWYER_AREAS || 'Penal,Civil,Familiar').split(',').map((s) => s.trim()).filter(Boolean),
   bio: process.env.LAWYER_BIO || 'Abogada con 32 años de experiencia. Atiende asuntos penales, civiles y familiares, y te explica cada paso en palabras claras.',
   // Años de ejercicio (dato de la abogada) y su frase, en sus propias palabras.
   anos: Number(process.env.LAWYER_YEARS || 32),
-  frase: process.env.LAWYER_QUOTE ?? 'El placer de poder ayudar, por los que no tienen voz.',
+  frase: process.env.LAWYER_QUOTE ?? 'El poder de ayudar y hacer justicia.',
   whatsapp: process.env.LAWYER_WHATSAPP || '',
 };
