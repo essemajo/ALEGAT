@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { readSession } from '@/lib/auth.ts';
-import { money, PRICES } from '@/lib/config.ts';
+import { money, PRICES, SERVED_TEXT } from '@/lib/config.ts';
 import { CLIENT_COOKIE, rawCookie } from '@/lib/session.ts';
 import { TestBanner } from '@/components/ui';
 import { Marca, Nombre } from '@/components/logo';
@@ -33,7 +33,7 @@ export default async function Bienvenida() {
             </div>
           ))}
         </div>
-        <div className="nota oro">Atendemos Ciudad de México y Estado de México. Después: 30 min {money(PRICES.min30)} · 1 hora {money(PRICES.min60)}.</div>
+        <div className="nota oro">Atendemos {SERVED_TEXT}. Después: 30 min {money(PRICES.min30)} · 1 hora {money(PRICES.min60)}.</div>
         <p className="ayuda">Esta app no sustituye a un juicio ni a un trámite. Si estás en peligro llama al 911. <Link href="/privacidad" style={{ textDecoration: 'underline' }}>Aviso de privacidad</Link></p>
       </div>
       <div className="pie" style={{ flexDirection: 'column' }}>

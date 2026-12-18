@@ -1,15 +1,54 @@
 import { SCHEDULE } from './config.ts';
 
-// México no tiene horario de verano desde 2022: Ciudad de México es UTC-6 todo el año.
-const OFFSET = '-06:00';
+// Los horarios se guardan como «AAAA-MM-DD HH:MM» en la zona de la agenda (SCHEDULE.timezone).
+// Tijuana cambia de horario en verano y Sonora no: por eso se calcula con la zona real, no con un desfase fijo.
+export const AGENDA_TZ = SCHEDULE.timezone;
 
-export function slotToEpoch(slot: string): number {
-  return Date.parse(slot.replace(' ', 'T') + ':00' + OFFSET);
+const STATE_TZ: Record<string, string> = {
+  'Baja California': 'America/Tijuana',
+  'Baja California Sur': 'America/Mazatlan',
+  'Sonora': 'America/Hermosillo',
+  'Sinaloa': 'America/Mazatlan',
+  'Nayarit': 'America/Mazatlan',
+  'Chihuahua': 'America/Chihuahua',
+  'Quintana Roo': 'America/Cancun',
+};
+export function zoneForState(state: string | null | undefined): string {
+  return (state && STATE_TZ[state]) || 'America/Mexico_City';
 }
-export function mxParts(epoch: number) {
-  const f = new Intl.DateTimeFormat('en-CA', { timeZone: SCHEDULE.timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false, weekday: 'short' });
+const ZONE_NAME: Record<string, string> = {
+  'America/Hermosillo': 'hora de Sonora',
+  'America/Tijuana': 'hora de Tijuana',
+  'America/Mazatlan': 'hora de Baja California Sur',
+  'America/Mexico_City': 'hora del centro',
+  'America/Chihuahua': 'hora de Chihuahua',
+  'America/Cancun': 'hora de Quintana Roo',
+};
+export function zoneName(tz: string): string {
+  return ZONE_NAME[tz] ?? tz;
+}
+
+export function partsIn(epoch: number, tz: string) {
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
   const p = Object.fromEntries(f.formatToParts(new Date(epoch)).map((x) => [x.type, x.value]));
   return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour === '24' ? '00' : p.hour}:${p.minute}` };
+}
+export function mxParts(epoch: number) {
+  return partsIn(epoch, AGENDA_TZ);
+}
+// Hora local de una zona → instante. Se ajusta dos veces para cubrir el cambio de horario.
+export function zonedToEpoch(date: string, time: string, tz: string): number {
+  const want = Date.parse(`${date}T${time}:00Z`);
+  let t = want;
+  for (let i = 0; i < 2; i++) {
+    const p = partsIn(t, tz);
+    t += want - Date.parse(`${p.date}T${p.time}:00Z`);
+  }
+  return t;
+}
+export function slotToEpoch(slot: string): number {
+  const [date, time] = slot.split(' ');
+  return zonedToEpoch(date, time, AGENDA_TZ);
 }
 const DAY = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const MON = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -21,10 +60,14 @@ export function labelDay(date: string, today?: string): string {
   const d = new Date(date + 'T12:00:00Z');
   return `${DAY[d.getUTCDay()]} ${d.getUTCDate()}`;
 }
-export function labelSlot(slot: string): string {
-  const [date, time] = slot.split(' ');
+// Etiqueta de un horario en la zona indicada, siempre con el nombre de la zona para que no haya dudas.
+export function labelSlot(slot: string, tz: string = AGENDA_TZ): string {
+  const { date, time } = partsIn(slotToEpoch(slot), tz);
   const d = new Date(date + 'T12:00:00Z');
-  return `${DAY[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} · ${time}`;
+  return `${DAY[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} · ${time} (${zoneName(tz)})`;
+}
+export function timeIn(slot: string, tz: string): string {
+  return partsIn(slotToEpoch(slot), tz).time;
 }
 
 export interface Day { date: string; label: string; slots: { slot: string; time: string; free: boolean }[] }

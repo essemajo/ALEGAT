@@ -1,7 +1,8 @@
 import { promoNote } from '@/lib/providers/payments.ts';
 import Link from 'next/link';
+import { timeIn, zoneForState, zoneName } from '@/lib/schedule.ts';
 import { availability, isFirstConsult, servesState } from '@/lib/cases.ts';
-import { LAWYER, money, PRICES } from '@/lib/config.ts';
+import { LAWYER, money, PRICES, SERVED_TEXT } from '@/lib/config.ts';
 import { requireClient } from '@/lib/session.ts';
 import { IdleGuard } from '@/components/guards';
 import { Icon, I, Nav, Top, TestBanner } from '@/components/ui';
@@ -11,6 +12,7 @@ export default async function TuAbogada() {
   const atiende = servesState(user.state);
   const libres = availability().flatMap((d) => d.slots.filter((s) => s.free).map((s) => ({ ...s, day: d.label }))).slice(0, 3);
   const primera = isFirstConsult(user.id);
+  const tz = zoneForState(user.state);
   return (
     <main className="app">
       <IdleGuard to="/bloqueo" lock />
@@ -36,7 +38,7 @@ export default async function TuAbogada() {
               <div className="lista">
                 {libres.length ? libres.map((s) => (
                   <Link key={s.slot} href={`/agendar?horario=${encodeURIComponent(s.slot)}`} className="fila" style={{ justifyContent: 'space-between' }}>
-                    <span>{s.day} · {s.time}</span><span style={{ color: 'var(--vino)', fontWeight: 600 }}>Elegir</span>
+                    <span>{s.day} · {timeIn(s.slot, tz)} <span className="ayuda">({zoneName(tz)})</span></span><span style={{ color: 'var(--vino)', fontWeight: 600 }}>Elegir</span>
                   </Link>
                 )) : <p className="ayuda">No hay horarios libres en los próximos días. Vuelve mañana.</p>}
               </div>
@@ -45,7 +47,7 @@ export default async function TuAbogada() {
             <div className="nota oro">{primera ? `Tu primera consulta de 30 min cuesta ${money(PRICES.firstConsult)}${promoNote()}.` : `30 min ${money(PRICES.min30)} · 1 hora ${money(PRICES.min60)}.`}</div>
           </>
         ) : (
-          <div className="nota rojo">Todavía no atendemos {user.state}. Por ahora solo Ciudad de México y Estado de México. Te avisaremos cuando lleguemos.</div>
+          <div className="nota rojo">Todavía no atendemos {user.state}. Por ahora solo {SERVED_TEXT}. Te avisaremos cuando lleguemos.</div>
         )}
       </div>
       {atiende && <div className="pie"><Link href="/agendar" className="btn">Agendar consulta{primera ? ` · ${money(PRICES.firstConsult)}` : ''}</Link></div>}

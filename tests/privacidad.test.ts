@@ -13,7 +13,7 @@ const priv = await import('../lib/privacy.ts');
 const { one, run } = await import('../lib/db.ts');
 
 test('registro guarda consentimiento expreso con fecha y versión del aviso', () => {
-  const u = auth.createClient('p@ejemplo.mx', 'Ciudad de México', { marketing: false });
+  const u = auth.createClient('p@ejemplo.mx', 'Sonora', { marketing: false });
   const r = one<{ consent_version: string; sensitive_consent_at: number }>('SELECT consent_version, sensitive_consent_at FROM users WHERE id = ?', u.id)!;
   assert.equal(r.consent_version, priv.AVISO_VERSION);
   assert.ok(r.sensitive_consent_at > 0);
@@ -21,7 +21,7 @@ test('registro guarda consentimiento expreso con fecha y versión del aviso', ()
 });
 
 test('si cambia el aviso se pide aceptar de nuevo; promociones se pueden quitar', () => {
-  const u = auth.createClient('q@ejemplo.mx', 'Ciudad de México', { marketing: true });
+  const u = auth.createClient('q@ejemplo.mx', 'Sonora', { marketing: true });
   run('UPDATE users SET consent_version = ? WHERE id = ?', '2000-01-01', u.id);
   assert.equal(priv.needsConsent(u.id), true);
   priv.recordConsent(u.id);

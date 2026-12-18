@@ -4,8 +4,8 @@ import path from 'node:path';
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 import { all, dataDir, one, run, tx } from './db.ts';
 import { blindIndex, decrypt, decryptBuffer, decryptOpt, encrypt, encryptOpt, normalizeName } from './crypto.ts';
-import { DOC_TYPES, MODES, PRICES, STATES_SERVED, type Mode } from './config.ts';
-import { buildDays, isBookable, labelSlot, slotToEpoch } from './schedule.ts';
+import { DOC_TYPES, MODES, PRICES, SERVED_TEXT, STATES_SERVED, type Mode } from './config.ts';
+import { AGENDA_TZ, buildDays, isBookable, labelSlot, slotToEpoch, zoneForState } from './schedule.ts';
 import { payments, type Lookup, type Method, type PayStatus } from './providers/payments.ts';
 
 export class CaseError extends Error {}
@@ -43,7 +43,7 @@ export function priceFor(clientId: string, duration: number, method: Method = pa
 export interface NewAppointment { clientId: string; state: string | null; mode: string; slot: string; duration: number; topic?: string; otherParty?: string; anonymous: boolean }
 
 export function createAppointment(a: NewAppointment, now = Date.now()): string {
-  if (!servesState(a.state)) throw new CaseError('Por ahora solo atendemos Ciudad de México y Estado de México.');
+  if (!servesState(a.state)) throw new CaseError(`Por ahora solo atendemos ${SERVED_TEXT}.`);
   if (!(MODES as readonly string[]).includes(a.mode)) throw new CaseError('Elige cómo quieres tu consulta.');
   if (a.duration !== 30 && a.duration !== 60) throw new CaseError('Elige 30 minutos o 1 hora.');
   const other = a.otherParty?.trim().slice(0, 120) || null;
@@ -63,8 +63,10 @@ export interface AppointmentView {
   anonymous: boolean; status: string; topic: string | null; startsAt: number;
 }
 function view(r: Record<string, unknown>): AppointmentView {
+  // La etiqueta va en la hora del estado del cliente, con el nombre de la zona.
+  const st = one<{ state: string | null }>('SELECT state FROM users WHERE id = ?', r.client_id as string)?.state;
   return {
-    id: r.id as string, client_id: r.client_id as string, mode: r.mode as Mode, slot: r.slot as string, label: labelSlot(r.slot as string),
+    id: r.id as string, client_id: r.client_id as string, mode: r.mode as Mode, slot: r.slot as string, label: labelSlot(r.slot as string, zoneForState(st)),
     duration: r.duration as number, price_cents: r.price_cents as number, anonymous: !!r.anonymous, status: r.status as string,
     topic: decryptOpt(r.topic_enc as string | null), startsAt: slotToEpoch(r.slot as string),
   };
@@ -294,7 +296,7 @@ export async function readDocument(id: string, actor: { id: string; role: 'clien
   if (!existsSync(docPath(id))) throw new CaseError('No encontramos el documento.');
   const pdf = decryptBuffer(readFileSync(docPath(id), 'utf8'), 'doc');
   logAccess(actor.id, actor.role, meta.client_id, id, watermark ? 'descargó' : 'abrió');
-  return watermark ? stamp(pdf, `${actor.alias} · ${new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' })} · Confidencial`) : pdf;
+  return watermark ? stamp(pdf, `${actor.alias} · ${new Date().toLocaleString('es-MX', { timeZone: AGENDA_TZ })} · Confidencial`) : pdf;
 }
 async function stamp(pdf: Buffer, text: string): Promise<Buffer> {
   const doc = await PDFDocument.load(pdf);

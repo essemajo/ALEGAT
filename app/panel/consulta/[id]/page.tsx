@@ -1,3 +1,4 @@
+import { labelSlot } from '@/lib/schedule.ts';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { clientLabel, getAppointment, getSummary } from '@/lib/cases.ts';
@@ -16,7 +17,7 @@ export default async function ConsultaAbogada({ params }: { params: Promise<{ id
   const c = clientLabel(a.client_id);
   const resumen = getSummary(id);
   return (
-    <PanelShell title={a.label} back={`/panel/expediente/${a.client_id}`}>
+    <PanelShell title={labelSlot(a.slot)} back={`/panel/expediente/${a.client_id}`}>
       <section className="tarjeta">
         <div className="fila" style={{ justifyContent: 'space-between' }}><h2 className="etq">{MODE_LABEL[a.mode]} · {a.duration} min</h2><StatusTag status={a.status} /></div>
         <div style={{ fontWeight: 600, marginTop: 6 }}>{c.alias} · {c.state}</div>

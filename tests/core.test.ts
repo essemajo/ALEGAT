@@ -52,7 +52,7 @@ test('registro por correo: código, intentos y límite por hora', async () => {
 });
 
 test('identidad separada: el correo no se guarda en claro', () => {
-  const u = auth.createClient('c5511112222@prueba.mx', 'Ciudad de México', { marketing: false, name: 'Laura Pérez' });
+  const u = auth.createClient('c5511112222@prueba.mx', 'Sonora', { marketing: false, name: 'Laura Pérez' });
   assert.match(u.alias, /^Cliente \d{4}$/);
   const raw = JSON.stringify(all('SELECT * FROM users')) + JSON.stringify(all('SELECT * FROM identities'));
   assert.ok(!raw.includes('5511112222'));
@@ -62,7 +62,7 @@ test('identidad separada: el correo no se guarda en claro', () => {
 });
 
 test('PIN: bloquea tras inactividad y tras 5 intentos fallidos', () => {
-  const u = auth.createClient('c5533334444@prueba.mx', 'Ciudad de México', { marketing: false });
+  const u = auth.createClient('c5533334444@prueba.mx', 'Sonora', { marketing: false });
   auth.setPin(u.id, '4829');
   assert.throws(() => auth.setPin(u.id, '1111'));
   const t0 = Date.now();
@@ -96,7 +96,7 @@ test('agenda: respeta cupo diario y no permite doble reserva', () => {
 });
 
 test('cita, promoción solo con tarjeta, y revisión de conflicto de interés', async () => {
-  const u = auth.createClient('c5555556666@prueba.mx', 'Estado de México', { marketing: false });
+  const u = auth.createClient('c5555556666@prueba.mx', 'Baja California', { marketing: false });
   const slot = cases.availability()[1].slots.find((s) => s.free)!.slot;
   assert.throws(() => cases.createAppointment({ clientId: u.id, state: 'Jalisco', mode: 'video', slot, duration: 30, anonymous: true }), /solo atendemos/);
   const id = cases.createAppointment({ clientId: u.id, state: u.state, mode: 'video', slot, duration: 30, anonymous: true, otherParty: 'José  López' });
@@ -121,8 +121,8 @@ test('cita, promoción solo con tarjeta, y revisión de conflicto de interés', 
 });
 
 test('documentos: se guardan cifrados, el cliente solo ve los suyos, y la descarga lleva marca de agua y queda registrada', async () => {
-  const owner = auth.createClient('c5577778888@prueba.mx', 'Ciudad de México', { marketing: false });
-  const other = auth.createClient('c5599990000@prueba.mx', 'Ciudad de México', { marketing: false });
+  const owner = auth.createClient('c5577778888@prueba.mx', 'Sonora', { marketing: false });
+  const other = auth.createClient('c5599990000@prueba.mx', 'Sonora', { marketing: false });
   const pdf = await PDFDocument.create(); pdf.addPage(); pdf.addPage();
   const bytes = Buffer.from(await pdf.save());
   await assert.rejects(cases.saveDocument(owner.id, 'client', { person: 'Tú', type: 'Actas', title: 'x' }, Buffer.from('hola')), /Solo se aceptan PDF/);
@@ -137,7 +137,7 @@ test('documentos: se guardan cifrados, el cliente solo ve los suyos, y la descar
 });
 
 test('mensajes cifrados en la base', () => {
-  const u = auth.createClient('c5512121212@prueba.mx', 'Ciudad de México', { marketing: false });
+  const u = auth.createClient('c5512121212@prueba.mx', 'Sonora', { marketing: false });
   cases.sendMessage(u.id, 'client', 'Hola, tengo una duda sobre la custodia');
   assert.ok(!JSON.stringify(all('SELECT * FROM messages')).includes('custodia'));
   assert.equal(cases.messages(u.id)[0].body, 'Hola, tengo una duda sobre la custodia');

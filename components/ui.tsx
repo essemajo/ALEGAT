@@ -1,3 +1,4 @@
+import { AGENDA_TZ } from '@/lib/schedule.ts';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { isTestMode } from '@/lib/providers/mail.ts';
@@ -69,5 +70,5 @@ export function StatusTag({ status }: { status: string }) {
 }
 
 export function fecha(ms: number) {
-  return new Date(ms).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return new Date(ms).toLocaleString('es-MX', { timeZone: AGENDA_TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }

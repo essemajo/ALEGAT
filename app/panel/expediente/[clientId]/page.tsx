@@ -1,3 +1,4 @@
+import { labelSlot } from '@/lib/schedule.ts';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { readIdentity } from '@/lib/auth.ts';
@@ -29,7 +30,7 @@ export default async function Expediente({ params }: { params: Promise<{ clientI
         <div className="lista">
           {citas.map((a) => (
             <Link key={a.id} href={`/panel/consulta/${a.id}`} className="fila" style={{ justifyContent: 'space-between' }}>
-              <div><div style={{ fontWeight: 600 }}>{a.label}</div><div className="ayuda">{MODE_LABEL[a.mode]} · {a.duration} min{a.topic ? ` · ${a.topic}` : ''}</div></div>
+              <div><div style={{ fontWeight: 600 }}>{labelSlot(a.slot)}</div><div className="ayuda">{MODE_LABEL[a.mode]} · {a.duration} min{a.topic ? ` · ${a.topic}` : ''}</div></div>
               <StatusTag status={a.status} />
             </Link>
           ))}

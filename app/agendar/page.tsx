@@ -2,6 +2,7 @@ import { promoNote } from '@/lib/providers/payments.ts';
 import { availability, isFirstConsult, servesState } from '@/lib/cases.ts';
 import { MODES, MODE_LABEL, money, PRICES } from '@/lib/config.ts';
 import { requireClient } from '@/lib/session.ts';
+import { timeIn, zoneForState, zoneName } from '@/lib/schedule.ts';
 import { agendar } from '../actions';
 import { ActionForm, Submit } from '@/components/forms';
 import { IdleGuard } from '@/components/guards';
@@ -12,6 +13,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
   const { horario } = await searchParams;
   const dias = availability().filter((d) => d.slots.some((s) => s.free));
   const primera = isFirstConsult(user.id);
+  const tz = zoneForState(user.state);
   if (!servesState(user.state)) {
     return (<main className="app"><Top title="Agendar" back="/abogada" /><div className="cuerpo"><div className="nota rojo">Todavía no atendemos {user.state}.</div></div></main>);
   }
@@ -39,7 +41,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
             {primera && promoNote() && <span className="ayuda">Precio de primera consulta ({money(PRICES.firstConsult)}) solo{promoNote()}. Con otra forma de pago: {money(PRICES.min30)}.</span>}
           </fieldset>
           <div className="campo">
-            <label>Día y hora (hora del centro de México)</label>
+            <label>Día y hora ({zoneName(tz)})</label>
             {dias.length === 0 && <p className="ayuda">No hay horarios libres en los próximos días.</p>}
             {dias.map((d) => (
               <div key={d.date} className="tarjeta" style={{ padding: 10 }}>
@@ -47,7 +49,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
                 <div className="rejilla">
                   {d.slots.filter((s) => s.free).map((s) => (
                     <label key={s.slot} className="chip fila" style={{ gap: 6, justifyContent: 'center' }}>
-                      <input type="radio" name="horario" value={s.slot} defaultChecked={s.slot === horario} required />{s.time}
+                      <input type="radio" name="horario" value={s.slot} defaultChecked={s.slot === horario} required />{timeIn(s.slot, tz)}
                     </label>
                   ))}
                 </div>

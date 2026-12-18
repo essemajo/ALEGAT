@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS appointments (
   id TEXT PRIMARY KEY,
   client_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   mode TEXT NOT NULL,
-  slot TEXT NOT NULL,               -- 'AAAA-MM-DD HH:MM' hora de Ciudad de México
+  slot TEXT NOT NULL,               -- 'AAAA-MM-DD HH:MM' en la zona de la agenda (AGENDA_ZONA)
   duration INTEGER NOT NULL,
   price_cents INTEGER NOT NULL,
   anonymous INTEGER NOT NULL DEFAULT 1,

@@ -5,7 +5,8 @@ export const PRICES = {
   min60: 50000,
 } as const;
 
-export const STATES_SERVED = ['Ciudad de México', 'Estado de México'] as const;
+export const STATES_SERVED = ['Sonora', 'Baja California', 'Baja California Sur'] as const;
+export const SERVED_TEXT = 'Sonora, Baja California (Tijuana) y Baja California Sur';
 export const ALL_STATES = [
   'Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas', 'Chihuahua',
   'Ciudad de México', 'Coahuila', 'Colima', 'Durango', 'Estado de México', 'Guanajuato', 'Guerrero',
@@ -15,7 +16,8 @@ export const ALL_STATES = [
 ] as const;
 
 export const SCHEDULE = {
-  timezone: 'America/Mexico_City',
+  // Zona horaria de la agenda de la abogada (sus horarios). Cada cliente ve la hora de su propio estado.
+  timezone: process.env.AGENDA_ZONA || 'America/Hermosillo',
   days: [1, 2, 3, 4, 5], // lunes a viernes
   hours: ['09:00', '10:00', '11:00', '12:00', '16:00', '17:00', '18:00'],
   dailyCap: 6, // [X] consultas al día: definir con la abogada

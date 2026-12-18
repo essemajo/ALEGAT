@@ -55,7 +55,7 @@ test('Stripe: firma del webhook', () => {
 });
 
 test('Stripe: tarjeta abre la página de pago con el precio de promoción y el webhook confirma', async () => {
-  const u = auth.createClient('c5511112222@prueba.mx', 'Ciudad de México', { marketing: false });
+  const u = auth.createClient('c5511112222@prueba.mx', 'Sonora', { marketing: false });
   const slot = cases.availability()[1].slots.find((s) => s.free)!.slot;
   const id = cases.createAppointment({ clientId: u.id, state: u.state, mode: 'video', slot, duration: 30, anonymous: true });
   const res = await cases.payAppointment(id, u.id, 'tarjeta', { successUrl: 'https://app/ok', cancelUrl: 'https://app/no' });
@@ -79,7 +79,7 @@ test('Stripe: tarjeta abre la página de pago con el precio de promoción y el w
 });
 
 test('Stripe: SPEI crea cliente anónimo; OXXO solo con un día de anticipación; reembolso que falla queda para hacerse a mano', async () => {
-  const u = auth.createClient('c5533334444@prueba.mx', 'Ciudad de México', { marketing: false });
+  const u = auth.createClient('c5533334444@prueba.mx', 'Sonora', { marketing: false });
   const hoy = cases.availability()[0].slots.find((s) => s.free && Date.parse(s.slot.replace(' ', 'T') + ':00-06:00') - Date.now() < 86400_000);
   if (hoy) {
     const idHoy = cases.createAppointment({ clientId: u.id, state: u.state, mode: 'chat', slot: hoy.slot, duration: 30, anonymous: true });

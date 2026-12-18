@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { appointmentsOn, clientLabel, clientsWithActivity, paymentsNeedingManualRefund, transfersToConfirm, upcomingForLawyer } from '@/lib/cases.ts';
 import { MODE_LABEL, money } from '@/lib/config.ts';
 import { all } from '@/lib/db.ts';
-import { mxParts } from '@/lib/schedule.ts';
+import { labelSlot, mxParts } from '@/lib/schedule.ts';
 import { requireLawyer } from '@/lib/session.ts';
 import { agregarConflicto, confirmarTransferencia, decidirConflicto, marcarDevuelto } from '../actions';
 import { ActionForm, Submit } from '@/components/forms';
@@ -23,7 +23,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
   const fila = (a: ReturnType<typeof appointmentsOn>[number]) => (
     <div key={a.id} className="fila" style={{ justifyContent: 'space-between' }}>
       <Link href={`/panel/expediente/${a.client_id}`} style={{ flex: 1 }}>
-        <div style={{ fontWeight: 600 }}>{a.label.split(' · ')[1]} · {clientLabel(a.client_id).alias}</div>
+        <div style={{ fontWeight: 600 }}>{labelSlot(a.slot).split(' · ')[1]} · {clientLabel(a.client_id).alias}</div>
         <div className="ayuda">{MODE_LABEL[a.mode]} · {a.duration} min{a.topic ? ` · ${a.topic.slice(0, 50)}` : ''}</div>
       </Link>
       {a.status === 'confirmada' ? <Link href={`/panel/consulta/${a.id}`} className="btn chico">Abrir</Link> : <StatusTag status={a.status} />}
@@ -45,7 +45,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
               const a = proximas.find((p) => p.id === id) ?? hoy.find((p) => p.id === id);
               return (
                 <div key={id}>
-                  <div style={{ fontWeight: 600 }}>{a ? `${a.label} · ${clientLabel(a.client_id).alias}` : 'Cita'}</div>
+                  <div style={{ fontWeight: 600 }}>{a ? `${labelSlot(a.slot)} · ${clientLabel(a.client_id).alias}` : 'Cita'}</div>
                   <div className="fila" style={{ marginTop: 8 }}>
                     <form action={decidirConflicto}><input type="hidden" name="cita" value={id} /><input type="hidden" name="decision" value="ok" /><button className="btn chico">No hay conflicto</button></form>
                     <form action={decidirConflicto}><input type="hidden" name="cita" value={id} /><input type="hidden" name="decision" value="conflicto" /><button className="btn chico peligro">Sí hay: cancelar y reembolsar</button></form>
@@ -92,7 +92,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
       )}
       <section className="tarjeta">
         <h2 className="etq">Próximas</h2>
-        <div className="lista">{proximas.length ? proximas.map((a) => <div key={a.id}>{fila(a)}<div className="ayuda">{a.label.split(' · ')[0]}</div></div>) : <p className="ayuda">Sin consultas agendadas.</p>}</div>
+        <div className="lista">{proximas.length ? proximas.map((a) => <div key={a.id}>{fila(a)}<div className="ayuda">{labelSlot(a.slot).split(' · ')[0]}</div></div>) : <p className="ayuda">Sin consultas agendadas.</p>}</div>
       </section>
       <section className="tarjeta">
         <h2 className="etq">Clientes con actividad</h2>

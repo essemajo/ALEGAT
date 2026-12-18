@@ -1,3 +1,4 @@
+import { labelSlot } from '@/lib/schedule.ts';
 import { notFound } from 'next/navigation';
 import { clientLabel, getAppointment } from '@/lib/cases.ts';
 import { video } from '@/lib/providers/video.ts';
@@ -11,7 +12,7 @@ export default async function SalaAbogada({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const a = getAppointment(id);
   if (!a || a.status !== 'confirmada') notFound();
-  const title = `${clientLabel(a.client_id).alias} · ${a.label}`;
+  const title = `${clientLabel(a.client_id).alias} · ${labelSlot(a.slot)}`;
   try {
     const room = await video().roomFor({ appointmentId: id, startsAt: a.startsAt, durationMin: a.duration, audioOnly: a.mode === 'llamada', userName: user.alias, isLawyer: true });
     if (room.kind === 'externa') return <ExternalRoom url={room.url} title={title} exitTo={`/panel/consulta/${id}`} />;
