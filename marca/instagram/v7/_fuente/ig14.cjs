@@ -132,29 +132,47 @@ const fondoD = {
   firmita: () => escena(sala('#F3E6F0', '#E9D3E4', '#B98A62') + `<rect x="0" y="960" width="${W}" height="60" fill="#946A47"/>` + papelMonstruo(600, 560, 1.05)),
   pension: () => escena(cieloCampo(['#F2A9B8', '#FCE1C8'], '#F7D07A')),
 };
-const estiloD = (k) => { const m = M[k]; const gente = m.despues; const n = gente.length; const w = n > 1 ? 240 : 380;
+const estiloD = (k, MM = M) => { const m = MM[k]; const gente = m.despues; const n = gente.length; const w = n > 1 ? 240 : 380;
   const xs = n > 1 ? gente.map((_, i) => 40 + i * 250) : [k === 'firmita' || k === 'caja' ? 110 : 350];
-  return `<div class="p">${fondoD[k]()}
+  return `<div class="p">${(fondoD[m.fondo || k])()}
   <div class="ab ph" style="left:50px;right:50px;top:56px;z-index:6;font-size:44px;line-height:1.15;color:#2A2420;background:#FFFDF6;padding:22px 30px;transform:rotate(-1.2deg);box-shadow:0 6px 0 rgba(0,0,0,.12);clip-path:polygon(0 4%,3% 0,20% 3%,40% 0,60% 4%,80% 0,100% 3%,99% 50%,100% 97%,80% 100%,60% 96%,40% 100%,20% 97%,0 100%,1% 50%)">${m.setup.toUpperCase()}</div>
   <div class="ab cv" style="left:50px;right:50px;top:${m.setup.length > 50 ? 330 : 270}px;z-index:6;font-size:${k === 'caja' ? 110 : 78}px;color:${k === 'cobrador' ? '#FFE9B0' : '#6B1E2E'};text-align:center;text-shadow:0 0 18px ${k === 'cobrador' ? '#18204A' : '#FFF6E8'},0 0 30px ${k === 'cobrador' ? '#18204A' : '#FFF6E8'}">${m.punch}</div>
-  ${gente.map(([p, o], i) => CH(xs[i], n > 1 ? 600 : (k === 'pension' ? 560 : 520), w, per(p, o))).join('')}
+  ${gente.map(([p, o, x, y, ww], i) => CH(x ?? xs[i], y ?? (n > 1 ? 600 : (k === 'pension' ? 560 : 520)), ww ?? w, per(p, o))).join('')}
   <div class="ab" style="left:60px;right:60px;bottom:74px;z-index:6;background:${cuadros('#D6283A', 12)};padding:14px;transform:rotate(.8deg);box-shadow:0 8px 0 rgba(0,0,0,.12)"><div class="cv" style="font-size:40px;line-height:1.12;color:#2A2420;background:#FFFDF6;padding:14px 22px">💡 ${m.dato}</div></div>
   <div class="ab ph" style="right:50px;bottom:${m.dato.length > 120 ? 330 : 290}px;z-index:7;font-size:30px;color:#fff;background:#6B1E2E;border-radius:40px;padding:10px 24px;transform:rotate(-4deg);box-shadow:4px 4px 0 #2A2420">${m.cta}</div>
   ${textura(.9)}${marca(k === 'cobrador' ? '#FFE9B0' : '#6B1E2E', 30)}</div>`; };
+
+
+// ===== v15: la monita como protagonista; los demás solo cuando la historia los necesita =====
+const MON = {
+  testamento: { fondo: 'testamento', cta: 'etiqueta a la tía 👀', setup: 'La tía: «¿Testamento? No hace falta, aquí todos nos llevamos bien»', punch: 'La monita, que ya vio mil intestados:', dato: M.testamento.dato,
+    despues: [['tia', { cara: 'feliz', izq: 'abajo', der: 'palma' }, 60, 640, 230], ['monita', { cara: 'sorbe', izq: 'cintura', der: 'cafe', fx: ['pregunta'] }, 380, 470, 420]] },
+  cobrador: { ...M.cobrador, punch: 'La monita, con el artículo 17 de la Constitución:' },
+  diciembre: { fondo: 'diciembre', cta: 'guárdalo para el 24 🎄', setup: 'Mamá y papá: «El 24 contigo y el 31 conmigo»', punch: 'La monita: «¿Y eso dónde quedó escrito?»', dato: M.diciembre.dato,
+    despues: [['monita', { cara: 'sospecha', izq: 'cruzado', der: 'cruzado' }, 430, 480, 420], ['nina', { cara: 'tierna', izq: 'abajo', der: 'abajo' }, 830, 740, 150]] },
+  caja: { fondo: 'caja', cta: 'etiqueta a tu abuela 📦', setup: 'Tu abuela guardando cada recibo en una caja de galletas desde 1987', punch: 'La monita: «Ella sabía.»', dato: M.caja.dato,
+    despues: [['monita', { cara: 'orgullo', izq: 'aplaude', der: 'aplaude', fx: ['chispas'] }, 50, 470, 400], ['abuela', { cara: 'feliz', izq: 'abajo', der: 'pulgar' }, 460, 720, 150]] },
+  firmita: { fondo: 'firmita', cta: 'guárdalo antes de firmar 📌', setup: 'Tú: «Nomás es una firmita, ¿no?»', punch: 'La monita viendo la letra chiquita:', dato: M.firmita.dato,
+    despues: [['monita', { cara: 'shock', izq: 'mejilla', der: 'lupa', fx: ['sudor'] }, 90, 480, 420]] },
+  pension: { fondo: 'pension', cta: 'compártelo con una mamá 🎀', setup: 'Te dicen: «Firma aquí y ya no te pido nada de pensión»', punch: 'La monita: «Alto. Ese derecho es de tus hijos.»', dato: M.pension.dato,
+    despues: [['monita', { cara: 'enojada', izq: 'cintura', der: 'alto', fx: ['enojo'] }, 330, 480, 420], ['bebe', { cara: 'tierna', izq: 'abajo', der: 'abajo' }, 780, 770, 140]] },
+};
+const PIEZAS15 = Object.keys(MON).map(k => [`monita-${k}`, estiloD(k, MON)]);
 
 const PIEZAS = [
   ['A-testamento', estiloA('testamento', '#FFD84D')], ['B-testamento', estiloB('testamento')], ['C-testamento', estiloC('testamento')], ['D-testamento', estiloD('testamento')],
   ['A-cobrador', estiloA('cobrador', '#8FD3F5')], ['B-cobrador', estiloB('cobrador')], ['C-cobrador', estiloC('cobrador')], ['D-cobrador', estiloD('cobrador')],
   ['D-diciembre', estiloD('diciembre')], ['D-caja-de-galletas', estiloD('caja')], ['D-firmita', estiloD('firmita')], ['D-pension', estiloD('pension')],
 ];
-module.exports = { PIEZAS };
+module.exports = { PIEZAS, PIEZAS15 };
 if (require.main === module) (async () => {
   require('fs').mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: W, height: H } });
-  for (const [n, html] of PIEZAS) {
-    if (process.argv[2] && !n.startsWith(process.argv[2])) continue;
+  const LISTA = process.argv[2] === 'v15' ? PIEZAS15 : PIEZAS; const DEST = process.argv[2] === 'v15' ? OUT.replace('v14', 'v15') : OUT; require('fs').mkdirSync(DEST, { recursive: true });
+  for (const [n, html] of LISTA) {
+    if (process.argv[2] && process.argv[2] !== 'v15' && !n.startsWith(process.argv[2])) continue;
     await p.setContent(`<html><head>${css}</head><body>${defs}${html}</body></html>`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250);
-    await p.screenshot({ path: `${OUT}${n}.png` }); console.log(n);
+    await p.screenshot({ path: `${DEST}${n}.png` }); console.log(n);
   }
   await b.close();
 })();
