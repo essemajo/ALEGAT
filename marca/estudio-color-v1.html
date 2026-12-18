@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Ampara · Estudio de color y diseño</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box} body{margin:0;background:#EFEAE0;font-family:Inter,sans-serif;color:#14181F}
+.w{width:1600px;padding:48px 56px}
+h1{font-family:'Cormorant Garamond',serif;font-size:56px;margin:0;color:#5A1A2A;font-weight:600}
+h2{font-family:'Cormorant Garamond',serif;font-size:34px;margin:0 0 4px;color:#5A1A2A;font-weight:600}
+.k{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#8A6A22;font-weight:700}
+.sub{color:#5A5346;font-size:16px;line-height:1.5;margin:6px 0 0;max-width:1000px}
+.sec{background:#fff;border-radius:20px;padding:28px 30px;margin-top:26px;box-shadow:0 8px 24px rgba(60,20,30,.07)}
+.g{display:grid;gap:18px}
+.sw{border-radius:14px;overflow:hidden;border:1px solid #E7E0D3}
+.sw .c{height:96px;display:flex;align-items:flex-end;padding:10px 12px;font-weight:700;font-size:13px}
+.sw .t{padding:12px 14px;font-size:13px;line-height:1.45;color:#3a352d}
+.sw b{display:block;font-size:15px;color:#14181F;margin-bottom:2px}
+.bar{display:flex;height:46px;border-radius:12px;overflow:hidden;margin-top:14px;font-size:12px;font-weight:700}
+.bar div{display:flex;align-items:center;justify-content:center}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td{padding:9px 10px;border-bottom:1px solid #EFEAE0;vertical-align:middle}
+.mu{display:inline-flex;align-items:center;justify-content:center;width:120px;height:34px;border-radius:8px;font-weight:700;font-size:13px}
+.ok{background:#E8EFE9;color:#2F5D46;font-weight:700;padding:3px 9px;border-radius:99px;font-size:12px}
+.mal{background:#FBE6E0;color:#B42318;font-weight:700;padding:3px 9px;border-radius:99px;font-size:12px}
+.reg{background:#F5EEDC;color:#5E4614;font-weight:700;padding:3px 9px;border-radius:99px;font-size:12px}
+.prob{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
+.prob>div{border-radius:14px;padding:16px;background:#FAF7F1;border:1px solid #EDE6D8;font-size:13.5px;line-height:1.5}
+.prob h4{margin:0 0 8px;font-size:15px}
+.ab{display:flex;gap:10px;align-items:center;margin-top:10px}
+/* teléfonos */
+.tel{width:300px;height:610px;border-radius:38px;padding:10px;background:#1b1b1b;box-shadow:0 20px 40px rgba(0,0,0,.18)}
+.pan{width:100%;height:100%;border-radius:30px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.he{padding:28px 18px 20px;border-radius:0 0 22px 22px}
+.he .s{font-size:12px} .he .n{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;margin-top:2px}
+.bol{margin:14px 14px 0;border-radius:18px;padding:14px}
+.bol .l{font-size:9.5px;letter-spacing:2px;font-weight:700}
+.bol .f{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;margin-top:6px}
+.rel{display:flex;gap:6px;margin-top:10px}
+.rel div{flex:1;text-align:center;border-radius:9px;padding:5px 0;font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700}
+.rel small{display:block;font-family:Inter;font-size:8px;letter-spacing:1px;opacity:.75;font-weight:600}
+.car{margin:12px 14px 0;border-radius:14px;padding:12px}
+.car .e{font-size:9.5px;letter-spacing:1.5px;font-weight:700;text-transform:uppercase}
+.pp{display:flex;justify-content:space-between;margin-top:10px;font-size:9px;font-weight:600;text-align:center}
+.pp i{display:flex;width:22px;height:22px;border-radius:50%;margin:0 auto 4px;align-items:center;justify-content:center;font-style:normal;font-size:10px}
+.chips{display:flex;gap:6px;margin:12px 14px 0;flex-wrap:wrap}
+.chips span{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:99px}
+.bt{margin:auto 14px 14px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.dir{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:20px}
+.dir .ti{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;margin:16px 0 4px}
+.dir p{font-size:13.5px;line-height:1.55;color:#3a352d;margin:0}
+.pal{display:flex;gap:6px;margin-top:10px}
+.pal span{width:38px;height:38px;border-radius:10px;border:1px solid rgba(0,0,0,.08)}
+.rec{position:absolute;margin-top:-10px;background:#5A1A2A;color:#F3E3B5;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:5px 12px;border-radius:99px}
+.tipo{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:22px;margin-top:16px}
+.tipo>div{background:#FAF7F1;border-radius:14px;padding:18px;border:1px solid #EDE6D8}
+.nota{font-size:12px;color:#5A5346;margin-top:18px}
+</style></head><body><div class="w">
+
+<div class="k">Ampara · estudio de diseño</div>
+<h1>Color, legibilidad y emoción</h1>
+<p class="sub">Quien abre Ampara casi siempre llega preocupado: un despido, un divorcio, una renta que no le regresan. El diseño tiene que transmitir <b>autoridad sin intimidar</b> y <b>calma sin verse barato</b>. Revisé cada color con las pautas internacionales de legibilidad (WCAG 2.2), su efecto emocional y cómo lo ven personas con daltonismo.</p>
+
+<div class="sec">
+  <div class="k">1 · Qué comunica cada color hoy</div>
+  <div class="g" style="grid-template-columns:repeat(5,1fr);margin-top:14px">
+    <div class="sw"><div class="c" style="background:#5A1A2A;color:#fff">Vino #5A1A2A</div><div class="t"><b>Autoridad cálida</b>Toga, sellos y pastas de libros de leyes. Serio pero humano: menos frío que el azul que usan casi todos los despachos. <i>Es tu sello distintivo.</i></div></div>
+    <div class="sw"><div class="c" style="background:linear-gradient(135deg,#DDBE6E,#B8933F);color:#2B0A13">Oro #B8933F</div><div class="t"><b>Valor y prestigio</b>Da sensación de calidad. <i>Riesgo:</i> en exceso se lee como “caro” o “no es para mí”. Usarlo como acento, nunca como fondo grande.</div></div>
+    <div class="sw"><div class="c" style="background:#F6F3EC;color:#14181F">Marfil #F6F3EC</div><div class="t"><b>Papel, calma</b>Recuerda un documento. Cansa menos la vista que el blanco puro y se siente más cercano.</div></div>
+    <div class="sw"><div class="c" style="background:#14181F;color:#fff">Tinta #14181F</div><div class="t"><b>Claridad</b>Casi negro con un toque azul. Máxima lectura (16:1) sin la dureza del negro puro.</div></div>
+    <div class="sw"><div class="c" style="background:#4F6F5A;color:#fff">Salvia #4F6F5A <span style="font-weight:500;margin-left:6px">(propuesta)</span></div><div class="t"><b>Alivio, “todo va bien”</b>El verde es el color que el cerebro asocia con seguridad y avance. Hoy casi no aparece; serviría para confirmar pagos, pasos hechos y resúmenes.</div></div>
+  </div>
+  <div class="k" style="margin-top:22px">Proporción recomendada (regla 60-30-10)</div>
+  <div class="bar"><div style="flex:60;background:#F6F3EC;color:#5A5346">60% marfil y blanco: calma</div><div style="flex:25;background:#5A1A2A;color:#fff">25% vino: marca y acción</div><div style="flex:8;background:#4F6F5A;color:#fff">8% salvia</div><div style="flex:7;background:#C9A24F;color:#2B0A13">7% oro</div></div>
+</div>
+
+<div class="sec">
+  <div class="k">2 · Prueba de legibilidad (contraste WCAG)</div>
+  <p class="sub" style="font-size:14px">Mínimo para texto normal: 4.5 · texto grande e íconos: 3.0 · ideal: 7. Lo que falla no se lee bien al sol, con brillo bajo o con vista cansada.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:6px">
+  <table>
+    <tr><td><span class="mu" style="background:#F6F3EC;color:#14181F;border:1px solid #E4DED1">Texto</span></td><td>Texto principal sobre marfil</td><td><b>16.1</b></td><td><span class="ok">Excelente</span></td></tr>
+    <tr><td><span class="mu" style="background:#5A1A2A;color:#fff">Botón</span></td><td>Botón vino con letra blanca</td><td><b>13.0</b></td><td><span class="ok">Excelente</span></td></tr>
+    <tr><td><span class="mu" style="background:#DDBE6E;color:#2B0A13">Empezar</span></td><td>Botón dorado</td><td><b>6.3–10</b></td><td><span class="ok">Bien</span></td></tr>
+    <tr><td><span class="mu" style="background:#5A1A2A;color:#D8B868">DESDE 1841</span></td><td>Oro sobre vino</td><td><b>6.8</b></td><td><span class="ok">Bien</span></td></tr>
+    <tr><td><span class="mu" style="background:#F6F3EC;color:#625B4E;border:1px solid #E4DED1">Ayuda</span></td><td>Texto de ayuda gris</td><td><b>6.1</b></td><td><span class="ok">Bien</span></td></tr>
+  </table>
+  <table>
+    <tr><td><span class="mu" style="background:#F6F3EC;color:#A8832F;border:1px solid #E4DED1">Oro chico</span></td><td>Oro #A8832F en texto pequeño</td><td><b>3.2</b></td><td><span class="reg">Solo íconos</span></td></tr>
+    <tr><td><span class="mu" style="background:#fff;color:#DDD5C6;border:1px solid #E4DED1">★★★★★</span></td><td>Estrellas vacías para calificar</td><td><b>1.5</b></td><td><span class="mal">Falla</span></td></tr>
+    <tr><td><span class="mu" style="background:#5A1A2A;color:#7A2230">Error</span></td><td>Rojo de error vs. vino de marca</td><td><b>1.3</b></td><td><span class="mal">Se confunden</span></td></tr>
+    <tr><td><span class="mu" style="background:#3E1220;color:#5A3640">Anillo</span></td><td>Parte vacía del anillo de espera</td><td><b>1.6</b></td><td><span class="reg">Mejorable</span></td></tr>
+    <tr><td><span class="mu" style="background:#F6F3EC;color:#14181F;font-size:10px">12.5 px</span></td><td>Letra de ayuda (12.5 px)</td><td><b>—</b></td><td><span class="reg">Chica para 40+</span></td></tr>
+  </table>
+  </div>
+  <div class="prob">
+    <div><h4>① El error parece “marca”</h4>El rojo de error (#7A2230) es casi igual al vino. Un aviso de “pago rechazado” se ve como decoración.<div class="ab"><span class="mu" style="width:auto;padding:0 10px;background:#FBE6E0;color:#B42318">⚠ Rojo #B42318 + ícono</span></div></div>
+    <div><h4>② Estrellas invisibles</h4>Las estrellas vacías casi no se ven: la gente no nota que puede calificar.<div class="ab"><span style="color:#9C9079;font-size:22px">☆☆☆</span><span style="color:#B8933F;font-size:22px">★★</span> <span class="ok">3.1</span></div></div>
+    <div><h4>③ Letra chica</h4>Mucha ayuda va en 12.5 px. Tus clientes pueden tener 50+ años y leer con el celular lejos.<div class="ab"><span style="font-size:14px">Subir a <b>14 px</b>, y mínimo <b>16 px</b> en campos</span></div></div>
+    <div><h4>④ Oro como texto</h4>El oro claro se lee bien sobre vino, pero no sobre blanco. En fondo claro usar oro oscuro.<div class="ab"><span class="mu" style="width:auto;padding:0 10px;background:#fff;color:#8A6A22;border:1px solid #EDE6D8">Oro texto #8A6A22 · 5.0</span></div></div>
+  </div>
+  <p class="nota">Daltonismo (1 de cada 12 hombres): los estados “Confirmada / Falta pagar / Cancelada” ya llevan texto, así que no dependen solo del color. ✔</p>
+</div>
+
+<div class="sec">
+  <div class="k">3 · Tipografía</div>
+  <div class="tipo">
+    <div><div class="k">Títulos · Cormorant Garamond</div><div style="font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:600;color:#5A1A2A;line-height:1.1;margin-top:8px">Tu abogada, a un toque.</div><p style="font-size:13.5px;line-height:1.5;margin:10px 0 0">Elegante y de tradición legal. <b>Regla:</b> solo de 20 px para arriba; en chico sus trazos finos se pierden en pantallas baratas.</p></div>
+    <div><div class="k">Texto · Inter</div><div style="font-size:16px;line-height:1.55;margin-top:8px">Cuéntale lo que te preocupa y sal de tu consulta sabiendo qué hacer.</div><p style="font-size:13.5px;line-height:1.5;margin:10px 0 0">Hecha para pantallas. Cuerpo 16 px, ayuda 14 px, nunca menos de 12 px.</p></div>
+    <div><div class="k">Logo · Cinzel</div><div style="font-family:Cinzel,serif;font-size:30px;letter-spacing:6px;color:#5A1A2A;margin-top:12px">AMPARA</div><p style="font-size:13.5px;line-height:1.5;margin:10px 0 0">Letras romanas grabadas en piedra. <b>Solo para el nombre</b>, para que siga siendo especial.</p></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="k">4 · Tres direcciones posibles</div>
+  <div class="dir">
+
+  <div>
+    <div class="tel"><div class="pan" style="background:#F6F3EC">
+      <div class="he" style="background:linear-gradient(165deg,#6E2436,#35101A);color:#fff"><div class="s" style="color:#D8B868">Buenas tardes,</div><div class="n">Mariana</div></div>
+      <div class="bol" style="background:linear-gradient(150deg,#6E2436,#3B0F1A);color:#fff"><div class="l" style="color:#D8B868">PRÓXIMA CONSULTA</div><div class="f">Vie 18 dic · 10:00</div><div class="rel"><div style="background:rgba(255,255,255,.1)">02<small>HORAS</small></div><div style="background:rgba(255,255,255,.1)">14<small>MIN</small></div><div style="background:rgba(255,255,255,.1)">36<small>SEG</small></div></div></div>
+      <div class="car" style="background:#fff"><div class="e" style="color:#6B6250">Avance</div><div class="pp"><div><i style="background:#5A1A2A;color:#fff">✓</i>Agendada</div><div><i style="background:#5A1A2A;color:#fff">✓</i>Pagada</div><div style="color:#8E6E28"><i style="border:2px solid #B8933F;background:#FBF4E2">3</i>Consulta</div><div style="color:#625B4E"><i style="border:2px solid #DDD5C6">4</i>Resumen</div></div></div>
+      <div class="chips"><span style="background:#E6EDE5;color:#2F5D46">Confirmada</span><span style="background:#F5EEDC;color:#5E4614">Falta pagar</span><span style="background:#F2E4E4;color:#7A2230">Cancelada</span></div>
+      <div class="bt" style="background:linear-gradient(180deg,#DDBE6E,#B8933F);color:#2B0A13">Agendar mi consulta</div>
+    </div></div>
+    <div class="ti">A · Notaría cálida <span style="font-size:16px;color:#625B4E">(la actual, pulida)</span></div>
+    <div class="pal"><span style="background:#5A1A2A"></span><span style="background:#B8933F"></span><span style="background:#F6F3EC"></span><span style="background:#14181F"></span><span style="background:#7A2230"></span></div>
+    <p style="margin-top:10px">Mantiene todo y solo corrige los 4 problemas de legibilidad. <b>Pro:</b> cero riesgo, ya se ve premium. <b>Contra:</b> mucho vino y oro puede sentirse “de lujo” para alguien con pocos recursos.</p>
+  </div>
+
+  <div>
+    <span class="rec">RECOMENDADA</span>
+    <div class="tel"><div class="pan" style="background:#F7F4EE">
+      <div class="he" style="background:linear-gradient(165deg,#6A2232,#3A0F1B);color:#fff"><div class="s" style="color:#E2C77F">Buenas tardes,</div><div class="n">Mariana</div></div>
+      <div class="bol" style="background:#fff;color:#14181F;box-shadow:0 8px 20px rgba(60,20,30,.10);border-top:4px solid #6A2232"><div class="l" style="color:#8A6A22">PRÓXIMA CONSULTA</div><div class="f" style="color:#5A1A2A">Vie 18 dic · 10:00</div><div class="rel"><div style="background:#F3EEE4;color:#5A1A2A">02<small>HORAS</small></div><div style="background:#F3EEE4;color:#5A1A2A">14<small>MIN</small></div><div style="background:#F3EEE4;color:#5A1A2A">36<small>SEG</small></div></div></div>
+      <div class="car" style="background:#fff"><div class="e" style="color:#5A5346">Avance</div><div class="pp"><div><i style="background:#4F6F5A;color:#fff">✓</i>Agendada</div><div><i style="background:#4F6F5A;color:#fff">✓</i>Pagada</div><div style="color:#5A1A2A"><i style="border:2px solid #5A1A2A;background:#F4E7EA">3</i>Consulta</div><div style="color:#5A5346"><i style="border:2px solid #B5AA94">4</i>Resumen</div></div></div>
+      <div class="chips"><span style="background:#E8EFE9;color:#3E5C48">✓ Confirmada</span><span style="background:#F5EEDC;color:#5E4614">● Falta pagar</span><span style="background:#FBE6E0;color:#B42318">⚠ Cancelada</span></div>
+      <div class="bt" style="background:#5A1A2A;color:#fff;box-shadow:inset 0 -3px 0 #C9A24F">Agendar mi consulta</div>
+    </div></div>
+    <div class="ti">B · Vino y salvia</div>
+    <div class="pal"><span style="background:#5A1A2A"></span><span style="background:#4F6F5A"></span><span style="background:#C9A24F"></span><span style="background:#F7F4EE"></span><span style="background:#B42318"></span></div>
+    <p style="margin-top:10px">El vino se queda como marca y acción; el <b>verde salvia</b> marca lo que ya salió bien (pago, pasos, resumen) y el oro baja a detalle fino. <b>Pro:</b> más tranquilizante y accesible; las buenas noticias se sienten buenas. <b>Contra:</b> un poco menos “lujo”.</p>
+  </div>
+
+  <div>
+    <div class="tel"><div class="pan" style="background:#1C0B11;color:#F3ECE0">
+      <div class="he" style="background:linear-gradient(165deg,#3A1420,#1C0B11);color:#F3ECE0;border-bottom:1px solid #3A2228"><div class="s" style="color:#D8B868">Buenas noches,</div><div class="n">Mariana</div></div>
+      <div class="bol" style="background:#2A121A;border:1px solid #4A2630"><div class="l" style="color:#D8B868">PRÓXIMA CONSULTA</div><div class="f">Vie 18 dic · 10:00</div><div class="rel"><div style="background:#3A1A24">09<small>HORAS</small></div><div style="background:#3A1A24">14<small>MIN</small></div><div style="background:#3A1A24">36<small>SEG</small></div></div></div>
+      <div class="car" style="background:#2A121A;border:1px solid #4A2630"><div class="e" style="color:#BFAFA6">Avance</div><div class="pp"><div><i style="background:#7FA38A;color:#1C0B11">✓</i>Agendada</div><div><i style="background:#7FA38A;color:#1C0B11">✓</i>Pagada</div><div style="color:#D8B868"><i style="border:2px solid #D8B868">3</i>Consulta</div><div style="color:#BFAFA6"><i style="border:2px solid #6A5058">4</i>Resumen</div></div></div>
+      <div class="chips"><span style="background:#22382B;color:#A9CDB3">✓ Confirmada</span><span style="background:#3A2E14;color:#E8CF8A">● Falta pagar</span><span style="background:#3E1714;color:#F4A493">⚠ Cancelada</span></div>
+      <div class="bt" style="background:linear-gradient(180deg,#DDBE6E,#B8933F);color:#1C0B11">Agendar mi consulta</div>
+    </div></div>
+    <div class="ti">C · Modo noche <span style="font-size:16px;color:#625B4E">(se suma a A o B)</span></div>
+    <div class="pal"><span style="background:#1C0B11"></span><span style="background:#2A121A"></span><span style="background:#D8B868"></span><span style="background:#F3ECE0"></span><span style="background:#7FA38A"></span></div>
+    <p style="margin-top:10px">Mucha gente busca ayuda legal de noche, sin poder dormir. Se activa solo si el celular está en modo oscuro. <b>Pro:</b> no deslumbra, se ve muy elegante y discreto. <b>Contra:</b> más trabajo de mantenimiento.</p>
+  </div>
+  </div>
+</div>
+
+<div class="sec" style="background:#5A1A2A;color:#fff">
+  <div class="k" style="color:#E2C77F">Mi recomendación</div>
+  <p style="font-size:17px;line-height:1.6;margin:10px 0 0;max-width:1250px"><b>B · Vino y salvia + C · Modo noche.</b> Corrige los 4 problemas de legibilidad, deja el oro como joya (logo, sellos, detalles) y usa verde para las buenas noticias. Así la app sigue viéndose como un despacho serio, pero se siente <b>accesible y tranquilizadora</b>, que es lo que tu cliente necesita cuando llega con miedo.</p>
+</div>
+<p class="nota">Contrastes medidos con la fórmula WCAG 2.2. Nombres y horarios de los teléfonos son de ejemplo.</p>
+</div></body></html>
