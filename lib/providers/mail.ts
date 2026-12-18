@@ -19,10 +19,10 @@ const testProvider: MailProvider = {
 };
 
 function from() {
-  // Ej.: "Alegato <codigos@alegato.mx>". El dominio debe estar verificado en el proveedor.
+  // Ej.: "Ampara <codigos@amparaapp.mx>". El dominio debe estar verificado en el proveedor.
   const raw = need('MAIL_FROM');
   const m = raw.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
-  return m ? { name: m[1] || 'Alegato', email: m[2] } : { name: 'Alegato', email: raw.trim() };
+  return m ? { name: m[1] || 'Ampara', email: m[2] } : { name: 'Ampara', email: raw.trim() };
 }
 
 // Brevo (antes Sendinblue): panel en español y plan gratuito con un límite diario de correos.
@@ -66,16 +66,16 @@ export function isTestMode(): boolean {
 }
 
 export function codeEmail(to: string, code: string): Mail {
-  const text = `Tu código para entrar a Alegato es ${code}.\n\nVence en 5 minutos. No lo compartas con nadie: nadie de Alegato te lo va a pedir.\n\nSi tú no lo pediste, ignora este correo.`;
+  const text = `Tu código para entrar a Ampara es ${code}.\n\nVence en 5 minutos. No lo compartas con nadie: nadie de Ampara te lo va a pedir.\n\nSi tú no lo pediste, ignora este correo.`;
   const html = `<!doctype html><html lang="es"><body style="margin:0;background:#F6F3EC;font-family:Arial,Helvetica,sans-serif;color:#14181F">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" style="max-width:440px;background:#fff;border:1px solid #E4DED1;border-radius:6px" cellpadding="0" cellspacing="0">
-<tr><td style="background:#5A1A2A;color:#fff;padding:18px 22px;border-bottom:3px solid #A8832F;font-family:Georgia,serif;font-size:22px">Alegato</td></tr>
+<tr><td style="background:#5A1A2A;color:#fff;padding:18px 22px;border-bottom:3px solid #A8832F;font-family:Georgia,serif;font-size:22px">Ampara</td></tr>
 <tr><td style="padding:22px">
 <p style="margin:0 0 12px;font-size:15px">Tu código para entrar es:</p>
 <p style="margin:0 0 16px;font-size:34px;letter-spacing:8px;font-weight:bold;color:#5A1A2A">${code}</p>
-<p style="margin:0 0 8px;font-size:13px;color:#625B4E">Vence en 5 minutos. No lo compartas con nadie: nadie de Alegato te lo va a pedir.</p>
+<p style="margin:0 0 8px;font-size:13px;color:#625B4E">Vence en 5 minutos. No lo compartas con nadie: nadie de Ampara te lo va a pedir.</p>
 <p style="margin:0;font-size:13px;color:#625B4E">Si tú no lo pediste, ignora este correo.</p>
 </td></tr></table></td></tr></table></body></html>`;
-  return { to, subject: `${code} es tu código de Alegato`, text, html };
+  return { to, subject: `${code} es tu código de Ampara`, text, html };
 }

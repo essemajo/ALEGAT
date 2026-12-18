@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import { readSession } from '@/lib/auth.ts';
 import { money, PRICES } from '@/lib/config.ts';
 import { CLIENT_COOKIE, rawCookie } from '@/lib/session.ts';
-import { Icon, I, TestBanner } from '@/components/ui';
+import { TestBanner } from '@/components/ui';
+import { Marca, Nombre } from '@/components/logo';
 
 export default async function Bienvenida() {
   const s = readSession(await rawCookie(CLIENT_COOKIE), Date.now(), false);
@@ -18,8 +19,9 @@ export default async function Bienvenida() {
     <main className="app">
       <TestBanner />
       <section className="hero" style={{ paddingTop: 36, paddingBottom: 28 }}>
-        <div className="fila" style={{ gap: 10 }}><Icon d={I.scale} size={28} /><span className="serif" style={{ fontSize: 24, letterSpacing: 1 }}>Alegato</span></div>
+        <div className="fila" style={{ gap: 12 }}><Marca size={64} letra="#FFFFFF" oro="#D8B868" fondo="#5A1A2A" /><Nombre size={27} color="#fff" /></div>
         <h1 style={{ fontSize: 36 }}>Consulta legal con una abogada verificada</h1>
+        <p style={{ margin: '8px 0 0', color: '#D8B868', fontSize: 13, letterSpacing: 1 }}>Desde 1841, México protege a su gente. Hoy, desde tu celular.</p>
         <p style={{ margin: '12px 0 0', opacity: 0.9, lineHeight: 1.5 }}>Primera consulta de 30 minutos por {money(PRICES.firstConsult)}. Sin dar tu nombre si no quieres.</p>
       </section>
       <div className="cuerpo">

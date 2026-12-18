@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Ampara · A con balanza · versión 2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:wght@500;600&family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Marcellus&family=Inter:wght@500;600&display=swap">
+<style>
+  :root { --vino:#5A1A2A; --osc:#3B0F1A; --oro:#A8832F; --oroc:#D8B868; --marfil:#F6F3EC; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#EAE5DA; font-family:Inter,sans-serif; color:#14181F; padding:40px; width:1280px; }
+  h1 { font-family:'Cinzel',serif; font-weight:600; font-size:30px; letter-spacing:4px; margin:0 0 4px; color:var(--vino); }
+  .sub { color:#625B4E; margin:0 0 26px; font-size:15px; }
+  .hero { display:grid; grid-template-columns:1fr 1fr; border-radius:10px; overflow:hidden; margin-bottom:26px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .hero > div { height:380px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:18px; }
+  .claro { background:var(--marfil); } .oscuro { background:radial-gradient(circle at 50% 40%, #6A2235, #4A1422 70%); }
+  .nota { font-size:12px; letter-spacing:2px; text-transform:uppercase; font-weight:600; }
+  .claro .nota { color:#8A8170; } .oscuro .nota { color:#D8B868; opacity:.8; }
+  h2 { font-size:13px; letter-spacing:2px; text-transform:uppercase; color:#6B6250; margin:0 0 12px; }
+  .tipos { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:26px; }
+  .tipo { background:#fff; border:1px solid #E4DED1; border-radius:8px; overflow:hidden; }
+  .tipo.reco { outline:2px solid var(--oro); }
+  .tipo .muestra { height:170px; display:flex; align-items:center; justify-content:center; gap:18px; background:var(--marfil); }
+  .tipo .muestra.o { background:var(--vino); }
+  .tipo .pie { padding:10px 16px; font-size:13px; display:flex; justify-content:space-between; gap:10px; border-top:1px solid #EFEBE2; }
+  .tipo .pie b { white-space:nowrap; } .tipo .pie span { color:#625B4E; text-align:right; }
+  .lema { font-family:Inter,sans-serif; font-size:10px; letter-spacing:3.6px; font-weight:600; color:var(--oro); text-transform:uppercase; display:flex; align-items:center; gap:8px; }
+  .lema::before, .lema::after { content:''; height:1px; width:18px; background:currentColor; opacity:.7; }
+  .o .lema { color:var(--oroc); }
+  .w-cinzel { font-family:'Cinzel',serif; font-weight:600; letter-spacing:.16em; color:var(--vino); line-height:1; }
+  .w-playfair { font-family:'Playfair Display',serif; font-weight:600; color:var(--vino); line-height:1; }
+  .w-bodoni { font-family:'Bodoni Moda',serif; font-weight:500; color:var(--vino); line-height:1; letter-spacing:.02em; }
+  .w-marcellus { font-family:'Marcellus',serif; color:var(--vino); letter-spacing:.12em; line-height:1; }
+  .o [class^='w-'] { color:#fff; }
+  .iconos { display:flex; gap:28px; align-items:flex-end; background:#fff; border:1px solid #E4DED1; border-radius:8px; padding:22px 26px; }
+  .app { border-radius:22.5%; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(0,0,0,.18); }
+  .cap { font-size:12px; color:#625B4E; text-align:center; margin-top:8px; }
+  .detalle { font-size:13.5px; line-height:1.6; color:#3d3a33; background:#fff; border:1px solid #E4DED1; border-radius:8px; padding:16px 20px; margin-top:22px; }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <!-- A romana (trazo grueso a la derecha, fino a la izquierda, como en las inscripciones romanas) con balanza -->
+  <symbol id="a" viewBox="0 0 120 120">
+    <mask id="grabado" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+      <rect width="120" height="120" fill="#fff"/>
+      <path d="M63 23 L84.6 94" stroke="#000" stroke-width="0.7" stroke-linecap="round"/>
+    </mask>
+    <!-- remate superior -->
+    <rect x="57.4" y="13.2" width="6.8" height="0.9" rx="0.3" fill="var(--l,#5A1A2A)"/>
+    <!-- pierna fina con su remate -->
+    <path d="M58.2 14 L60.6 14 L31.61 97.5 Q30.9 101.5 35.5 101.5 L39.5 101.5 L39.5 103.5 L19.5 103.5 L19.5 101.5 L24 101.5 Q28.6 101.5 29.21 97.5 Z" fill="var(--l,#5A1A2A)"/>
+    <!-- pierna gruesa con línea grabada -->
+    <path mask="url(#grabado)" d="M58.2 14 L63 14 L90.35 97.5 Q91.2 101.5 96 101.5 L101 101.5 L101 103.5 L74 103.5 L74 101.5 L76.5 101.5 Q80 101.5 80.56 97.5 Z" fill="var(--l,#5A1A2A)"/>
+    <!-- fiel: rombo con aguja -->
+    <path d="M60.6 4.4 L62.8 7.6 L60.6 10.8 L58.4 7.6 Z" fill="var(--g,#A8832F)"/>
+    <circle cx="60.6" cy="2.6" r="0.9" fill="var(--g,#A8832F)"/>
+    <path d="M60.6 10.8 V13.2" stroke="var(--g,#A8832F)" stroke-width="0.5"/>
+    <!-- brazo de la balanza -->
+    <rect x="12" y="59.3" width="96" height="1.5" rx="0.75" fill="var(--g,#A8832F)"/>
+    <circle cx="11.6" cy="60.05" r="1.5" fill="var(--g,#A8832F)"/><circle cx="108.4" cy="60.05" r="1.5" fill="var(--g,#A8832F)"/>
+    <path d="M60 57.4 L62.6 60.05 L60 62.7 L57.4 60.05 Z" fill="var(--g,#A8832F)"/>
+    <!-- argollas -->
+    <circle cx="17" cy="62.6" r="1.3" fill="none" stroke="var(--g,#A8832F)" stroke-width="0.6"/>
+    <circle cx="103" cy="62.6" r="1.3" fill="none" stroke="var(--g,#A8832F)" stroke-width="0.6"/>
+    <path d="M17 60.8 V61.3 M103 60.8 V61.3" stroke="var(--g,#A8832F)" stroke-width="0.6"/>
+    <!-- cadenas finas -->
+    <path d="M17 63.9 L7.4 81 M17 63.9 L17 81 M17 63.9 L26.6 81 M103 63.9 L93.4 81 M103 63.9 L103 81 M103 63.9 L112.6 81" stroke="var(--g,#A8832F)" stroke-width="0.5" fill="none"/>
+    <!-- platillos con borde -->
+    <path d="M5.6 81 H28.4" stroke="var(--g,#A8832F)" stroke-width="0.9" stroke-linecap="round"/>
+    <path d="M7 81.9 Q8 88.8 17 89.1 Q26 88.8 27 81.9 Z" fill="var(--g,#A8832F)"/>
+    <path d="M91.6 81 H114.4" stroke="var(--g,#A8832F)" stroke-width="0.9" stroke-linecap="round"/>
+    <path d="M93 81.9 Q94 88.8 103 89.1 Q112 88.8 113 81.9 Z" fill="var(--g,#A8832F)"/>
+  </symbol>
+</defs></svg>
+
+<h1>Ampara · la A con balanza</h1>
+<p class="sub">Versión 3, trazo fino: la «A» dibujada como en las inscripciones del derecho romano, y cuatro letras para el nombre.</p>
+
+<div class="hero">
+  <div class="claro">
+    <svg width="230" height="230"><use href="#a"/></svg>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div class="w-cinzel" style="font-size:46px">Ampara</div><div class="lema">Consulta legal</div></div>
+  </div>
+  <div class="oscuro">
+    <svg width="230" height="230" style="--l:#FFFFFF;--g:#D8B868"><use href="#a"/></svg>
+    <div class="o" style="display:flex;flex-direction:column;align-items:center;gap:10px"><div class="w-cinzel" style="font-size:46px;color:#fff">Ampara</div><div class="lema">Desde 1841</div></div>
+  </div>
+</div>
+
+<h2>Elige la letra del nombre</h2>
+<div class="tipos">
+  <div class="tipo reco">
+    <div class="muestra"><svg width="96" height="96"><use href="#a"/></svg><div style="display:flex;flex-direction:column;gap:9px"><div class="w-cinzel" style="font-size:44px">Ampara</div><div class="lema">Consulta legal</div></div></div>
+    <div class="pie"><b>A · Romana (Cinzel) — recomendada</b><span>Inspirada en las inscripciones de Roma, donde nació el derecho escrito. Combina con la «A» del logo.</span></div>
+  </div>
+  <div class="tipo">
+    <div class="muestra"><svg width="96" height="96"><use href="#a"/></svg><div style="display:flex;flex-direction:column;gap:9px"><div class="w-bodoni" style="font-size:52px">Ampara</div><div class="lema">Consulta legal</div></div></div>
+    <div class="pie"><b>B · Clásica de lujo (Bodoni)</b><span>Contraste muy marcado, estilo editorial y de alta gama.</span></div>
+  </div>
+  <div class="tipo">
+    <div class="muestra"><svg width="96" height="96"><use href="#a"/></svg><div style="display:flex;flex-direction:column;gap:9px"><div class="w-playfair" style="font-size:50px">Ampara</div><div class="lema">Consulta legal</div></div></div>
+    <div class="pie"><b>C · Elegante y cálida (Playfair)</b><span>Formal pero cercana; se lee muy bien en pantallas.</span></div>
+  </div>
+  <div class="tipo">
+    <div class="muestra"><svg width="96" height="96"><use href="#a"/></svg><div style="display:flex;flex-direction:column;gap:9px"><div class="w-marcellus" style="font-size:44px">AMPARA</div><div class="lema">Consulta legal</div></div></div>
+    <div class="pie"><b>D · Monumental (Marcellus)</b><span>Todo en mayúsculas, sobria, como grabada en piedra.</span></div>
+  </div>
+</div>
+
+<h2>Ícono de la app</h2>
+<div class="iconos">
+  <div><div class="app" style="width:120px;height:120px;background:linear-gradient(160deg,#6A2235,#4A1422)"><svg width="92" height="92" style="--l:#fff;--g:#D8B868"><use href="#a"/></svg></div><div class="cap">Vino</div></div>
+  <div><div class="app" style="width:120px;height:120px;background:#F6F3EC"><svg width="92" height="92"><use href="#a"/></svg></div><div class="cap">Marfil</div></div>
+  <div><div class="app" style="width:60px;height:60px;background:linear-gradient(160deg,#6A2235,#4A1422)"><svg width="46" height="46" style="--l:#fff;--g:#D8B868"><use href="#a"/></svg></div><div class="cap">Tamaño real<br>en el celular</div></div>
+  <div><div class="app" style="width:32px;height:32px;border-radius:7px;background:#5A1A2A"><svg width="26" height="26" style="--l:#fff;--g:#D8B868"><use href="#a"/></svg></div><div class="cap">Pestaña del<br>navegador</div></div>
+</div>
+
+<div class="detalle"><b>Qué cambió:</b> la «A» tiene trazo grueso a la derecha y fino a la izquierda, con remates curvos en los pies, como las letras grabadas en piedra del derecho romano. El fiel de la balanza es un rombo dorado en la punta, el brazo de la balanza forma el travesaño de la «A», y los platillos cuelgan de cadenas finas, en equilibrio.</div>
+</body></html>

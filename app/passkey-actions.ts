@@ -8,7 +8,7 @@ import { authenticationOptions, deletePasskey, finishAuthentication, finishRegis
 import { CLIENT_COOKIE, device, rawCookie, requireClient, setSessionCookie } from '@/lib/session.ts';
 
 type Result<T = undefined> = { ok: true; data?: T } | { ok: false; error: string };
-const CHALLENGE_COOKIE = 'alegato_w';
+const CHALLENGE_COOKIE = 'ampara_w';
 
 // El «dominio» de las llaves: el de la app. Las llaves solo funcionan en ese dominio.
 async function rp(): Promise<RP> {
@@ -17,7 +17,7 @@ async function rp(): Promise<RP> {
     const h = await headers();
     origin = `${h.get('x-forwarded-proto') ?? 'http'}://${h.get('x-forwarded-host') ?? h.get('host')}`;
   }
-  return { id: new URL(origin).hostname, origin, name: 'Alegato' };
+  return { id: new URL(origin).hostname, origin, name: 'Ampara' };
 }
 async function saveChallenge(purpose: string, challenge: string) {
   const v = encrypt(JSON.stringify({ purpose, challenge, exp: Date.now() + 3 * 60_000 }), 'webauthn');

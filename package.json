@@ -1,8 +1,8 @@
 {
-  "name": "alegato",
+  "name": "ampara",
   "version": "0.1.0",
   "private": true,
-  "description": "Alegato: consultas legales con una abogada verificada (versión 1, app web instalable).",
+  "description": "Ampara: consultas legales con una abogada verificada (versión 1, app web instalable).",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

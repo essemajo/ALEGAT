@@ -39,5 +39,5 @@ export function verifyTotp(secret: string, code: string, now = Date.now()): bool
   return [-1, 0, 1].some((w) => totpAt(secret, now + w * 30_000) === code);
 }
 export function otpauthUrl(secret: string, label: string): string {
-  return `otpauth://totp/${encodeURIComponent('Alegato:' + label)}?secret=${secret}&issuer=Alegato`;
+  return `otpauth://totp/${encodeURIComponent('Ampara:' + label)}?secret=${secret}&issuer=Ampara`;
 }

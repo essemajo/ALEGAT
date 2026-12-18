@@ -95,7 +95,7 @@ export default async function Pago({ params, searchParams }: { params: Promise<{
             </fieldset>
             {primera && a.duration === 30 && prov.methods.length > 1 && <span className="ayuda">La promoción de primera consulta aplica solo con {METHOD_LABEL[prov.promoMethod]}.</span>}
             {cortoPlazo && <span className="ayuda">{directa ? `Tu consulta es muy pronto: para pagar por transferencia necesitamos al menos ${Math.round(prov.minLeadMs('spei') / 3600_000)} horas para confirmarla. Elige un horario más adelante.` : 'Tu consulta es en menos de un día: OXXO y transferencia no alcanzan a confirmarse, paga con tarjeta.'}</span>}
-            <div className="nota verde">{directa ? 'Pagas directo a la cuenta de Alegato, sin comisiones.' : `La app no ve ni guarda los datos de tu tarjeta: el pago lo haces en la página segura de ${prueba ? 'el proveedor de pagos' : 'Stripe'}.`} Si tu abogada no puede atenderte, te devolvemos el dinero completo.</div>
+            <div className="nota verde">{directa ? 'Pagas directo a la cuenta de Ampara, sin comisiones.' : `La app no ve ni guarda los datos de tu tarjeta: el pago lo haces en la página segura de ${prueba ? 'el proveedor de pagos' : 'Stripe'}.`} Si tu abogada no puede atenderte, te devolvemos el dinero completo.</div>
             <Submit>{directa ? 'Ver datos para transferir' : 'Pagar'}</Submit>
           </ActionForm>
         )}

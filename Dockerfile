@@ -1,4 +1,4 @@
-# Imagen para publicar Alegato en cualquier servicio que acepte Docker (Railway, Render, Fly.io, un servidor propio).
+# Imagen para publicar Ampara en cualquier servicio que acepte Docker (Railway, Render, Fly.io, un servidor propio).
 FROM node:22-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./

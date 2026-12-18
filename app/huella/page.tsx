@@ -10,8 +10,8 @@ export default async function Huella() {
       <TestBanner />
       <Top title="Huella o cara" sub="Opcional" />
       <div className="cuerpo">
-        <p style={{ margin: 0, lineHeight: 1.55 }}>Desbloquea Alegato con la huella o la cara de tu celular, sin escribir tu PIN ni esperar un código.</p>
-        <div className="nota verde">Tu huella y tu cara nunca salen de tu celular: ni Alegato ni tu abogada las ven. El celular solo nos confirma que eres tú.</div>
+        <p style={{ margin: 0, lineHeight: 1.55 }}>Desbloquea Ampara con la huella o la cara de tu celular, sin escribir tu PIN ni esperar un código.</p>
+        <div className="nota verde">Tu huella y tu cara nunca salen de tu celular: ni Ampara ni tu abogada las ven. El celular solo nos confirma que eres tú.</div>
         <PasskeyButton mode="activar" next="/inicio" className="btn">Activar huella o cara</PasskeyButton>
         <Link href="/inicio" className="btn sec">Ahora no</Link>
         <p className="ayuda">Tu PIN sigue funcionando siempre. Puedes activarla o quitarla después en Inicio → Seguridad.</p>

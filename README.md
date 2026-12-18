@@ -1,4 +1,4 @@
-# Alegato · versión 1
+# Ampara · versión 1
 
 App web instalable en el celular para consultas legales con una sola abogada.
 Cliente: registro con código por correo, PIN, agenda, pago, consulta (video, llamada o chat), documentos (fotos → PDF) y resumen.
@@ -20,7 +20,7 @@ npm run dev                                                        # abre http:/
 Sigue **[PUBLICAR.md](PUBLICAR.md)**: cobro por transferencia, Brevo (correo con el código), Daily (videollamada) y Railway (servidor), paso a paso.
 
 ## Antes de abrirla al público
-1. **Guardar la llave `ALEGATO_SECRET`** (en `.env.local`) en un lugar seguro. Si se pierde, los datos no se pueden leer.
+1. **Guardar la llave `AMPARA_SECRET`** (en `.env.local`) en un lugar seguro. Si se pierde, los datos no se pueden leer.
 2. Poner los datos de tu cuenta para transferencias y las llaves de Brevo y Daily en la configuración (ver PUBLICAR.md). Sin llaves, la app funciona en modo «prueba».
 3. Llenar los datos de la abogada en `.env.local`: `LAWYER_NAME`, `LAWYER_CEDULA`, `LAWYER_AREAS`, `LAWYER_BIO`, `LAWYER_WHATSAPP` (opcional, solo números con 52).
 4. Texto final del aviso de privacidad y términos (`app/privacidad/page.tsx`), revisado por la abogada.

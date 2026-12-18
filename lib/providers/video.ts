@@ -16,7 +16,7 @@ const daily: VideoProvider = {
     const key = need('DAILY_API_KEY');
     const domain = need('DAILY_DOMAIN').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
     const headers = { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
-    const name = 'alegato-' + createHmac('sha256', key).update(r.appointmentId).digest('hex').slice(0, 20);
+    const name = 'ampara-' + createHmac('sha256', key).update(r.appointmentId).digest('hex').slice(0, 20);
     const exp = Math.floor((r.startsAt + (r.durationMin + 30) * 60_000) / 1000);
     const nbf = Math.floor((r.startsAt - 15 * 60_000) / 1000);
     try {

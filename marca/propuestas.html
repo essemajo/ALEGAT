@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Ampara · propuestas de logo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@500;600&display=swap">
+<style>
+  :root { --vino:#5A1A2A; --vinoosc:#3B0F1A; --oro:#A8832F; --oroclaro:#D8B868; --marfil:#F6F3EC; --tinta:#14181F; }
+  body { margin:0; background:#EAE5DA; font-family:Inter,sans-serif; color:var(--tinta); padding:36px; }
+  h1 { font-family:'Cormorant Garamond',serif; font-weight:600; font-size:40px; margin:0 0 4px; }
+  .sub { color:#625B4E; margin:0 0 28px; font-size:15px; }
+  .grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:24px; }
+  .card { background:#fff; border:1px solid #E4DED1; border-radius:8px; overflow:hidden; }
+  .head { padding:14px 20px; border-bottom:1px solid #EFEBE2; display:flex; justify-content:space-between; align-items:baseline; }
+  .head b { font-size:15px; } .head span { font-size:13px; color:#625B4E; }
+  .row { display:grid; grid-template-columns:1fr 1fr; }
+  .panel { height:200px; padding:0 14px; display:flex; align-items:center; justify-content:center; gap:16px; }
+  .claro { background:var(--marfil); } .oscuro { background:var(--vino); }
+  .marca { font-family:'Cormorant Garamond',serif; font-weight:600; font-size:44px; letter-spacing:.5px; line-height:1; }
+  .lema { font-size:10.5px; letter-spacing:3px; text-transform:uppercase; margin-top:6px; font-weight:600; }
+  .claro .marca { color:var(--vino); } .claro .lema { color:var(--oro); }
+  .oscuro .marca { color:#fff; } .oscuro .lema { color:var(--oroclaro); }
+  .iconos { display:flex; gap:18px; align-items:center; justify-content:center; padding:18px; background:#FBF9F4; border-top:1px solid #EFEBE2; }
+  .app { width:84px; height:84px; border-radius:20px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+  .mini { font-size:12px; color:#625B4E; text-align:center; }
+  .idea { padding:12px 20px 16px; font-size:13.5px; color:#3d3a33; line-height:1.5; }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- 1 · Escudo con A -->
+    <symbol id="escudo" viewBox="0 0 120 120">
+      <path d="M60 8 L100 21 V57 C100 83 83 101 60 112 C37 101 20 83 20 57 V21 Z" fill="var(--f, #5A1A2A)"/>
+      <path d="M60 15 L94 26 V57 C94 79 80 95 60 105 C40 95 26 79 26 57 V26 Z" fill="none" stroke="var(--o, #A8832F)" stroke-width="2"/>
+      <path d="M60 33 L42 85 M60 33 L78 85 M48.5 67 H71.5" fill="none" stroke="var(--o, #A8832F)" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/>
+      <path d="M36 85 H48 M72 85 H84" stroke="var(--o, #A8832F)" stroke-width="4"/>
+    </symbol>
+    <!-- 2 · Balanza dentro de la A -->
+    <symbol id="balanza" viewBox="0 0 120 120">
+      <path d="M60 16 L30 102 M60 16 L90 102" fill="none" stroke="var(--f, #5A1A2A)" stroke-width="8" stroke-linecap="square"/>
+      <path d="M22 102 H40 M80 102 H98" stroke="var(--f, #5A1A2A)" stroke-width="5"/>
+      <circle cx="60" cy="13" r="5" fill="var(--o, #A8832F)"/>
+      <path d="M18 56 H102" stroke="var(--o, #A8832F)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M24 56 L15 77 M24 56 L33 77 M96 56 L87 77 M96 56 L105 77" stroke="var(--o, #A8832F)" stroke-width="1.8"/>
+      <path d="M12 77 Q24 89 36 77 Z M84 77 Q96 89 108 77 Z" fill="var(--o, #A8832F)"/>
+    </symbol>
+    <!-- 3 · Manos que protegen -->
+    <symbol id="manos" viewBox="0 0 120 120">
+      <path d="M57 108 C30 104 15 82 20 58 C22 50 27 46 32 49 C36 51 36 57 34 63" fill="none" stroke="var(--f, #5A1A2A)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M63 108 C90 104 105 82 100 58 C98 50 93 46 88 49 C84 51 84 57 86 63" fill="none" stroke="var(--f, #5A1A2A)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M60 30 V88 M48 90 H72" stroke="var(--o, #A8832F)" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="60" cy="26" r="4" fill="var(--o, #A8832F)"/>
+      <path d="M40 38 H80" stroke="var(--o, #A8832F)" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M44 38 L37 54 M44 38 L51 54 M76 38 L69 54 M76 38 L83 54" stroke="var(--o, #A8832F)" stroke-width="1.6"/>
+      <path d="M34 54 Q44 63 54 54 Z M66 54 Q76 63 86 54 Z" fill="var(--o, #A8832F)"/>
+    </symbol>
+    <!-- 4 · Sello 1841 (monograma) -->
+    <symbol id="sello" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="54" fill="var(--f, #5A1A2A)"/>
+      <circle cx="60" cy="60" r="47" fill="none" stroke="var(--o, #A8832F)" stroke-width="1.5"/>
+      <circle cx="60" cy="60" r="43" fill="none" stroke="var(--o, #A8832F)" stroke-width="0.8"/>
+      <text x="60" y="80" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="62" fill="var(--o, #A8832F)">A</text>
+      <text x="60" y="99" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="8" letter-spacing="2.5" fill="var(--o, #A8832F)">1841</text>
+    </symbol>
+  </defs>
+</svg>
+
+<h1>Ampara · propuestas de logo</h1>
+<p class="sub">Vino tinto y dorado. Versión clara, versión oscura e ícono de la app.</p>
+<div class="grid">
+
+  <div class="card">
+    <div class="head"><b>1 · Escudo con «A»</b><span>Protección</span></div>
+    <div class="row">
+      <div class="panel claro"><svg width="88" height="88"><use href="#escudo"/></svg><div><div class="marca">Ampara</div><div class="lema">Consulta legal</div></div></div>
+      <div class="panel oscuro"><svg width="88" height="88" style="--f:#3B0F1A;--o:#D8B868"><use href="#escudo"/></svg><div><div class="marca">Ampara</div><div class="lema">Consulta legal</div></div></div>
+    </div>
+    <div class="iconos"><div class="app" style="background:#5A1A2A"><svg width="64" height="64" style="--f:#5A1A2A;--o:#D8B868"><use href="#escudo"/></svg></div><div class="mini">Ícono de la app</div></div>
+    <div class="idea">El amparo protege: un escudo con la «A» dorada. Transmite seguridad desde el primer vistazo y se reconoce aun en tamaño pequeño.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><b>2 · Balanza dentro de la «A»</b><span>Justicia</span></div>
+    <div class="row">
+      <div class="panel claro"><svg width="92" height="92"><use href="#balanza"/></svg><div><div class="marca">Ampara</div><div class="lema">Consulta legal</div></div></div>
+      <div class="panel oscuro"><svg width="92" height="92" style="--f:#fff;--o:#D8B868"><use href="#balanza"/></svg><div><div class="marca">Ampara</div><div class="lema">Consulta legal</div></div></div>
+    </div>
+    <div class="iconos"><div class="app" style="background:#F6F3EC"><svg width="66" height="66"><use href="#balanza"/></svg></div><div class="app" style="background:#5A1A2A"><svg width="66" height="66" style="--f:#fff;--o:#D8B868"><use href="#balanza"/></svg></div><div class="mini">Ícono claro y oscuro</div></div>
+    <div class="idea">La letra A se convierte en la balanza: la marca y la justicia en un solo trazo. Es la más «legal» de las cuatro.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><b>3 · Manos que protegen</b><span>Cercanía</span></div>
+    <div class="row">
+      <div class="panel claro"><svg width="92" height="92"><use href="#manos"/></svg><div><div class="marca">Ampara</div><div class="lema">Consulta legal</div></div></div>
+      <div class="panel oscuro"><svg width="92" height="92" style="--f:#fff;--o:#D8B868"><use href="#manos"/></svg><div><div class="marca">Ampara</div><div class="lema">Consulta legal</div></div></div>
+    </div>
+    <div class="iconos"><div class="app" style="background:#F6F3EC"><svg width="66" height="66"><use href="#manos"/></svg></div><div class="app" style="background:#5A1A2A"><svg width="66" height="66" style="--f:#fff;--o:#D8B868"><use href="#manos"/></svg></div><div class="mini">Ícono claro y oscuro</div></div>
+    <div class="idea">Dos manos que cuidan la balanza: alguien te acompaña. Es la más humana y cálida; ideal si quieres que se sienta cercana y no intimidante.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><b>4 · Sello 1841</b><span>Historia</span></div>
+    <div class="row">
+      <div class="panel claro"><svg width="88" height="88"><use href="#sello"/></svg><div><div class="marca">Ampara</div><div class="lema">Desde 1841</div></div></div>
+      <div class="panel oscuro"><svg width="88" height="88" style="--f:#3B0F1A;--o:#D8B868"><use href="#sello"/></svg><div><div class="marca">Ampara</div><div class="lema">Desde 1841</div></div></div>
+    </div>
+    <div class="iconos"><div class="app" style="background:#5A1A2A"><svg width="70" height="70" style="--f:#5A1A2A;--o:#D8B868"><use href="#sello"/></svg></div><div class="mini">Ícono de la app</div></div>
+    <div class="idea">Un sello notarial con la «A» y el año en que nació el amparo. Cuenta la historia en el logo mismo; se ve formal y tradicional.</div>
+  </div>
+</div>
+</body></html>

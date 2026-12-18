@@ -149,22 +149,22 @@ CREATE TABLE IF NOT EXISTS test_outbox (
 );
 `;
 
-const g = globalThis as unknown as { __alegatoDb?: DatabaseSync };
+const g = globalThis as unknown as { __amparaDb?: DatabaseSync };
 
 export function dataDir(): string {
   return path.resolve(process.env.DATA_DIR || './data');
 }
 
 export function db(): DatabaseSync {
-  if (g.__alegatoDb) return g.__alegatoDb;
+  if (g.__amparaDb) return g.__amparaDb;
   const dir = dataDir();
   mkdirSync(path.join(dir, 'docs'), { recursive: true });
-  const conn = new DatabaseSync(process.env.DB_FILE || path.join(dir, 'alegato.db'));
+  const conn = new DatabaseSync(process.env.DB_FILE || path.join(dir, 'ampara.db'));
   conn.exec(SCHEMA);
   // Bases creadas antes de que existiera la columna.
   const cols = conn.prepare('PRAGMA table_info(payments)').all() as { name: string }[];
   if (!cols.some((c) => c.name === 'notified_at')) conn.exec('ALTER TABLE payments ADD COLUMN notified_at INTEGER');
-  g.__alegatoDb = conn;
+  g.__amparaDb = conn;
   return conn;
 }
 

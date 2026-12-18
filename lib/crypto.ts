@@ -3,15 +3,15 @@ import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes, sc
 let master: Buffer | null = null;
 function masterKey(): Buffer {
   if (master) return master;
-  const raw = process.env.ALEGATO_SECRET;
-  if (!raw) throw new Error('Falta ALEGATO_SECRET. Copia .env.example a .env.local y genera una clave.');
+  const raw = process.env.AMPARA_SECRET;
+  if (!raw) throw new Error('Falta AMPARA_SECRET. Copia .env.example a .env.local y genera una clave.');
   const key = Buffer.from(raw, 'base64');
-  if (key.length !== 32) throw new Error('ALEGATO_SECRET debe ser de 32 bytes en base64.');
+  if (key.length !== 32) throw new Error('AMPARA_SECRET debe ser de 32 bytes en base64.');
   master = key;
   return key;
 }
 function subKey(purpose: string): Buffer {
-  return Buffer.from(hkdfSync('sha256', masterKey(), Buffer.alloc(0), 'alegato:' + purpose, 32));
+  return Buffer.from(hkdfSync('sha256', masterKey(), Buffer.alloc(0), 'ampara:' + purpose, 32));
 }
 
 // Cifrado autenticado AES-256-GCM. Formato: v1.<iv>.<tag>.<datos> en base64url.
@@ -53,7 +53,7 @@ export function token(bytes = 32): string {
   return randomBytes(bytes).toString('base64url');
 }
 export function sha256(v: string): string {
-  return createHmac('sha256', 'alegato-token').update(v).digest('base64url');
+  return createHmac('sha256', 'ampara-token').update(v).digest('base64url');
 }
 
 // Contraseñas y PIN: scrypt con sal.

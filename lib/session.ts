@@ -5,9 +5,9 @@ import { readSession, type User } from './auth.ts';
 import { decrypt, encrypt } from './crypto.ts';
 
 // Dos cookies separadas: así la abogada y un cliente nunca comparten sesión en el mismo navegador.
-export const CLIENT_COOKIE = 'alegato_c';
-export const LAWYER_COOKIE = 'alegato_a';
-const PENDING_COOKIE = 'alegato_p';
+export const CLIENT_COOKIE = 'ampara_c';
+export const LAWYER_COOKIE = 'ampara_a';
+const PENDING_COOKIE = 'ampara_p';
 
 const base = { httpOnly: true, sameSite: 'strict' as const, secure: process.env.NODE_ENV === 'production', path: '/' };
 

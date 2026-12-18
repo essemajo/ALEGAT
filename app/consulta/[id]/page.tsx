@@ -14,7 +14,7 @@ export default async function Consulta({ params }: { params: Promise<{ id: strin
   if (a.status === 'pendiente_pago') redirect(`/pago/${id}`);
   const resumen = getSummary(id);
   const abierta = a.status === 'confirmada' && Date.now() > a.startsAt - 10 * 60_000 && Date.now() < a.startsAt + (a.duration + 30) * 60_000;
-  const wa = LAWYER.whatsapp ? `https://wa.me/${LAWYER.whatsapp}?text=${encodeURIComponent('Hola, tengo una consulta en Alegato el ' + a.label)}` : null;
+  const wa = LAWYER.whatsapp ? `https://wa.me/${LAWYER.whatsapp}?text=${encodeURIComponent('Hola, tengo una consulta en Ampara el ' + a.label)}` : null;
   return (
     <main className="app">
       <IdleGuard to="/bloqueo" lock />
@@ -46,7 +46,7 @@ export default async function Consulta({ params }: { params: Promise<{ id: strin
           <Link href="/mensajes" className="btn sec">Mensajes</Link>
         </div>
         {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn sec">Escribir por WhatsApp</a>}
-        {wa && <p className="ayuda">WhatsApp no es parte de Alegato: no mandes documentos por ahí.</p>}
+        {wa && <p className="ayuda">WhatsApp no es parte de Ampara: no mandes documentos por ahí.</p>}
       </div>
       <Nav at="inicio" />
     </main>

@@ -30,7 +30,7 @@ export async function registrationOptions(user: User, rp: RP) {
   const existing = all<Row>('SELECT * FROM passkeys WHERE user_id = ?', user.id);
   return generateRegistrationOptions({
     rpName: rp.name, rpID: rp.id,
-    userName: user.alias, userDisplayName: `${user.alias} · Alegato`, // nunca el correo ni el nombre real
+    userName: user.alias, userDisplayName: `${user.alias} · Ampara`, // nunca el correo ni el nombre real
     userID: new TextEncoder().encode(user.id),
     attestationType: 'none',
     excludeCredentials: existing.map((r) => ({ id: r.id, transports: transportsOf(r) })),

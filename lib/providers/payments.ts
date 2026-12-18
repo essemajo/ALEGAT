@@ -141,7 +141,7 @@ export const transferProvider: PaymentsProvider = {
   async charge() {
     transferDetails(); // falla aquí si falta configurar la cuenta
     const bytes = randomUUID().replace(/-/g, '');
-    let ref = 'ALG';
+    let ref = 'AMP';
     for (let i = 0; i < 6; i++) ref += REF_CHARS[parseInt(bytes.slice(i * 2, i * 2 + 2), 16) % REF_CHARS.length];
     return { ref, status: 'pendiente' };
   },

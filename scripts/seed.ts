@@ -6,8 +6,8 @@ import { createInterface } from 'node:readline/promises';
 
 const envFile = '.env.local';
 let env = existsSync(envFile) ? readFileSync(envFile, 'utf8') : '';
-if (!/^ALEGATO_SECRET=/m.test(env)) {
-  env += `${env && !env.endsWith('\n') ? '\n' : ''}ALEGATO_SECRET=${randomBytes(32).toString('base64')}\nDATA_DIR=./data\nMAIL_PROVIDER=prueba\nPAYMENTS_PROVIDER=prueba\nVIDEO_PROVIDER=prueba\n`;
+if (!/^AMPARA_SECRET=/m.test(env)) {
+  env += `${env && !env.endsWith('\n') ? '\n' : ''}AMPARA_SECRET=${randomBytes(32).toString('base64')}\nDATA_DIR=./data\nMAIL_PROVIDER=prueba\nPAYMENTS_PROVIDER=prueba\nVIDEO_PROVIDER=prueba\n`;
   writeFileSync(envFile, env, { mode: 0o600 });
   console.log('Creé .env.local con una llave secreta nueva. GUÁRDALA en un lugar seguro: sin ella no se pueden leer los datos.');
 }

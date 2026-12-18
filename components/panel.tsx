@@ -11,7 +11,7 @@ export function PanelShell({ title, back, children }: { title: string; back?: st
       <TestBanner />
       <header className="hero" style={{ paddingTop: 14, paddingBottom: 14 }}>
         <div className="fila" style={{ justifyContent: 'space-between' }}>
-          {back ? <Link href={back} className="atras" aria-label="Regresar" style={{ marginLeft: -12 }}><Icon d={I.back} /></Link> : <span className="serif" style={{ fontSize: 18 }}>Alegato · Panel</span>}
+          {back ? <Link href={back} className="atras" aria-label="Regresar" style={{ marginLeft: -12 }}><Icon d={I.back} /></Link> : <span className="serif" style={{ fontSize: 18 }}>Ampara · Panel</span>}
           <form action={salirAbogada}><button className="btn chico claro" style={{ height: 34 }}>Salir</button></form>
         </div>
         <h1 style={{ marginTop: 6 }}>{title}</h1>

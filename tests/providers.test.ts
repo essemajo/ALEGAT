@@ -5,12 +5,12 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-process.env.ALEGATO_SECRET = randomBytes(32).toString('base64');
-process.env.DATA_DIR = mkdtempSync(path.join(tmpdir(), 'alegato-prov-'));
+process.env.AMPARA_SECRET = randomBytes(32).toString('base64');
+process.env.DATA_DIR = mkdtempSync(path.join(tmpdir(), 'ampara-prov-'));
 Object.assign(process.env, {
   PAYMENTS_PROVIDER: 'stripe', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x',
-  MAIL_PROVIDER: 'brevo', BREVO_API_KEY: 'bk', MAIL_FROM: 'Alegato <codigos@alegato.mx>',
-  VIDEO_PROVIDER: 'daily', DAILY_API_KEY: 'dk', DAILY_DOMAIN: 'alegato.daily.co',
+  MAIL_PROVIDER: 'brevo', BREVO_API_KEY: 'bk', MAIL_FROM: 'Ampara <codigos@amparaapp.mx>',
+  VIDEO_PROVIDER: 'daily', DAILY_API_KEY: 'dk', DAILY_DOMAIN: 'ampara.daily.co',
 });
 
 // Simula las respuestas de Stripe, Twilio y Daily y guarda lo que la app les manda.
@@ -115,13 +115,13 @@ test('Brevo manda el código por correo y Daily crea una sala privada sin grabac
   assert.equal(sent.headers['api-key'], 'bk');
   const body = JSON.parse(sent.body);
   assert.deepEqual(body.to, [{ email: 'cliente@ejemplo.com' }]);
-  assert.deepEqual(body.sender, { name: 'Alegato', email: 'codigos@alegato.mx' });
-  assert.match(body.subject, /^\d{6} es tu código de Alegato$/);
+  assert.deepEqual(body.sender, { name: 'Ampara', email: 'codigos@amparaapp.mx' });
+  assert.match(body.subject, /^\d{6} es tu código de Ampara$/);
   assert.ok(body.htmlContent.includes(body.subject.slice(0, 6)));
 
   const room = await video().roomFor({ appointmentId: 'a1', startsAt: Date.now() + 3600_000, durationMin: 30, audioOnly: true, userName: 'Cliente 1', isLawyer: false });
   assert.equal(room.kind, 'externa');
-  assert.match((room as { url: string }).url, /^https:\/\/alegato\.daily\.co\/alegato-[0-9a-f]{20}\?t=tok123$/);
+  assert.match((room as { url: string }).url, /^https:\/\/ampara\.daily\.co\/ampara-[0-9a-f]{20}\?t=tok123$/);
   const created = JSON.parse(calls.find((c) => c.url.endsWith('/v1/rooms'))!.body);
   assert.equal(created.privacy, 'private');
   assert.equal(created.properties.max_participants, 2);

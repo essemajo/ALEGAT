@@ -5,9 +5,9 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-process.env.ALEGATO_SECRET = randomBytes(32).toString('base64');
-process.env.DATA_DIR = mkdtempSync(path.join(tmpdir(), 'alegato-trans-'));
-Object.assign(process.env, { PAYMENTS_PROVIDER: 'transferencia', TRANSFER_CLABE: '012 180 00123456789 1', TRANSFER_BANK: 'BBVA', TRANSFER_HOLDER: 'Alegato' });
+process.env.AMPARA_SECRET = randomBytes(32).toString('base64');
+process.env.DATA_DIR = mkdtempSync(path.join(tmpdir(), 'ampara-trans-'));
+Object.assign(process.env, { PAYMENTS_PROVIDER: 'transferencia', TRANSFER_CLABE: '012 180 00123456789 1', TRANSFER_BANK: 'BBVA', TRANSFER_HOLDER: 'Ampara' });
 
 const auth = await import('../lib/auth.ts');
 const cases = await import('../lib/cases.ts');
@@ -19,7 +19,7 @@ test('transferencia: promoción de $199, referencia, aviso, confirmación y mens
   const id = cases.createAppointment({ clientId: u.id, state: u.state, mode: 'video', slot, duration: 30, anonymous: true });
   await assert.rejects(cases.payAppointment(id, u.id, 'tarjeta'), /Elige una forma de pago/);
   const res = await cases.payAppointment(id, u.id, 'spei');
-  assert.match(res.ref, /^ALG[A-Z2-9]{6}$/);
+  assert.match(res.ref, /^AMP[A-Z2-9]{6}$/);
   assert.equal(cases.pendingPayment(id)!.amount_cents, 19900);
   cases.notifyTransfer(id, u.id);
   assert.equal(cases.transfersToConfirm().length, 1);

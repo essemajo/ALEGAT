@@ -29,7 +29,7 @@ async function buildPdf(files: File[]): Promise<Blob> {
     const page = pdf.addPage([w, h]);
     page.drawImage(img, { x: (w - img.width * s) / 2, y: (h - img.height * s) / 2, width: img.width * s, height: img.height * s });
   }
-  pdf.setProducer('Alegato'); pdf.setCreator('Alegato');
+  pdf.setProducer('Ampara'); pdf.setCreator('Ampara');
   return new Blob([new Uint8Array(await pdf.save())], { type: 'application/pdf' });
 }
 
