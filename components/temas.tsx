@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, I } from './icons';
 
 // Tarjetas de tema + guía gratuita para preparar la consulta (reciprocidad: te damos algo útil antes de pedirte nada más).
@@ -12,8 +12,19 @@ const GUIA: Record<string, string[]> = {
 };
 const GENERAL = ['Los papeles que tengas sobre el tema (foto del celular basta)', 'Fechas importantes, aunque sean aproximadas', 'Tus 3 preguntas más urgentes, escritas'];
 
+const CLAVE = 'ampara_area';
+
+// Recuerda, solo mientras la pestaña esté abierta, el área que eligió en la portada.
+export function SituacionLink({ area, href, children, className }: { area: string; href: string; children: ReactNode; className?: string }) {
+  return <a href={href} className={className} onClick={() => { try { sessionStorage.setItem(CLAVE, area); } catch { /* sin almacenamiento */ } }}>{children}</a>;
+}
+
 export function Temas({ areas }: { areas: string[] }) {
   const [sel, setSel] = useState('');
+  useEffect(() => {
+    try { const a = sessionStorage.getItem(CLAVE); if (a && [...areas, 'Otro'].includes(a)) setSel(a); sessionStorage.removeItem(CLAVE); } catch { /* nada */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const lista = sel ? GUIA[sel] ?? GENERAL : null;
   return (
     <fieldset className="campo" style={{ border: 0, padding: 0, margin: 0 }}>
