@@ -21,12 +21,12 @@ export function Temas({ areas }: { areas: string[] }) {
   return (
     <fieldset className="campo" style={{ border: 0, padding: 0, margin: 0 }}>
       <label>¿Qué te está pasando?</label>
-      <div className="renglones">
-        {lista.map((s) => (
-          <label key={s.id} className="renglon elegir pestana" style={pestana(s.area)}>
+      <div className="archivero">
+        {lista.map((s, i) => (
+          <label key={s.id} className="ficha elegir" style={{ ...pestana(s.area), ['--x' as string]: `${-1 + (i % 3) * 64}px` } as CSSProperties}>
             <input type="radio" name="area" value={s.area === 'Otro' ? '' : s.area} checked={sel === s.id} onChange={() => setSel(s.id)} />
+            <span className="lengueta">{s.area === 'Otro' ? 'Otro asunto' : s.area}</span>
             <span style={{ flex: 1 }}>
-              {s.area !== 'Otro' && <span className="area">{s.area}</span>}
               <b style={{ display: 'block' }}>{s.frase}</b><span className="ayuda" style={{ display: 'block', margin: 0 }}>{s.ejemplo}</span>
             </span>
             <span className="punto" aria-hidden />

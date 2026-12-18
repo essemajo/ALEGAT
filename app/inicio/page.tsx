@@ -12,7 +12,7 @@ import { PasskeyButton } from '@/components/passkey';
 import { IdleGuard, QuickExit } from '@/components/guards';
 import { Avance, Icon, I, Nav, StatusTag, TestBanner, fecha } from '@/components/ui';
 import { Reloj } from '@/components/cuenta';
-import { area, areaDeTema, pestana } from '@/lib/situaciones.ts';
+import { areaDeTema, pestana } from '@/lib/situaciones.ts';
 import { partsIn, zoneForState } from '@/lib/schedule.ts';
 
 export default async function Inicio() {
@@ -53,9 +53,10 @@ export default async function Inicio() {
           </section>
         )}
         {proxima ? (
-          <Link href={proxima.status === 'pendiente_pago' ? `/pago/${proxima.id}` : `/consulta/${proxima.id}`} className="citatorio pestana" style={{ display: 'block', ...pestana(areaDeTema(proxima.topic)) }}>
+          <Link href={proxima.status === 'pendiente_pago' ? `/pago/${proxima.id}` : `/consulta/${proxima.id}`} className="citatorio ficha" style={{ ...pestana(areaDeTema(proxima.topic)) }}>
+            <span className="lengueta">{areaDeTema(proxima.topic) ?? 'Tu asunto'}</span>
             <div className="fila" style={{ justifyContent: 'space-between' }}>
-              <span className="folio">Próxima consulta{areaDeTema(proxima.topic) && <> · <span style={{ color: area(areaDeTema(proxima.topic)).color }}>{areaDeTema(proxima.topic)}</span></>}</span>
+              <span className="folio">Próxima consulta</span>
               {proxima.status === 'confirmada' ? <span className="folio fila" style={{ gap: 6, color: 'var(--verde)' }}><span className="envivo" />Confirmada</span> : <StatusTag status={proxima.status} />}
             </div>
             <div className="serif" style={{ fontSize: 24, marginTop: 8, lineHeight: 1.15 }}>{proxima.label}</div>
