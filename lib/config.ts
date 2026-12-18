@@ -60,6 +60,6 @@ export const LAWYER = {
   bio: process.env.LAWYER_BIO || 'Abogada con 32 años de experiencia. Atiende asuntos penales, civiles y familiares, y te explica cada paso en palabras claras.',
   // Años de ejercicio (dato de la abogada) y su frase, en sus propias palabras.
   anos: Number(process.env.LAWYER_YEARS || 32),
-  frase: process.env.LAWYER_QUOTE ?? 'Donde a alguien le falta voz, ahí pongo la mía. Así se hace justicia.',
+  frase: process.env.LAWYER_QUOTE ?? 'No lo vas a enfrentar a solas. Donde te falte voz, pongo la mía. Eso es amparar.',
   whatsapp: process.env.LAWYER_WHATSAPP || '',
 };
