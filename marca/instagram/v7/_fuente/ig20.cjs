@@ -110,7 +110,8 @@ const GENERICAS = {
   'oferta-coral': [CORAL, 'Antes de firmar, <span class="is" style="color:#fff">pregúntanos.</span>', 'tia'],
 };
 
-(async () => {
+module.exports = { oferta, PER, nube, caja, per, AZUL, VERDE, LILA, CORAL, AMAR };
+if (require.main === module) (async () => {
   require('fs').mkdirSync(OUT, { recursive: true }); require('fs').mkdirSync(OUT + 'ofertas-para-memes-anteriores', { recursive: true });
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: W, height: H } });
   const shot = async (html, path) => { await p.setContent(`<html><head>${css}</head><body>${defs}${html}</body></html>`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250); await p.screenshot({ path }); };
