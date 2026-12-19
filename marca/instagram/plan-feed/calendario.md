@@ -50,7 +50,9 @@ Sube F3, luego F2 y al final F1 (el mismo día). Fíjalos en ese mismo orden: F3
 Penal · Civil · Familiar · Sonora, BC y BCS
 1ª consulta $199 por video, llamada o WhatsApp
 Escríbenos “199” o agenda aquí ↓
-[link de la app]
+[link de la app terminado en /ig, por ejemplo alegat-production.up.railway.app/ig]
+
+Al contestar a quien escribe «199», manda el link terminado en /199. Así el panel de la licenciada muestra cuántas personas llegan de la bio y cuántas de los mensajes, y cuántas pagan.
 
 Opcional, pero recomendado por el tema de las estafas: agregar “Cédula prof. XXXXXXX” para que la gente pueda verificarla (el post F2 dice que busquen la cédula en el Registro Nacional de Profesionistas). Tú y la licenciada deciden si la ponen.
 

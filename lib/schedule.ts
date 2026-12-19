@@ -55,6 +55,33 @@ const MON = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct
 export function weekdayOf(date: string): number {
   return new Date(date + 'T12:00:00Z').getUTCDay();
 }
+// Días de descanso obligatorio (Ley Federal del Trabajo, art. 74) y los que la abogada agregue en
+// AGENDA_DIAS_LIBRES: «2026-12-24,2026-12-31» o rangos «2027-04-01..2027-04-05» para vacaciones.
+function nthMonday(year: number, month: number, n: number): string {
+  const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const day = 1 + ((8 - first) % 7) + (n - 1) * 7;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+export function officialHolidays(year: number): string[] {
+  const f = (m: number, d: number) => `${year}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const list = [f(1, 1), nthMonday(year, 2, 1), nthMonday(year, 3, 3), f(5, 1), f(9, 16), nthMonday(year, 11, 3), f(12, 25)];
+  if ((year - 2024) % 6 === 0) list.push(f(10, 1)); // transmisión del Poder Ejecutivo Federal
+  return list;
+}
+export function extraDaysOff(raw = process.env.AGENDA_DIAS_LIBRES ?? ''): Set<string> {
+  const out = new Set<string>();
+  for (const part of raw.split(',').map((x) => x.trim()).filter(Boolean)) {
+    const [a, b] = part.split('..').map((x) => x.trim());
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(a) || (b && !/^\d{4}-\d{2}-\d{2}$/.test(b))) continue;
+    if (!b) { out.add(a); continue; }
+    for (let t = Date.parse(a + 'T12:00:00Z'), end = Date.parse(b + 'T12:00:00Z'), n = 0; t <= end && n < 120; t += 86400_000, n++) out.add(new Date(t).toISOString().slice(0, 10));
+  }
+  return out;
+}
+export function isDayOff(date: string, extra = extraDaysOff()): boolean {
+  return extra.has(date) || officialHolidays(Number(date.slice(0, 4))).includes(date);
+}
+
 export function labelDay(date: string, today?: string): string {
   if (today && date === today) return 'Hoy';
   const d = new Date(date + 'T12:00:00Z');
@@ -76,9 +103,11 @@ export interface Day { date: string; label: string; slots: { slot: string; time:
 export function buildDays(taken: Set<string>, now = Date.now()): Day[] {
   const today = mxParts(now).date;
   const days: Day[] = [];
-  for (let i = 0; i < SCHEDULE.daysAhead + 7 && days.length < SCHEDULE.daysAhead; i++) {
+  const extra = extraDaysOff();
+  for (let i = 0; i < SCHEDULE.daysAhead + 21 && days.length < SCHEDULE.daysAhead; i++) {
     const date = mxParts(now + i * 86400_000).date;
     if (!(SCHEDULE.days as readonly number[]).includes(weekdayOf(date))) continue;
+    if (isDayOff(date, extra)) continue;
     const bookedToday = [...taken].filter((s) => s.startsWith(date)).length;
     const full = bookedToday >= SCHEDULE.dailyCap;
     const slots = SCHEDULE.hours.map((time) => {

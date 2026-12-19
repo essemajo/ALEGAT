@@ -22,9 +22,14 @@ export default async function Consulta({ params }: { params: Promise<{ id: strin
   const abierta = a.status === 'confirmada' && Date.now() > a.startsAt - 10 * 60_000 && Date.now() < a.startsAt + (a.duration + 30) * 60_000;
   const espera = a.status === 'confirmada' && Date.now() < a.startsAt + (a.duration + 30) * 60_000;
   const wa = LAWYER.whatsapp ? `https://wa.me/${LAWYER.whatsapp}?text=${encodeURIComponent('Hola, tengo una consulta en Ampara el ' + a.label)}` : null;
-  const prepara = a.mode === 'chat'
-    ? ['Ten a la mano tus documentos (puedes subirlos antes)', 'Escribe tus preguntas más urgentes', 'El chat queda guardado y cifrado en tu cuenta']
-    : ['Busca un lugar tranquilo y con buena señal', a.mode === 'video' ? 'Usa audífonos si puedes' : 'Ten tu celular con batería', 'Ten tus documentos y tus 3 preguntas a la mano'];
+  const prepara = [
+    ...(a.mode === 'chat'
+      ? ['Ten a la mano tus documentos (puedes subirlos antes)', 'Escribe tus preguntas más urgentes', 'El chat queda guardado y cifrado en tu cuenta']
+      : a.mode === 'whatsapp'
+        ? [`Ten tu celular con batería y WhatsApp abierto: te marcamos al número que termina en ${a.phoneEnd ?? '····'}`, 'Sube tus documentos aquí en la app antes de la llamada, no por WhatsApp', 'Ten tus 3 preguntas más urgentes escritas']
+        : ['Busca un lugar tranquilo y con buena señal', a.mode === 'video' ? 'Usa audífonos si puedes' : 'Ten tu celular con batería', 'Ten tus documentos y tus 3 preguntas a la mano']),
+    ...(a.companion ? ['Al empezar, dile a tu abogada quién te acompaña. Si hay algo que prefieras contar a solas, también se puede'] : []),
+  ];
   return (
     <main className="app">
       <IdleGuard to="/bloqueo" lock />
@@ -40,6 +45,8 @@ export default async function Consulta({ params }: { params: Promise<{ id: strin
             <div style={{ marginTop: 16 }}>
               {a.mode === 'chat' ? (
                 <Link href="/mensajes" className="btn oro"><Icon d={I.chat} />Ir al chat</Link>
+              ) : a.mode === 'whatsapp' ? (
+                <div style={{ fontSize: 14, lineHeight: 1.45 }}><Icon d={I.wa} size={18} /> Tu abogada te marcará por WhatsApp a la hora de tu cita, al número que termina en <b>{a.phoneEnd ?? '····'}</b>.</div>
               ) : abierta ? (
                 <Link href={`/consulta/${id}/sala`} className="btn oro brilla"><Icon d={a.mode === 'video' ? I.video : I.phone} />Entrar a la {a.mode === 'video' ? 'videollamada' : 'llamada'}</Link>
               ) : (

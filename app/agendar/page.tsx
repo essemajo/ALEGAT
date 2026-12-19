@@ -9,8 +9,8 @@ import { IdleGuard } from '@/components/guards';
 import { Temas } from '@/components/temas';
 import { Icon, I, Top, TestBanner } from '@/components/ui';
 
-const MODO_IC = { video: I.video, llamada: I.phone, chat: I.chat } as const;
-const MODO_DESC = { video: 'Cara a cara', llamada: 'Solo voz', chat: 'Por escrito' } as const;
+const MODO_IC = { video: I.video, llamada: I.phone, whatsapp: I.wa, chat: I.chat } as const;
+const MODO_DESC = { video: 'Cara a cara, en la app', llamada: 'Solo voz, en la app', whatsapp: 'Te marca a tu número', chat: 'Por escrito, en la app' } as const;
 
 // Agendar. Principios: pasos pequeños (compromiso progresivo), opciones con valor por defecto,
 // tarjetas grandes fáciles de tocar y guía gratuita de preparación (reciprocidad).
@@ -34,7 +34,7 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
             <Temas areas={LAWYER.areas} />
             <fieldset className="campo" style={{ border: 0, padding: 0, margin: 0 }}>
               <label>¿Cómo prefieres hablar?</label>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
+              <div className="rejilla2" style={{ gap: 10 }}>
                 {MODES.map((m, i) => (
                   <label key={m} className="elegible tocable" style={{ textAlign: 'center', padding: '14px 8px' }}>
                     <input type="radio" name="modo" value={m} defaultChecked={i === 0} />
@@ -46,6 +46,11 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
                 ))}
               </div>
             </fieldset>
+            <div className="campo solo-whatsapp">
+              <label htmlFor="whatsapp">Tu número de WhatsApp</label>
+              <input id="whatsapp" name="whatsapp" className="input" inputMode="tel" autoComplete="tel-national" maxLength={20} placeholder="10 dígitos, ej. 662 123 4567" />
+              <span className="ayuda fila" style={{ gap: 6, alignItems: 'flex-start' }}><Icon d={I.lock} size={14} />Se guarda cifrado y solo lo ve tu abogada para marcarte. Aunque elijas consulta anónima, ella verá este número. Los documentos súbelos aquí en la app, no por WhatsApp.</span>
+            </div>
             <fieldset className="campo" style={{ border: 0, padding: 0, margin: 0 }}>
               <label>Duración</label>
               <div className="rejilla2">
@@ -98,6 +103,10 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
             <label className="elegible" style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
               <input type="checkbox" name="anonimo" defaultChecked style={{ position: 'static', opacity: 1, pointerEvents: 'auto', width: 20, height: 20, marginTop: 2 }} />
               <span><b>Consulta anónima.</b> <span className="ayuda">Tu abogada no ve tu nombre ni tu número, solo «{user.alias}».</span></span>
+            </label>
+            <label className="elegible" style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              <input type="checkbox" name="acompanante" style={{ position: 'static', opacity: 1, pointerEvents: 'auto', width: 20, height: 20, marginTop: 2 }} />
+              <span><b>Me acompañará alguien de confianza.</b> <span className="ayuda">Tu mamá, una amiga, tu pareja… Tu abogada lo sabrá desde antes.</span></span>
             </label>
             <Submit>Continuar al pago</Submit>
             <span className="ayuda" style={{ textAlign: 'center' }}>Apartamos tu horario 15 minutos mientras pagas.</span>

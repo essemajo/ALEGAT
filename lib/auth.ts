@@ -65,13 +65,13 @@ export function findClientByEmail(email: string): User | undefined {
   return one<User>('SELECT * FROM users WHERE contact_index = ? AND role = ?', blindIndex(normalizeEmail(email), 'contact'), 'client');
 }
 
-export function createClient(email: string, state: string, opts: { name?: string; marketing: boolean }, now = Date.now()): User {
+export function createClient(email: string, state: string, opts: { name?: string; marketing: boolean; source?: string | null }, now = Date.now()): User {
   return tx(() => {
     const id = randomUUID();
     const e = normalizeEmail(email);
     // El consentimiento expreso (datos sensibles y patrimoniales) se da en el registro y se confirma con el código del correo.
-    run('INSERT INTO users (id, role, alias, state, contact_index, marketing, consent_at, consent_version, sensitive_consent_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
-      id, 'client', newAlias(), state, blindIndex(e, 'contact'), opts.marketing ? 1 : 0, now, AVISO_VERSION, now, now);
+    run('INSERT INTO users (id, role, alias, state, contact_index, marketing, consent_at, consent_version, sensitive_consent_at, source, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+      id, 'client', newAlias(), state, blindIndex(e, 'contact'), opts.marketing ? 1 : 0, now, AVISO_VERSION, now, opts.source ?? null, now);
     const name = opts.name?.trim() || null;
     run('INSERT INTO identities (user_id, contact_enc, name_enc, name_index) VALUES (?,?,?,?)',
       id, encrypt(e, 'identity'), name ? encrypt(name, 'identity') : null, null);

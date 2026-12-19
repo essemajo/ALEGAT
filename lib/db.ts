@@ -175,6 +175,12 @@ export function db(): DatabaseSync {
   const ucols = (conn.prepare('PRAGMA table_info(users)').all() as { name: string }[]).map((c) => c.name);
   if (!ucols.includes('consent_version')) conn.exec('ALTER TABLE users ADD COLUMN consent_version TEXT');
   if (!ucols.includes('sensitive_consent_at')) conn.exec('ALTER TABLE users ADD COLUMN sensitive_consent_at INTEGER');
+  // De dónde llegó (p. ej. «instagram»). Solo una etiqueta propia, sin rastreo de terceros.
+  if (!ucols.includes('source')) conn.exec('ALTER TABLE users ADD COLUMN source TEXT');
+  const acols = (conn.prepare('PRAGMA table_info(appointments)').all() as { name: string }[]).map((c) => c.name);
+  // Número de WhatsApp (cifrado) cuando la consulta es por WhatsApp; y si viene con alguien de confianza.
+  if (!acols.includes('phone_enc')) conn.exec('ALTER TABLE appointments ADD COLUMN phone_enc TEXT');
+  if (!acols.includes('companion')) conn.exec('ALTER TABLE appointments ADD COLUMN companion INTEGER NOT NULL DEFAULT 0');
   g.__amparaDb = conn;
   return conn;
 }

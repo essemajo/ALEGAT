@@ -20,7 +20,7 @@ export default async function Bienvenida() {
   const situaciones = situacionesPara(LAWYER.areas);
   const iniciales = LAWYER.name.replace(/^(Lic\.|Licda\.|Mtra\.|Dra\.)\s*/i, '').split(/\s+/).filter((w) => /^[A-ZÁÉÍÓÚÑ]/.test(w)).slice(0, 2).map((w) => w[0]).join('');
   const pasos = [
-    ['Eliges día y hora', 'Videollamada, llamada o chat. Desde donde estés.'],
+    ['Eliges día y hora', 'Videollamada, llamada, WhatsApp o chat. Desde donde estés.'],
     ['Hablas con tu abogada', 'Con cédula profesional que puedes verificar.'],
     ['Te llevas un plan por escrito', 'Qué sigue en tu caso, en palabras claras.'],
   ] as const;
@@ -28,6 +28,8 @@ export default async function Bienvenida() {
     ['¿Y si no quiero dar mi nombre?', 'Puedes usar un alias. Tu identidad real queda cifrada y aparte.'],
     ['¿Quién ve lo que cuento?', 'Solo tu abogada. Lo que platiques tiene secreto profesional y no se graba.'],
     ['¿Y si mi caso es “muy pequeño”?', 'Ningún problema es pequeño si te quita el sueño. Para eso es la primera consulta.'],
+    ['¿Puede acompañarme alguien?', 'Sí. Al agendar marca que vendrás con alguien de confianza: tu mamá, una amiga, tu pareja. Y si algo prefieres contarlo a solas, también se puede.'],
+    ['¿Puede ser por WhatsApp?', 'Sí. Elige WhatsApp al agendar y tu abogada te marca a tu número a la hora de tu cita. Tus documentos se suben aquí, cifrados.'],
   ] as const;
   return (
     <main className="app">
@@ -142,13 +144,23 @@ export default async function Bienvenida() {
         )}
 
         <section className="tarjeta revela">
-          <h2 className="etq">Lo que quizá te preguntas</h2>
+          <div className="fila" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+            <h2 className="etq">Lo que quizá te preguntas</h2>
+            <img src="/monita/pulgar.svg" alt="" width={64} height={74} style={{ marginTop: -18 }} />
+          </div>
           <div className="lista">
             {miedos.map(([q, a]) => (
               <div key={q}><div style={{ fontWeight: 600 }}>{q}</div><div className="ayuda" style={{ margin: 0 }}>{a}</div></div>
             ))}
           </div>
         </section>
+
+        {/* Contra perfiles falsos: confianza que se comprueba. Enlazada desde la publicación fijada de Instagram. */}
+        <Link href="/verifica" className="tarjeta fila tocable revela" style={{ gap: 14, color: 'inherit', textDecoration: 'none' }}>
+          <img src="/monita/lupa.svg" alt="" width={64} height={74} style={{ flexShrink: 0 }} />
+          <span style={{ flex: 1 }}><b>¿Cómo saber que de verdad somos nosotros?</b><span className="ayuda" style={{ display: 'block', margin: '2px 0 0' }}>Verifica la cédula y nuestros únicos canales antes de pagar.</span></span>
+          <span className="flecha" aria-hidden>›</span>
+        </Link>
 
         <div className="nota oro">Atendemos en {SERVED_TEXT}.</div>
         <p className="ayuda">Esta app no sustituye a un juicio ni a un trámite. Si estás en peligro llama al 911. <Link href="/privacidad" style={{ textDecoration: 'underline' }}>Aviso de privacidad</Link></p>

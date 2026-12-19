@@ -40,27 +40,37 @@ export function priceFor(clientId: string, duration: number, method: Method = pa
   return isFirstConsult(clientId) && method === payments().promoMethod ? PRICES.firstConsult : PRICES.min30;
 }
 
-export interface NewAppointment { clientId: string; state: string | null; mode: string; slot: string; duration: number; topic?: string; otherParty?: string; anonymous: boolean }
+export interface NewAppointment { clientId: string; state: string | null; mode: string; slot: string; duration: number; topic?: string; otherParty?: string; anonymous: boolean; phone?: string; companion?: boolean }
+
+// Celular de México: acepta espacios, guiones, +52 o 52 al inicio. Devuelve 10 dígitos o null.
+export function normalizePhoneMx(v: string | null | undefined): string | null {
+  let d = (v ?? '').replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('52')) d = d.slice(2);
+  if (d.length === 13 && d.startsWith('521')) d = d.slice(3);
+  return /^[1-9]\d{9}$/.test(d) ? d : null;
+}
 
 export function createAppointment(a: NewAppointment, now = Date.now()): string {
   if (!servesState(a.state)) throw new CaseError(`Por ahora solo atendemos ${SERVED_TEXT}.`);
   if (!(MODES as readonly string[]).includes(a.mode)) throw new CaseError('Elige cómo quieres tu consulta.');
   if (a.duration !== 30 && a.duration !== 60) throw new CaseError('Elige 30 minutos o 1 hora.');
   const other = a.otherParty?.trim().slice(0, 120) || null;
+  const phone = a.mode === 'whatsapp' ? normalizePhoneMx(a.phone) : null;
+  if (a.mode === 'whatsapp' && !phone) throw new CaseError('Escribe tu número de WhatsApp a 10 dígitos.');
   return tx(() => {
     if (!isBookable(a.slot, takenSlots(), now)) throw new CaseError('Ese horario ya no está disponible. Elige otro.');
     const id = randomUUID();
-    run(`INSERT INTO appointments (id, client_id, mode, slot, duration, price_cents, anonymous, status, topic_enc, other_party_enc, other_party_index, created_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+    run(`INSERT INTO appointments (id, client_id, mode, slot, duration, price_cents, anonymous, status, topic_enc, other_party_enc, other_party_index, phone_enc, companion, created_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       id, a.clientId, a.mode, a.slot, a.duration, priceFor(a.clientId, a.duration), a.anonymous ? 1 : 0, 'pendiente_pago',
-      encryptOpt(a.topic?.trim().slice(0, 500)), encryptOpt(other, 'party'), other ? blindIndex(normalizeName(other), 'party') : null, now);
+      encryptOpt(a.topic?.trim().slice(0, 500)), encryptOpt(other, 'party'), other ? blindIndex(normalizeName(other), 'party') : null, encryptOpt(phone, 'phone'), a.companion ? 1 : 0, now);
     return id;
   });
 }
 
 export interface AppointmentView {
   id: string; client_id: string; mode: Mode; slot: string; label: string; duration: number; price_cents: number;
-  anonymous: boolean; status: string; topic: string | null; startsAt: number;
+  anonymous: boolean; status: string; topic: string | null; startsAt: number; companion: boolean; phoneEnd: string | null;
 }
 function view(r: Record<string, unknown>): AppointmentView {
   // La etiqueta va en la hora del estado del cliente, con el nombre de la zona.
@@ -69,6 +79,7 @@ function view(r: Record<string, unknown>): AppointmentView {
     id: r.id as string, client_id: r.client_id as string, mode: r.mode as Mode, slot: r.slot as string, label: labelSlot(r.slot as string, zoneForState(st)),
     duration: r.duration as number, price_cents: r.price_cents as number, anonymous: !!r.anonymous, status: r.status as string,
     topic: decryptOpt(r.topic_enc as string | null), startsAt: slotToEpoch(r.slot as string),
+    companion: !!r.companion, phoneEnd: decryptOpt(r.phone_enc as string | null, 'phone')?.slice(-4) ?? null,
   };
 }
 export function getAppointment(id: string): AppointmentView | null {
@@ -371,4 +382,12 @@ export function clientsWithActivity() {
     `SELECT u.id, u.alias, MAX(COALESCE(m.created_at, 0), COALESCE(a.created_at, 0)) AS last
      FROM users u LEFT JOIN messages m ON m.client_id = u.id LEFT JOIN appointments a ON a.client_id = u.id AND a.status <> 'cancelada'
      WHERE u.role = 'client' GROUP BY u.id HAVING last > 0 ORDER BY last DESC LIMIT 50`);
+}
+
+// Número completo de WhatsApp de una cita, solo para la abogada; queda en el registro de accesos.
+export function appointmentPhone(appointmentId: string, lawyerId: string): string | null {
+  const r = one<{ phone_enc: string | null; client_id: string }>('SELECT phone_enc, client_id FROM appointments WHERE id = ?', appointmentId);
+  if (!r?.phone_enc) return null;
+  logAccess(lawyerId, 'lawyer', r.client_id, null, 'vio el WhatsApp');
+  return decryptOpt(r.phone_enc, 'phone');
 }

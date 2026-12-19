@@ -55,6 +55,15 @@ Railway es el servidor: la computadora en internet que mantiene Ampara encendida
 9. **Zona horaria de la agenda**: por defecto los horarios de la abogada están en hora de Sonora. Si ella trabaja desde Tijuana agrega `AGENDA_ZONA=America/Tijuana`; desde Baja California Sur, `AGENDA_ZONA=America/Mazatlan`. Cada cliente ve las horas en la zona de su estado.
 10. **Aviso de privacidad**: agrega `AVISO_RESPONSABLE` (nombre completo de la abogada o razón social del despacho), `AVISO_DOMICILIO` y `AVISO_CORREO` (correo para derechos ARCO). Mientras falten, el aviso muestra una alerta roja. Opcionales: `AVISO_ENCARGADO` y `AVISO_CONSERVACION`. Si cambias el texto del aviso en el código, cambia también `AVISO_VERSION` en `lib/privacy.ts`: la app pedirá a cada cliente aceptarlo de nuevo.
 
+11. **Instagram y días libres** (opcionales):
+    - `INSTAGRAM_USER=tu_usuario` (sin @): aparece en la página «¿Somos nosotros?» (`/verifica`) como canal oficial.
+    - `LAWYER_WHATSAPP=52XXXXXXXXXX`: si lo pones, también aparece ahí, marcado como «solo para coordinar, nunca para cobrar».
+    - `AGENDA_DIAS_LIBRES=2026-12-24,2026-12-31,2027-04-01..2027-04-05`: días sin consultas (vacaciones, días personales). Los días de descanso oficiales (1 de enero, 5 de febrero, 21 de marzo, 1 de mayo, 16 de septiembre, 20 de noviembre y 25 de diciembre, en sus lunes cuando toca) ya se bloquean solos.
+12. **Links para Instagram** (miden de dónde llega la gente; se ve en el panel, en «De dónde llegan»):
+    - Bio: `https://TU-DIRECCION/ig`
+    - Para contestar a quien escribe «199»: `https://TU-DIRECCION/199`
+    - Otra campaña: `https://TU-DIRECCION/r/nombre` (por ejemplo `/r/tiktok` o `/r/volante-hermosillo`).
+
 Mientras algún servicio siga en `prueba`, la app muestra un aviso amarillo de modo de prueba: no la compartas con clientes reales hasta quitarlo.
 
 (Alternativa con terminal: `node --experimental-strip-types scripts/seed.ts correo@abogada.mx "Lic. Nombre Apellido"`.)

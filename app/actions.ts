@@ -11,6 +11,7 @@ import { createFirstLawyer } from '@/lib/setup.ts';
 import { recordConsent, setMarketing } from '@/lib/privacy.ts';
 import { decrypt, encrypt } from '@/lib/crypto.ts';
 import { verifyTotp } from '@/lib/totp.ts';
+import { REF_COOKIE, cleanRef } from '@/lib/fuente.ts';
 import { CLIENT_COOKIE, LAWYER_COOKIE, clearCookie, clearPending, device, rawCookie, readPending, requireClient, requireLawyer, setPending, setSessionCookie } from '@/lib/session.ts';
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -74,7 +75,7 @@ export async function verificarCodigo(_: FormState, f: FormData): Promise<FormSt
     let user = findClientByEmail(email);
     if (!user) {
       if (!p.state) return { error: 'No encontramos una cuenta con ese correo. Crea una cuenta.' };
-      user = createClient(email, p.state, { name: p.name, marketing: !!p.marketing });
+      user = createClient(email, p.state, { name: p.name, marketing: !!p.marketing, source: cleanRef((await cookies()).get(REF_COOKIE)?.value) });
     }
     await setSessionCookie(CLIENT_COOKIE, createSession(user.id, await device(), { mfaOk: true }));
     await clearPending();
@@ -142,6 +143,7 @@ export async function agendar(_: FormState, f: FormData): Promise<FormState> {
     id = createAppointment({
       clientId: user.id, state: user.state, mode: str(f, 'modo'), slot, duration: Number(str(f, 'duracion')),
       topic: [str(f, 'area'), str(f, 'tema')].filter(Boolean).join(': '), otherParty: str(f, 'contraparte'), anonymous: f.get('anonimo') === 'on',
+      phone: str(f, 'whatsapp'), companion: f.get('acompanante') === 'on',
     });
   });
   if (r) return r;

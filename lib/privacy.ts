@@ -3,8 +3,8 @@
 import { one, run } from './db.ts';
 
 // Cambia esta fecha cada vez que cambie el aviso: la app pedirá aceptarlo de nuevo (art. 15, fr. VI).
-export const AVISO_VERSION = '2026-12-18';
-export const AVISO_FECHA = '18 de diciembre de 2026';
+export const AVISO_VERSION = '2026-12-19';
+export const AVISO_FECHA = '19 de diciembre de 2026';
 
 export function aviso() {
   const v = (k: string) => (process.env[k] ?? '').trim();

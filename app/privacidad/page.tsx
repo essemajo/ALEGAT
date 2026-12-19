@@ -31,7 +31,8 @@ export default function Privacidad() {
 
         <H>2. Qué datos tratamos</H>
         <ul>
-          <li><b>Identificación y contacto:</b> correo electrónico, estado donde vives y, si lo das, tu nombre.</li>
+          <li><b>Identificación y contacto:</b> correo electrónico, estado donde vives y, si lo das, tu nombre. Si eliges consulta por WhatsApp, tu número de celular, que solo ve la abogada para marcarte (aunque la consulta sea anónima).</li>
+          <li><b>Cómo nos conociste:</b> si llegas por un enlace nuestro (por ejemplo, el de Instagram), guardamos solo esa etiqueta para saber qué publicaciones ayudan a la gente. No usamos rastreadores de terceros.</li>
           <li><b>De tu caso:</b> el tema de tu consulta, lo que escribas en mensajes, los documentos que subas y el resumen que te entregue la abogada.</li>
           <li><b>De otras personas:</b> si lo das, el nombre de la otra parte de tu asunto, solo para revisar que la abogada no tenga conflicto de interés.</li>
           <li><b>Patrimoniales o financieros:</b> monto, forma y estado de tus pagos y la referencia de tu transferencia, y lo que tu caso revele sobre bienes, deudas o ingresos. <b>No guardamos números de tarjeta ni de cuenta bancaria.</b></li>
@@ -64,6 +65,7 @@ export default function Privacidad() {
         <H>5. Con quién se comparten</H>
         <p>Para operar, usamos proveedores que tratan datos <b>solo por nuestra cuenta</b> (encargados), sin usarlos para sus propios fines:</p>
         <ul>{encargados().map((x) => <li key={x}>{x}</li>)}</ul>
+        <p><b>WhatsApp.</b> Si eliges consulta por WhatsApp, la llamada pasa por WhatsApp (Meta), que trata tus datos con su propio aviso de privacidad. Por eso te pedimos subir tus documentos aquí en la app y no por WhatsApp.</p>
         <p>Algunos de estos servidores están fuera de México. Además, el proveedor del servidor puede conservar registros técnicos de conexión (como la dirección IP) por seguridad.</p>
         <p><b>No hacemos transferencias que requieran tu consentimiento.</b> Solo compartiríamos tus datos con terceros en los casos en que la ley lo permite sin él, por ejemplo por orden de autoridad competente o para la defensa de un derecho en un proceso judicial.</p>
         <p>La abogada está obligada al <b>secreto profesional</b> respecto de todo lo que le confíes.</p>

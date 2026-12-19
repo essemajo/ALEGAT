@@ -24,9 +24,12 @@ export const SCHEDULE = {
   daysAhead: 10,
 } as const;
 
-export const MODES = ['video', 'llamada', 'chat'] as const;
+export const MODES = ['video', 'llamada', 'whatsapp', 'chat'] as const;
 export type Mode = (typeof MODES)[number];
-export const MODE_LABEL: Record<Mode, string> = { video: 'Videollamada', llamada: 'Llamada', chat: 'Chat' };
+export const MODE_LABEL: Record<Mode, string> = { video: 'Videollamada', llamada: 'Llamada', whatsapp: 'WhatsApp', chat: 'Chat' };
+
+// Cuenta oficial de Instagram (sin @). Se muestra en «¿Somos nosotros?». Vacío = no se muestra.
+export const INSTAGRAM = (process.env.INSTAGRAM_USER || '').replace(/^@/, '').trim();
 
 export const DOC_TYPES = ['Identificaciones', 'Actas', 'Comprobantes', 'Demandas y escritos', 'Contratos', 'Otro'] as const;
 

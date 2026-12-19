@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { appointmentsOn, clientLabel, clientsWithActivity, paymentsNeedingManualRefund, transfersToConfirm, upcomingForLawyer } from '@/lib/cases.ts';
 import { MODE_LABEL, money } from '@/lib/config.ts';
+import { sourceStats } from '@/lib/fuente.ts';
 import { all } from '@/lib/db.ts';
 import { labelSlot, mxParts } from '@/lib/schedule.ts';
 import { requireLawyer } from '@/lib/session.ts';
@@ -19,12 +20,13 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
   const clientes = clientsWithActivity().slice(0, 10);
   const devolver = paymentsNeedingManualRefund();
   const transferencias = transfersToConfirm();
+  const fuentes = sourceStats(30);
   const cobrado = all<{ n: number; s: number }>(`SELECT COUNT(*) n, COALESCE(SUM(amount_cents),0) s FROM payments WHERE status = 'pagado' AND created_at > ?`, Date.now() - 30 * 86400_000)[0];
   const fila = (a: ReturnType<typeof appointmentsOn>[number]) => (
     <div key={a.id} className="fila" style={{ justifyContent: 'space-between' }}>
       <Link href={`/panel/expediente/${a.client_id}`} style={{ flex: 1 }}>
         <div style={{ fontWeight: 600 }}>{labelSlot(a.slot).split(' · ')[1]} · {clientLabel(a.client_id).alias}</div>
-        <div className="ayuda">{MODE_LABEL[a.mode]} · {a.duration} min{a.topic ? ` · ${a.topic.slice(0, 50)}` : ''}</div>
+        <div className="ayuda">{MODE_LABEL[a.mode]} · {a.duration} min{a.companion ? ' · con acompañante' : ''}{a.topic ? ` · ${a.topic.slice(0, 50)}` : ''}</div>
       </Link>
       {a.status === 'confirmada' ? <Link href={`/panel/consulta/${a.id}`} className="btn chico">Abrir</Link> : <StatusTag status={a.status} />}
     </div>
@@ -103,6 +105,20 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
         </div>
       </section>
       <div className="nota oro">Últimos 30 días: {cobrado.n} {cobrado.n === 1 ? 'pago' : 'pagos'} · {money(cobrado.s)} cobrado.</div>
+      <section className="tarjeta">
+        <h2 className="etq">De dónde llegan · 30 días</h2>
+        <p className="ayuda">Cuenta quién se registró desde cada link y cuántas personas ya pagaron una consulta. Usa <b>/ig</b> en la bio de Instagram y <b>/199</b> al contestar mensajes.</p>
+        {fuentes.length ? (
+          <div className="lista">
+            {fuentes.map((f) => (
+              <div key={f.source} className="fila" style={{ justifyContent: 'space-between' }}>
+                <span style={{ fontWeight: 600 }}>{f.label}</span>
+                <span className="ayuda" style={{ margin: 0 }}>{f.registros} {f.registros === 1 ? 'registro' : 'registros'} · <b>{f.pagadas}</b> {f.pagadas === 1 ? 'pagó' : 'pagaron'}</span>
+              </div>
+            ))}
+          </div>
+        ) : <p className="ayuda">Todavía no hay registros este mes.</p>}
+      </section>
       <section className="tarjeta">
         <h2 className="etq">Lista de conflictos</h2>
         <p className="ayuda">Agrega a tus clientes y contrapartes actuales. Si alguien agenda contra ellos, la cita queda en revisión.</p>

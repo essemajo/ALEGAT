@@ -259,3 +259,7 @@ h2.etq::before { content: ''; display: inline-block; width: 16px; height: 1px; b
 .foto-firma { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1.5px solid #C9A24A; flex-shrink: 0; }
 .cita { margin: 14px 0 0; padding: 2px 0 2px 14px; border-left: 2px solid #C9A24A; font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.35; color: var(--vino); }
 .retrato { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 40%; border-radius: 10px; margin-top: 12px; border: 1px solid transparent; background: var(--lamina) border-box; padding: 2px; box-sizing: border-box; }
+
+/* Agendar: el número de WhatsApp solo aparece si eligen consulta por WhatsApp. */
+.solo-whatsapp { display: none; }
+form:has(input[name='modo'][value='whatsapp']:checked) .solo-whatsapp { display: flex; animation: brotar .25s ease; }
