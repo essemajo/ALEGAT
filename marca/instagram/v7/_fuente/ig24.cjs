@@ -186,7 +186,7 @@ const PIEZAS = {
   o: [AZUL, `Lo que es de todos, ${it('se reparte entre todos.')}`, 'vale'] },
 };
 
-module.exports = { PIEZAS };
+module.exports = { PIEZAS, VS, CHECK, STEPS, MITOS, CHAT, GRID, SCENE, it, ch, BLANCO, ROSITA, MENTA, PJ };
 if (require.main === module) (async () => {
   require('fs').mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: W, height: H } });
